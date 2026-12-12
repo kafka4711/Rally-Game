@@ -12,6 +12,7 @@ var dents = PackedVector4Array()
 var wheel_wear = PackedFloat64Array([0,0,0,0])
 var alignment = PackedFloat64Array([0,0,0,0])
 var engine_loss = 0.0
+var enabled = true   # Einstellung „Schadensmodell“: aus = Stöße wirken, hinterlassen aber keinen Schaden
 var revision = 0
 var worst = 0.0
 
@@ -65,7 +66,7 @@ func contact(car, point, normal, obstacle_inverse_mass = 0.0):
 	car.yaw_rate += arm.cross(change)/car.spec.inertia
 	var energy = 0.5*mass*maxf(0,vn*vn-ELASTIC_SPEED*ELASTIC_SPEED)*(1-RESTITUTION*RESTITUTION)
 	if obstacle_inverse_mass > 0: energy *= mass/car.spec.mass
-	if energy > 0: crush(car,point,normal,energy)
+	if energy > 0 and enabled: crush(car,point,normal,energy)
 
 func crush(car, point, normal, energy):
 	var end_hit = absf(normal.x) >= absf(normal.y)
@@ -96,6 +97,7 @@ func crush(car, point, normal, energy):
 	revision += 1
 
 func land_wheel(car, wheel, normal_speed):
+	if not enabled: return
 	# Der nutzbare Federweg nimmt einen Teil der vertikalen Aufprallenergie auf.
 	var stroke = car.spec.bumpTravel+car.spec.droopTravel
 	var excess = maxf(0,normal_speed*normal_speed-2*car.G*4.0*stroke)

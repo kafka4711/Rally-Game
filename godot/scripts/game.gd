@@ -226,6 +226,8 @@ func configure_physics(id):
 	car = Car.new(Setup.build(Car.VEHICLES.data[id],save_data.get_value("abstimmung",id,{})))
 	car.steer_assist = options.value("assist")
 	car.manual = options.value("manual")
+	car.brake_declutch = options.value("declutch")
+	car.damage.enabled = options.value("damage")
 
 func select_course(track_id, feedback = Callable()):
 	if course.id == track_id: return

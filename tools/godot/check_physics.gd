@@ -132,6 +132,34 @@ func examine(spec):
 		if flew and car.landing_speed > 0.5: landed = true
 	check(flew and landed and not car.airborne and absf(car.vz/Car.SCALE) < 0.05,"Über der Kuppe verlieren alle vier Reifen ihre Last, bei der Landung federt der Wagen ein")
 
+## Vollbremsung und Handbremse aus 100 km/h: Drehzahl nach 0,5 s mit und ohne Auskuppeln.
+func held_revs(spec, declutch, inputs):
+	var car = rolling(spec,Road.new(),100.0/3.6)
+	car.manual = false
+	car.gear = 3
+	car.brake_declutch = declutch
+	for tick in 30: car.drive_on(Road.new(),DT,inputs)
+	return car
+
+func check_declutch(spec):
+	var brake = COAST.duplicate()
+	brake.brake = 1.0
+	var hand = COAST.duplicate()
+	hand.handbrake = true
+	var both = brake.duplicate()
+	both.gas = 1.0
+	var open = held_revs(spec,true,brake)
+	var held = held_revs(spec,false,brake)
+	var held_hand = held_revs(spec,false,hand)
+	var revving = held_revs(spec,false,both)
+	var rolling_rpm = held.rpm_at(held.forward_speed/Car.SCALE,held.gear)
+	print("  Drehzahl beim Bremsen auskuppeln/halten/Handbremse/mit Gas %d / %d / %d / %d" % [open.rpm,held.rpm,held_hand.rpm,revving.rpm])
+	check(open.rpm < 0.5*held.rpm and absf(held.rpm-rolling_rpm) < 0.15*rolling_rpm and held_hand.rpm > 2*spec.idleRpm
+		and revving.rpm > 0.9*held.rpm and absf(held.forward_speed-open.forward_speed) < 0.5*Car.SCALE,
+		spec.name+" · ohne Auskuppeln bleibt die Drehzahl beim Bremsen, mit Gas dreht der Motor hoch")
+
 func _initialize():
-	for spec in Car.VEHICLES.data.values(): examine(spec)
+	for spec in Car.VEHICLES.data.values():
+		examine(spec)
+		check_declutch(spec)
 	quit(1 if failed else 0)
