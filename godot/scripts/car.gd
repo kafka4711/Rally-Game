@@ -29,6 +29,9 @@ var yaw_rate: float
 var steer_angle: float
 var steer_assist = true
 var manual = false   # manuelle Schaltung (shift), sonst Automatik
+var brake_declutch = true   # Einstellung: beim Bremsen auskuppeln (Motor fällt in den Leerlauf)
+var handbrake_on = false
+var road_speed: float   # m/s längs, für die Drehzahl bei blockierenden Rädern
 var gear = 1
 var rpm: float
 var boost: float
@@ -245,6 +248,12 @@ func transfer(left, right, count, lock):
 		wheel_torque[left+i] -= torque
 		wheel_torque[right+i] += torque
 
+## Bremse oder Handbremse bremsen die Antriebsräder unter das Tempo des Wagens (Einstellung „Auskuppeln beim Bremsen“ aus).
+func holding_revs(signed_rpm):
+	if brake_declutch or not (brake_level > 0 or handbrake_on): return false
+	var rolling = rpm_at(road_speed, gear)
+	return rolling > 0 and (signed_rpm < rolling * 0.95 or signed_rpm < spec.idleRpm)
+
 func drivetrain(h):
 	var s = spec
 	var ratio = gear_ratio(gear)
@@ -258,6 +267,12 @@ func drivetrain(h):
 	var target = s.idleRpm
 	if shift_timer > 0:
 		target = maxf(s.idleRpm, signed_rpm)
+	elif holding_revs(signed_rpm):
+		# Ohne Auskuppeln beim Bremsen: Blockieren die Räder, bleibt die Drehzahl beim Tempo
+		# des Wagens, mit Gas dreht der Motor weiter hoch. Die Kupplung schleift wie beim Anfahren.
+		var rolling = rpm_at(road_speed, gear)
+		target = lerpf(maxf(rolling, s.idleRpm), maxf(rolling, s.shiftUpRpm), throttle)
+		if throttle > 0: torque = torque_at(rpm) * boost_factor * throttle
 	elif signed_rpm < (s.launchRpm if absi(gear) == 1 and throttle > 0 else s.idleRpm):
 		# Beim Anfahren schleift die Kupplung, unter Leerlauf ohne Gas öffnet sie.
 		if throttle > 0:
@@ -376,6 +391,8 @@ func step(h, inputs, surface, slope):
 	throttle = gas if forward else pedal
 	var brake = pedal if forward else gas
 	brake_level = move_toward(brake_level, brake, BRAKE_RAMP * h)
+	handbrake_on = bool(inputs.handbrake)
+	road_speed = u
 	drivetrain(h)
 	for i in 4: road_height[i] += road_rate[i]*h
 	update_loads()

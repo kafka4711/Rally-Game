@@ -82,6 +82,13 @@ func run():
 		check(good.damage.wheel_wear[0]==0,"Normale Landung bleibt im Federweg")
 		good.damage.land_wheel(good,0,9)
 		check(good.damage.wheel_wear[0]>0 and good.damage.wheel_wear[1]==0,"Harte Landung beansprucht das aufsetzende Rad")
+		var sturdy = Car.new(spec)
+		sturdy.damage.enabled = false
+		sturdy.vx = 17*Car.SCALE
+		sturdy.damage.contact(sturdy,Vector2(spec.length/(2*Car.SCALE),0),Vector2.LEFT)
+		sturdy.damage.land_wheel(sturdy,0,9)
+		check(sturdy.vx < 0 and sturdy.damage.worst == 0 and sturdy.damage.engine_loss == 0 and sturdy.damage.wheel_wear[0] == 0
+			and sturdy.damage.revision == 0,"Ohne Schadensmodell prallt der Wagen ab, bleibt aber unbeschädigt")
 		fast.damage.repair()
 		check(fast.damage.worst==0 and fast.damage.engine_loss==0 and fast.damage.wheel_wear[1]==0,
 			"Reparatur stellt alle Schadensgrößen zurück")

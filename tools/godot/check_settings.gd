@@ -114,6 +114,12 @@ func run():
 	tap(KEY_ESCAPE)
 	if game.iris.busy: await game.iris.finished
 	check(game.state == "menu" and not root.disable_3d and not screen.visible,"Zurück zum Hauptmenü mit laufender 3D-Szene")
+	var defaults = game.car.brake_declutch and game.car.damage.enabled
+	game.car.damage.crush(game.car,Vector2(2,0),Vector2.LEFT,40000)
+	game.options.change("declutch",false)
+	game.options.change("damage",false)
+	check(defaults and not game.car.brake_declutch and not game.car.damage.enabled and game.car.damage.worst == 0,
+		"Auskuppeln beim Bremsen und Schadensmodell abschaltbar, vorhandener Schaden verschwindet")
 	if game.display.available:
 		root.size = custom_size-Vector2i(12,10)
 		await create_timer(0.65).timeout
@@ -130,6 +136,7 @@ func run():
 		check(game.display.selected_size() == custom_size,"Fenstergröße aus Spielstand wiederhergestellt")
 	check(game.controls.keys.key_gas == KEY_F and is_equal_approx(game.controls.stick_zone,0.25)
 		and game.get_node("Sound").muted and root.msaa_3d == Viewport.MSAA_2X and Engine.max_fps == 30,"Gespeicherte Eingabe-, Grafik- und Soundwerte beim Neustart")
+	check(not game.car.brake_declutch and not game.car.damage.enabled,"Fahrhilfen und Schadensmodell nach dem Neustart")
 	game.start_race()
 	game.paused_from = "countdown"
 	game.pause_menu()
