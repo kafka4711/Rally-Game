@@ -33,6 +33,45 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 **Hinweise:** (optional) Ideen, Beispiele, was auf keinen Fall passieren soll
 -->
 
+### [ ] 🔴 Gas und Bremse am Controller gleichzeitig dosierbar (Trailbraking)
+> „Gas und Bremslevel bei Controller um Trailbraking zu ermöglichen und nicht zu blockieren.“
+
+**Warum:** Mit den Triggern soll man bis in die Kurve hinein leicht weiterbremsen und dabei schon Gas geben können, ohne dass die Räder sofort blockieren.
+**Fertig, wenn:**
+- Teilbremsung mit dem linken Trigger die Räder nicht blockiert, solange der Reifen die Bremskraft übertragen kann. Erst ein voll durchgedrückter Trigger bringt die Räder an die Blockiergrenze.
+- Gas und Bremse gleichzeitig wirken und beide stufenlos dosierbar sind, ohne dass eine Eingabe die andere aufhebt.
+- Tastatur und Touch sich wie bisher verhalten.
+**Hinweise:** Die Trigger landen in `godot/scripts/controls.gd` (`gas_pedal`, `brake_pedal`, Totzone `pedal_zone`), das Bremsmoment in `car.gd` (`brake_level`, `BRAKE_RAMP`, `brakeTorque`). Denkbar sind eine progressive Kennlinie für den Trigger oder eine einstellbare Bremskraft am Controller. Ein ABS wäre für Rallyeautos nicht passend.
+
+### [ ] 🟡 Rauch und Reifenspuren an allen angetriebenen Rädern
+> „Rauch und Spuren nur bei Hinterreifen trotz Allrad, Frontantrieb.“
+
+**Warum:** Bisher erzeugen nur die Hinterräder Staub, Rauch und Spuren. Beim Allradler und beim Fronttriebler (Kompakt 16V) fehlen sie vorne, etwa wenn die Vorderräder beim Anfahren durchdrehen.
+**Fertig, wenn:**
+- Jedes Rad, das rutscht oder durchdreht, Staub bzw. Rauch und Spuren erzeugt: beim Fronttriebler vor allem die Vorderräder, beim Allradler alle vier.
+- Die Menge zum Schlupf des einzelnen Rads passt (`wheel_slip`, Querrutschen, Handbremse nur hinten).
+- Die Bildrate gleich bleibt (Spuren und Partikel weiter über MultiMesh).
+**Hinweise:** `godot/scripts/effects.gd` (`update`) läuft nur über die Räder 2 und 3 (hinten).
+
+### [ ] 🟢 Anti-Lag-Klang beim WRC 27
+> „Anti-Lag Sound beim WRC 27.“
+
+**Warum:** Moderne Rallyeautos knallen und knattern beim Gaswegnehmen durch das Anti-Lag-System. Das gehört zum Klang des WRC 27.
+**Fertig, wenn:**
+- Beim Lupfen und im Schub bei höherer Drehzahl unregelmäßige Fehlzündungen (Knallen, Knattern) zu hören sind, mit Gas wieder verstummen und je nach Kamera (Verfolger, Cockpit) passend gedämpft werden.
+- Das nur für Autos mit Anti-Lag gilt (eigener Fahrzeugwert, zuerst WRC 27, eventuell auch WRC 2017); die anderen Autos klingen unverändert.
+- Der Klangtest (`tools/godot/check_engine_audio.gd`) das Knallen prüft.
+**Hinweise:** Motorklang aus `godot/scripts/engine_sound.gd` und den Klangbänken aus `tools/godot/bake_engine_audio.py` (Profil `wrc27` in `godot/audio/engines.json`). Die Knalle selbst prozedural erzeugen, keine fremden Aufnahmen.
+
+### [ ] 🟢 Auspuff des WRC 27 mittig setzen
+> „Auspuff beim WRC 27 in die Mitte setzen (scheint sich versetzt zu haben).“
+
+**Warum:** Das Endrohr sitzt nicht in der Mitte des Hecks.
+**Fertig, wenn:**
+- Das Endrohr mittig im Heckstoßfänger sitzt und die Aussparung in der Schürze dazu passt.
+- Das Modell mit `tools/convert_rally27.py` neu erzeugt und `godot/assets/wrc27.scn` neu gepackt ist.
+**Hinweise:** Der Versatz steckt schon im Generator `tools/rally27/rally27.py`: Das runde Endrohr liegt dort etwa 0,34 m rechts der Mitte (auch in den Vorschaubildern des Generators zu sehen). Neu bauen wie in der README unter „Fahrzeugmodelle“ beschrieben.
+
 ### [x] 🔴 Lenkung auf Schotter direkter machen
 _Umgesetzt: mehr Einschlag über dem Kurvenwinkel, schnellere Lenkung, geringere Gierträgheit, hecklastigere Kraftverteilung (38/62) und mehr Antriebsreserve hinten in der Kurve. Die Reifen sind so abgestimmt, dass das Auto leicht untersteuert und auch bei Höchstgeschwindigkeit stabil bleibt._
 > „Das Auto lässt sich zu schwer auf dem Untergrund lenken, dafür dass es sich um ein allradbetriebenes Fahrzeug handelt.“
