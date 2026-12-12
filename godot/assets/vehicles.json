@@ -358,5 +358,137 @@
         }
       }
     ]
+  },
+  "wrc27": {
+    "id": "wrc27",
+    "name": "WRC 27",
+    "description": "Allrad · 1,6-l-Turbo · 307 PS · 5 Gänge sequenziell",
+    "model": "wrc27",
+    "length": 43.1,
+    "width": 19.7,
+    "radius": 14.5,
+    "wheelRadius": 3.4125,
+    "visualTrack": 17.43,
+    "cameraScale": 0.9,
+    "mass": 1310,
+    "inertia": 1500,
+    "rollInertia": 440,
+    "pitchInertia": 1400,
+    "wheelbase": 2.63,
+    "cgToFront": 1.184,
+    "cgHeight": 0.51,
+    "trackFront": 1.66,
+    "trackRear": 1.66,
+    "tireRadius": 0.325,
+    "wheelInertia": 1.1,
+    "springFront": 36000,
+    "springRear": 38000,
+    "arbFront": 24000,
+    "arbRear": 8000,
+    "dampingRatio": 0.5,
+    "peakSlipAngleFront": 0.197,
+    "peakSlipAngleRear": 0.187,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        170
+      ],
+      [
+        2000,
+        280
+      ],
+      [
+        3000,
+        410
+      ],
+      [
+        3500,
+        450
+      ],
+      [
+        4500,
+        450
+      ],
+      [
+        5000,
+        425
+      ],
+      [
+        5500,
+        392
+      ],
+      [
+        6000,
+        345
+      ],
+      [
+        6500,
+        295
+      ],
+      [
+        7000,
+        245
+      ]
+    ],
+    "idleRpm": 1100,
+    "maxRpm": 7000,
+    "launchRpm": 5000,
+    "turboLag": 0.18,
+    "baseBoost": 0.8,
+    "engineInertia": 0.09,
+    "engineBrake": 40,
+    "gears": [
+      2.9,
+      2.05,
+      1.6,
+      1.28,
+      1.03
+    ],
+    "reverseGear": 3.2,
+    "finalDrive": 4.4,
+    "driveEfficiency": 0.85,
+    "shiftUpRpm": 6600,
+    "shiftDownRpm": 4000,
+    "shiftTime": 0.06,
+    "frontDriveShare": 0.5,
+    "centerLock": 1.0,
+    "diffLockFront": 0.35,
+    "diffLockRear": 0.5,
+    "brakeTorque": 6200,
+    "brakeFront": 0.72,
+    "handbrakeTorque": 2600,
+    "dragCoeff": 0.55,
+    "maxSteer": 0.6,
+    "steerRate": 3.8,
+    "steerReturn": 5.0,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 10,
+    "cylinders": 4,
+    "turbo": true,
+    "maxSpeed": 551.9623015050469,
+    "cgToRear": 1.446,
+    "bumpTravel": 0.165,
+    "droopTravel": 0.135,
+    "liveries": [
+      {
+        "name": "Hellgrau",
+        "texture": false,
+        "colors": {
+          "carpaint": 15198443
+        }
+      },
+      {
+        "name": "Tarnfolie",
+        "texture": true,
+        "colors": {
+          "carpaint": 16777215
+        }
+      }
+    ]
   }
 }

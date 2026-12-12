@@ -20,7 +20,7 @@ const Ghost = preload("res://scripts/ghost.gd")
 const Controls = preload("res://scripts/controls.gd")
 const Pacenotes = preload("res://scripts/pacenotes.gd")
 const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
-	"wrc":preload("res://assets/wrc.scn")}
+	"wrc":preload("res://assets/wrc.scn"), "wrc27":preload("res://assets/wrc27.scn")}
 const TOTAL_LAPS = 3
 const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
@@ -180,11 +180,13 @@ func select_car(id):
 
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
 ## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
-## nur deren Lackfarbe gesetzt.
+## nur deren Lackfarbe gesetzt. texture: false blendet eine Folie (Textur des Lacks) aus.
 func apply_livery():
 	var schemes = car.spec.get("liveries",[])
 	if schemes.is_empty(): return
-	var colors = schemes[livery_index() % schemes.size()].colors
+	var scheme = schemes[livery_index() % schemes.size()]
+	var colors = scheme.colors
+	var foil = scheme.get("texture",true)
 	for node in model.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
@@ -192,10 +194,13 @@ func apply_livery():
 			var c = Color.hex((int(colors[mat.resource_name]) << 8) | 0xff)
 			c.a = mat.albedo_color.a
 			var active = node.get_surface_override_material(i)
-			if active is ShaderMaterial: active.set_shader_parameter("paint",c)
+			if active is ShaderMaterial:
+				active.set_shader_parameter("paint",c)
+				active.set_shader_parameter("livery",mat.albedo_texture if foil else null)
 			else:
 				var tinted = mat.duplicate()
 				tinted.albedo_color = c
+				if not foil: tinted.albedo_texture = null
 				node.set_surface_override_material(i,tinted)
 
 func livery_index():

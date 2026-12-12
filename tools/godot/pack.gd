@@ -11,7 +11,7 @@ func _initialize():
 		return
 	var source = OS.get_cmdline_user_args()[0]
 	var ids = OS.get_cmdline_user_args().slice(1)
-	if ids.is_empty(): ids = PackedStringArray(["track", "groupB", "compact", "wrc"])
+	if ids.is_empty(): ids = PackedStringArray(["track", "groupB", "compact", "wrc", "wrc27"])
 	for id in ids:
 		var data = JSON.parse_string(FileAccess.get_file_as_string(source.path_join(id + ".json")))
 		var textures = read_textures(data)

@@ -1,7 +1,7 @@
 # Rallye 3D – Schotterpiste
 
 
-Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle drei Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
+Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
 =======
 
 **[Spiel für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
@@ -183,6 +183,24 @@ Quellen der Seriendaten: [auto-data.net](https://www.auto-data.net/en/opel-corsa
 
 Quellen: Wikipedia [„Ford Fiesta WRC“](https://en.wikipedia.org/wiki/Ford_Fiesta_WRC), [juwra.com](https://www.juwra.com/). Übersetzungen, Schwerpunkt, Fahrwerk und Reifen sind plausible Schätzungen.
 
+### WRC 27 (Vorbild: Rally1-Wagen nach dem Reglement ab 2027)
+
+| Wert | Im Spiel |
+|---|---|
+| Gewicht | 1230 kg Mindestgewicht ohne Besatzung + Fahrer (1310 kg), 55 % vorne |
+| Motor | 1,6-l-Vierzylinder-Turbo (Rally2-Basis) mit 33-mm-Luftmengenbegrenzer, ca. 226 kW (307 PS) bei 5500/min, 450 Nm von 3500 bis 4500/min |
+| Antrieb | Allrad ohne Mitteldifferential (Achsen starr verbunden), mechanische Sperrdifferentiale vorne und hinten, sequenzielles 5-Gang-Getriebe mit einer Übersetzung |
+| Radstand | 2630 mm, Länge 4,10 m, Breite 1,875 m, Spur 1660 mm (Maße des Modells) |
+| Fahrwerk | Doppelquerlenker, 30 cm Federweg (16,5 cm Einfedern, 13,5 cm Ausfedern), Schotterreifen 650 mm Durchmesser auf 15-Zoll-Felgen |
+| 0–100 km/h | im Spiel ca. 4,2 s auf Asphalt und 4,7 s auf Schotter |
+| Höchstgeschwindigkeit | ca. 189 km/h (Schotter-Übersetzung) |
+| Bremsen | 6200 Nm gesamt, 72 % vorne, Scheiben 300 mm (Schotter); von 100 km/h ca. 44 m auf Asphalt und 52 m auf Schotter |
+| Motorklang | eigenes Profil `wrc27` in `godot/audio/engines.json` |
+
+Aus dem Reglement übernommen: Mindestgewicht 1230 kg ohne Besatzung, 33-mm-Begrenzer und etwa 4 kg je PS, fünf Gänge mit nur einer homologierten Übersetzung, Doppelquerlenker mit höchstens 300 mm Federweg, Fahrzeug 20 mm höher als die bisherigen Rally1-Wagen, kein Mitteldifferential. Die Fahrdaten des Wagens selbst sind noch nicht veröffentlicht. Geschätzt sind deshalb Drehmomentkurve und Drehzahlen (Rally2-Motor mit etwa 6 % mehr Luftmenge), Übersetzungen, Schwerpunkt, Trägheiten, Federn, Stabilisatoren, Dämpfung, Reifen, Bremsmoment, Luftwiderstand und Sperrwerte. Radstand und Spur kommen aus dem Modell; das Reglement nennt 2600 mm Radstand.
+
+Quellen: [WRCWings: What the 2027 Technical Regulations tell us about the WRC27 cars](https://www.wrcwings.tech/2026/10/27/what-the-2027-technical-regulations-tell-us-about-the-wrc27-cars/) (Zusammenfassung von Anhang J, Artikel 262), [WRCWings: Details des 2027er Testwagens](https://www.wrcwings.tech/2026/11/11/2027-toyota-gr-yaris-rally1-details/), [Grande Prêmio](https://grandepremio.com/en/rally/fia-overhauls-wrc-for-2027-with-new-titles-cheaper-rally1-cars-and-more-power/), [RTR Sports: Rally1 cars](https://rtrsports.com/en/blog/rally1-cars-2025/), Wikipedia [„Group Rally1“](https://en.wikipedia.org/wiki/Group_Rally1).
+
 ### Fahrzeugmodelle
 
 Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell entsteht ohne Vorlage aus dem Blender-Generator `tools/wrc27/rally_car_wrc27.py` (fiktiver Dreitürer nach den Eckmaßen des Rally1-Reglements ab 2027: Länge 4,30 m, Breite 1,87 m, Radstand 2,62 m; eingeformte Verbreiterungen, Heckflügel, Innenraum mit Käfig, sichtbares Fahrwerk). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code. `tools/convert_wrc27.py` übernimmt ihn unverändert und bereitet ihn für das Spiel auf: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Lackfelder für die Lackierungen, Fahrer und Beifahrer auf den Schalensitzen, Kennzeichen- und Startnummernflächen statt der Platzhalter-Decals, Dreiecke von rund 280 000 auf 100 000 reduziert. Das Reserverad unter dem Kofferraumboden, die Kollisionshülle und die Radträger entfallen.
@@ -201,6 +219,14 @@ Blender -b --factory-startup -P tools/convert_groupb.py -- models/audi_quattro_r
 Blender -b --factory-startup -P tools/convert_compact.py -- "models/Opel_Corsa_(Mk2)_(B)_3door_1998.obj" js/modelCompactData.js
 Blender -b --factory-startup -P tools/convert_wrc27.py -- js/modelWrcData.js [vorschau.png]
 ```
+
+Das Modell des WRC 27 entsteht aus dem Blender-Generator `tools/rally27/rally27.py` (Rally1-Wagen nach dem Reglement ab 2027 mit Bodykit, Heckflügel, Lichtleiste auf der Haube, Innenraum mit Käfig, Schalensitzen und Gurten; rund 61 000 Dreiecke, ohne Logos und Schriftzüge). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code; für das Repository wurden nur Markennamen aus Kommentaren und Objektnamen entfernt. `tools/convert_rally27.py` übernimmt ihn für das Spiel: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Fahrer und Beifahrer auf den Sitzen, Kennzeichen im Kennzeichenfeld vorne und auf der Heckklappe, Startnummern an den Türen. Die Tarnfolie erzeugt der Generator selbst (Zufallsdreiecke mit festem Startwert); sie liegt als Textur auf dem Lack. Lack und Innenverkleidung sind einseitig, damit von außen der Lack und von innen die schwarze Verkleidung zu sehen ist.
+
+```
+Blender -b --factory-startup -P tools/convert_rally27.py -- js/modelWrc27Data.js [vorschau.png]
+```
+
+Die Lackierungen des WRC 27 stehen unter `wrc27.liveries`: „Hellgrau“ (`texture: false`, die Folie ist ausgeblendet) und „Tarnfolie“ (`texture: true`).
 
 Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 

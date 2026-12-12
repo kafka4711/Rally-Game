@@ -333,6 +333,105 @@ const CARS = {
       { name: 'Schwarz-Gelb', colors: { carpaint: 0x1e1f23, livery1: 0x2c2e33, livery2: 0xf2c21b, livery3: 0xf2c21b, flare: 0x111113 } },
     ],
   },
+
+  // Rally1-Wagen nach dem Reglement ab 2027 (WRC27): Gitterrohrrahmen, Doppelquerlenker,
+  // 33-mm-Luftmengenbegrenzer, 4 kg/PS. Was das Reglement nicht festlegt, ist geschätzt (README).
+  wrc27: {
+    id: 'wrc27',
+    name: 'WRC 27',
+    description: 'Allrad · 1,6-l-Turbo · 307 PS · 5 Gänge sequenziell',
+    model: 'wrc27',
+
+    // Darstellung / Kollision (Welt-Einheiten): 4,10 m × 1,875 m
+    length: 43.1,
+    width: 19.7,
+    radius: 14.5,
+    wheelRadius: 3.4125,     // = tireRadius
+    visualTrack: 17.43,
+    cameraScale: 0.9,
+
+    // Masse und Geometrie
+    mass: 1310,              // kg: 1230 kg Mindestgewicht (ohne Besatzung) + Fahrer
+    inertia: 1500,           // kg·m², Gierträgheit (kürzer als der WRC 2017, etwas schwerer)
+    rollInertia: 440,
+    pitchInertia: 1400,
+    wheelbase: 2.63,         // m (Modell; Reglement nennt 2600 mm)
+    cgToFront: 1.184,        // m (55 % vorne: Quermotor)
+    cgHeight: 0.51,          // m: 20 mm höher als die bisherigen Rally1-Wagen
+    trackFront: 1.66,        // m, Spur des Modells
+    trackRear: 1.66,
+    tireRadius: 0.325,       // m (Schotterreifen 15 Zoll, 650 mm Durchmesser)
+    wheelInertia: 1.1,
+    suspensionTravel: 0.30,  // m: höchstens 300 mm Federweg nach Reglement 2027
+
+    // Fahrwerk (Schotter): Doppelquerlenker, weich gefedert, viel Weg
+    springFront: 36000,
+    springRear: 38000,
+    arbFront: 24000,
+    arbRear: 8000,
+    rollCentreFront: 0.08,   // m (Doppelquerlenker vorne und hinten)
+    rollCentreRear: 0.10,
+    antiPitch: 0.25,
+    dampingRatio: 0.5,
+
+    // Reifen (Schotterreifen, wie WRC 2017)
+    peakSlipAngleFront: 0.197,
+    peakSlipAngleRear: 0.187,
+    peakSlipRatio: 0.14,
+    tireC: 1.25,
+    loadSensitivity: 0.25,
+
+    // Motor: Rally2-Motor mit 33-mm-Begrenzer (+6 % Luftmenge), ca. 226 kW bei 5500/min
+    torqueCurve: [
+      [1000, 170], [2000, 280], [3000, 410], [3500, 450], [4500, 450],
+      [5000, 425], [5500, 392], [6000, 345], [6500, 295], [7000, 245],
+    ],
+    idleRpm: 1100,
+    maxRpm: 7000,
+    launchRpm: 5000,
+    turboLag: 0.18,          // s: Anti-Lag, etwas träger als der WRC 2017
+    baseBoost: 0.8,
+    engineInertia: 0.09,
+    engineBrake: 40,
+
+    // Sequenzielles 5-Gang-Getriebe, eine homologierte Übersetzung (Schotter, geschätzt)
+    gears: [2.9, 2.05, 1.6, 1.28, 1.03],
+    reverseGear: 3.2,
+    finalDrive: 4.4,
+    driveEfficiency: 0.85,
+    shiftUpRpm: 6600,
+    shiftDownRpm: 4000,
+    shiftTime: 0.06,
+    frontDriveShare: 0.5,    // kein Mitteldifferential: Achsen starr verbunden
+    centerLock: 1.0,
+    diffLockFront: 0.35,     // mechanische Sperrdifferentiale (Rampen)
+    diffLockRear: 0.5,
+
+    // Bremsen: 300 mm (Schotter)
+    brakeTorque: 6200,
+    brakeFront: 0.72,
+    handbrakeTorque: 2600,
+    dragCoeff: 0.55,
+
+    // Lenkung
+    maxSteer: 0.6,
+    steerRate: 3.8,
+    steerReturn: 5.0,
+    steerSlipMargin: 0.22,
+    steerAlign: 0.9,
+    counterSteerMargin: 0.08,
+    steeringRatio: 10,
+
+    // Motorsound
+    cylinders: 4,
+    turbo: true,
+
+    // Lackierungen: einfarbig oder mit Tarnfolie (Textur des Lacks, js/bodyWrc27.js)
+    liveries: [
+      { name: 'Hellgrau', texture: false, colors: { carpaint: 0xe7e8eb } },
+      { name: 'Tarnfolie', texture: true, colors: { carpaint: 0xffffff } },
+    ],
+  },
 };
 
 /** Abgeleitete Werte, die sich aus den Fahrzeugdaten ergeben. */
