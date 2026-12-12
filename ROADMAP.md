@@ -201,4 +201,4 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
      Der Maintainer entscheidet, ob ein Vorschlag nach oben in die Wünsche
      oder Meilensteine wandert oder gestrichen wird. -->
 
-- **Drittes Auto: World Rally Car (2017–2021).** Allradler mit 380 PS und viel Federweg für Sprünge, eigenes prozedurales Modell (`tools/build_wrc.py`) mit Fahrer und Beifahrer und zwei in der Garage wählbaren Lackierungen. Umgesetzt im Branch `feature/fiesta-wrc`. Grund: Ein aktuelles Rallyeauto neben den beiden Klassikern; fertige Modelle auf Sketchfab erwiesen sich durchweg als Kopien aus Spielen.
+- **Drittes Auto: World Rally Car (2017–2021).** Allradler mit 380 PS und viel Federweg für Sprünge, eigenes prozedurales Modell (Generator `tools/wrc27/rally_car_wrc27.py`, aufbereitet von `tools/convert_wrc27.py`) mit Fahrer und Beifahrer und zwei in der Garage wählbaren Lackierungen. Umgesetzt im Branch `feature/fiesta-wrc`. Grund: Ein aktuelles Rallyeauto neben den beiden Klassikern; fertige Modelle auf Sketchfab erwiesen sich durchweg als Kopien aus Spielen.

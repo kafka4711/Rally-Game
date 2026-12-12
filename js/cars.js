@@ -241,12 +241,12 @@ const CARS = {
     description: 'Allrad · 1,6-l-Turbo · 380 PS · 6 Gänge sequenziell',
     model: 'wrc',
 
-    // Darstellung / Kollision (Welt-Einheiten): 4,13 m × 1,875 m
-    length: 43.4,
-    width: 19.7,
+    // Darstellung / Kollision (Welt-Einheiten): 4,30 m × 1,87 m
+    length: 45.15,
+    width: 19.6,
     radius: 15,
     wheelRadius: 3.47,       // = tireRadius
-    visualTrack: 16.9,
+    visualTrack: 17.0,
     cameraScale: 0.9,
 
     // Masse und Geometrie
@@ -254,11 +254,11 @@ const CARS = {
     inertia: 1550,           // kg·m², Gierträgheit
     rollInertia: 420,        // kg·m², Wankträgheit
     pitchInertia: 1450,      // kg·m², Nickträgheit
-    wheelbase: 2.493,        // m
-    cgToFront: 1.12,         // m (55 % vorne: Quermotor, Ballast nach hinten verlegt)
+    wheelbase: 2.62,        // m
+    cgToFront: 1.179,         // m (55 % vorne: Quermotor, Ballast nach hinten verlegt)
     cgHeight: 0.5,           // m: Schotter-Bodenfreiheit, höher als ein Asphaltauto
-    trackFront: 1.61,        // m, breite Karosserie (1875 mm)
-    trackRear: 1.61,
+    trackFront: 1.62,        // m, breite Karosserie (1875 mm)
+    trackRear: 1.62,
     tireRadius: 0.33,        // m (Schotterreifen 15 Zoll, ca. 660 mm Durchmesser)
     wheelInertia: 1.1,       // kg·m² je Rad
     suspensionTravel: 0.27,  // m Federweg: fängt harte Landungen ab (Game.updateVertical)

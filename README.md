@@ -174,7 +174,7 @@ Quellen der Seriendaten: [auto-data.net](https://www.auto-data.net/en/opel-corsa
 | Gewicht | 1190 kg Mindestgewicht + Fahrer (1270 kg) |
 | Motor | 1,6-l-Vierzylinder-Turbo mit 36-mm-Luftmengenbegrenzer, ca. 280 kW (380 PS), 450 Nm |
 | Antrieb | Allrad, mechanische Sperrdifferentiale vorne und hinten, Mitteldifferential mit Sperre, sequenzielles 6-Gang-Getriebe |
-| Radstand | 2493 mm, Länge 4,13 m, Breite 1,875 m |
+| Radstand | 2620 mm, Länge 4,30 m, Breite 1,87 m, Spur 1620 mm (Maße des Modells nach dem Rally1-Reglement ab 2027) |
 | Fahrwerk | Schotterabstimmung mit 27 cm Federweg (15 cm Einfedern, 12 cm Ausfedern) und hoher Bodenfreiheit: Sprünge landet er weicher als die anderen Autos |
 | 0–100 km/h | im Spiel ca. 3,6 s auf Asphalt und 4,2 s auf Schotter (die Reifenhaftung begrenzt) |
 | Motorklang | eigenes Profil in `godot/audio/engines.json` (Zündfolge 1–3–4–2, gleich lange Krümmerrohre) |
@@ -185,7 +185,7 @@ Quellen: Wikipedia [„Ford Fiesta WRC“](https://en.wikipedia.org/wiki/Ford_Fi
 
 ### Fahrzeugmodelle
 
-Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell ist ein eigenes Werk dieses Projekts: `tools/build_wrc.py` baut es in Blender ohne Vorlage (runde Karosserie, kantige Kotflügelverbreiterungen, Heckflügel, Mehrspeichenfelgen, mittiger Auspuff im Heck, Cockpit mit Fahrer und Beifahrer). Es steht unter derselben Lizenz wie der übrige Code.
+Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell entsteht ohne Vorlage aus dem Blender-Generator `tools/wrc27/rally_car_wrc27.py` (fiktiver Dreitürer nach den Eckmaßen des Rally1-Reglements ab 2027: Länge 4,30 m, Breite 1,87 m, Radstand 2,62 m; eingeformte Verbreiterungen, Heckflügel, Innenraum mit Käfig, sichtbares Fahrwerk). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code. `tools/convert_wrc27.py` übernimmt ihn unverändert und bereitet ihn für das Spiel auf: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Lackfelder für die Lackierungen, Fahrer und Beifahrer auf den Schalensitzen, Kennzeichen- und Startnummernflächen statt der Platzhalter-Decals, Dreiecke von rund 280 000 auf 100 000 reduziert. Das Reserverad unter dem Kofferraumboden, die Kollisionshülle und die Radträger entfallen.
 
 | Auto | Vorlage | Urheber | Lizenz |
 |---|---|---|---|
@@ -199,7 +199,7 @@ Im Spiel werden die fertigen Godot-Szenen `groupB.scn` und `compact.scn` geladen
 ```
 Blender -b --factory-startup -P tools/convert_groupb.py -- models/audi_quattro_race_car.glb js/modelGroupBData.js
 Blender -b --factory-startup -P tools/convert_compact.py -- "models/Opel_Corsa_(Mk2)_(B)_3door_1998.obj" js/modelCompactData.js
-Blender -b --factory-startup -P tools/build_wrc.py -- js/modelWrcData.js [vorschau.png]
+Blender -b --factory-startup -P tools/convert_wrc27.py -- js/modelWrcData.js [vorschau.png]
 ```
 
 Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
