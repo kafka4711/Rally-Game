@@ -259,6 +259,45 @@ func check_track_features():
 		press(KEY_V,false)
 		game._process(DT)
 
+## Mitte der Lenkradgeometrie im Raum der Lenksäule (Meter).
+func steering_hub(wheel):
+	var column = wheel.get_parent().global_transform.affine_inverse()
+	var box = AABB()
+	var first = true
+	for mesh in wheel.find_children("*","MeshInstance3D",true,false):
+		var part = (column*mesh.global_transform)*mesh.get_aabb()
+		box = part if first else box.merge(part)
+		first = false
+	return box.get_center()
+
+## Lenkrad des gewählten Autos: dreht beim Lenken mit und bleibt dabei auf seiner Nabe.
+func check_steering_wheel():
+	var wheel = game.steering
+	if wheel == null:
+		check(false,"Lenkrad vorhanden")
+		return
+	wheel.rotation.x = 0
+	var hub = steering_hub(wheel)
+	wheel.rotation.x = PI/2
+	var turned = steering_hub(wheel)
+	game.start_race()
+	for i in 181: game._physics_process(DT)
+	press(KEY_D,true)
+	for i in 40:
+		game._physics_process(DT)
+		game._process(DT)
+	var right = wheel.rotation.x
+	press(KEY_D,false)
+	press(KEY_A,true)
+	for i in 80:
+		game._physics_process(DT)
+		game._process(DT)
+	var left = wheel.rotation.x
+	press(KEY_A,false)
+	print("Lenkrad %s · rechts %.2f rad, links %.2f rad, Versatz der Nabe %.4f m" % [game.car.spec.id,right,left,hub.distance_to(turned)])
+	check(absf(right) > 0.5 and absf(left) > 0.5 and signf(right) != signf(left) and hub.distance_to(turned) < 0.01,
+		"Lenkrad des %s dreht beim Lenken um die eigene Nabe" % game.car.spec.name)
+
 ## Lackfarbe (Material „carpaint“) des Modells nach der Lackierung.
 func livery_paint(model):
 	for node in model.find_children("*","MeshInstance3D",true,false):
@@ -441,6 +480,7 @@ func run():
 	var paint = livery_paint(game.model)
 	game.next_livery()
 	check(game.livery_index() == 1 and paint == Color(0xf2f3f5ff) and livery_paint(game.model) != paint,"Lackierung des WRC wechselbar")
+	check_steering_wheel()
 	game.queue_free()
 	await create_timer(0.5).timeout
 	DirAccess.remove_absolute(save_file)
