@@ -1,6 +1,8 @@
 extends RefCounted
 ## Nur die Instanz des Spielerwagens erhält verformbare Materialien.
 const SHELL = preload("res://damage/shell.gdshader")
+# Einseitige Flächen (Lack mit Innenverkleidung dahinter) behalten ihre Rückseitenausblendung.
+const SHELL_SINGLE = preload("res://damage/shell_single.gdshader")
 const GLASS = preload("res://damage/glass.gdshader")
 const ZONES = preload("res://damage/crash.gd").ZONES
 var materials: Array[ShaderMaterial] = []
@@ -18,7 +20,9 @@ func _init(body, scale):
 			var original = node.get_active_material(i) as StandardMaterial3D
 			if not original: continue
 			var m = ShaderMaterial.new()
-			m.shader = GLASS if original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA else SHELL
+			if original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA: m.shader = GLASS
+			elif original.cull_mode == BaseMaterial3D.CULL_BACK: m.shader = SHELL_SINGLE
+			else: m.shader = SHELL
 			m.set_shader_parameter("mesh_to_body",to_body)
 			m.set_shader_parameter("body_to_mesh",to_body.affine_inverse())
 			m.set_shader_parameter("paint",original.albedo_color)

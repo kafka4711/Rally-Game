@@ -10,7 +10,7 @@ if (!output) throw new Error('Zielordner für Zwischendaten fehlt.');
 fs.mkdirSync(output, { recursive: true });
 const context = vm.createContext({ console, atob, WORLD_SCALE: 10.5, document: { createElement: () => createCanvas(1, 1) } });
 for (const name of ['lib/three.min', ...['utils','track','terrain','posts','scenery','surfaceMaterials','forest','world',
-  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','modelWrcData','bodyGroupB','bodyCompact','bodyWrc'
+  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','modelWrcData','modelWrc27Data','bodyGroupB','bodyCompact','bodyWrc','bodyWrc27'
 ].map(n => 'js/' + n)]) {
   vm.runInContext(fs.readFileSync(path.join(root, name + '.js'), 'utf8'), context);
 }
@@ -85,7 +85,10 @@ exportScene('track', scene);
 const views = {};
 const vehicles = JSON.parse(fs.readFileSync(path.join(root, 'godot/assets/vehicles.json'), 'utf8'));
 for (const spec of Object.values(vehicles)) {
-  const model = new CarModel(spec);
+  // Eine Lackierung mit Folie (texture: true) liefert die Textur in die Szene; Godot blendet sie je
+  // nach gewählter Lackierung ein oder aus (Game.apply_livery).
+  const textured = (spec.liveries || []).findIndex(l => l.texture);
+  const model = new CarModel(textured >= 0 ? { ...spec, livery: textured } : spec);
   model.root.name = 'Fahrzeug';
   model.body.name = 'Body';
   if (model.steeringWheel) model.steeringWheel.name = 'Steering';

@@ -6,6 +6,7 @@ const BANKS = {
 	"groupB": preload("res://audio/groupB.wav"),
 	"compact": preload("res://audio/compact.wav"),
 	"wrc": preload("res://audio/wrc.wav"),
+	"wrc27": preload("res://audio/wrc27.wav"),
 }
 const COMPRESSOR = preload("res://audio/compressor.wav")
 const RELIEF = preload("res://audio/relief.wav")

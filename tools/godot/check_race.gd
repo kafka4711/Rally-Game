@@ -309,6 +309,17 @@ func livery_paint(model):
 			return mat.albedo_color if mat else base.albedo_color
 	return Color.TRANSPARENT
 
+## Folie (Textur auf dem Material „carpaint“) nach der Lackierung sichtbar?
+func livery_foil(model):
+	for node in model.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var base = node.mesh.surface_get_material(i)
+			if not base or base.resource_name != "carpaint": continue
+			var mat = node.get_surface_override_material(i)
+			if mat is ShaderMaterial: return mat.get_shader_parameter("livery") != null
+			return (mat if mat else base).albedo_texture != null
+	return false
+
 func run():
 	load_game()
 	await create_timer(0.15).timeout
@@ -481,8 +492,13 @@ func run():
 	game.next_livery()
 	check(game.livery_index() == 1 and paint == Color(0xf2f3f5ff) and livery_paint(game.model) != paint,"Lackierung des WRC wechselbar")
 	check_steering_wheel()
+	game.select_car("wrc27")
+	var plain = not livery_foil(game.model) and livery_paint(game.model) == Color(0xe7e8ebff)
+	game.next_livery()
+	check(plain and game.livery_index() == 1 and livery_foil(game.model),"WRC 27: einfarbig oder mit Tarnfolie")
+	check_steering_wheel()
 	game.queue_free()
 	await create_timer(0.5).timeout
 	DirAccess.remove_absolute(save_file)
-	for id in ["groupB","compact","wrc"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
+	for id in ["groupB","compact","wrc","wrc27"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
 	quit(1 if failed else 0)

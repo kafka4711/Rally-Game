@@ -126,7 +126,7 @@ func run():
 	game.start_race()
 	check(game.state == "countdown" and not bench.running and game.get_node("Track").visible and not game.workshop.visible and not game.camera.environment and game.car.rpm == base.idleRpm,"Rennstart beendet die Messung und stellt Strecke und Fahrzeug wieder her")
 	dynamics(base)
-	for id in ["compact","groupB","wrc"]:
+	for id in ["compact","groupB","wrc","wrc27"]:
 		var car_base = Car.VEHICLES.data[id]
 		var factory = Dyno.new()
 		var repeat = Dyno.new()
