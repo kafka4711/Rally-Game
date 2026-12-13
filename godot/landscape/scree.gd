@@ -37,7 +37,7 @@ static func stone_mesh() -> ArrayMesh:
 	cluster = surface.commit()
 	return cluster
 
-## Bei überlappenden Bändern nur den außerhalb der Fahrbahn sichtbaren Rand besiedeln.
+## An der in W gespeicherten Querentfernung schneiden und die 3D-Kante mitinterpolieren.
 func exposed_polygon(points: Array, limit: float, sign_side: float) -> Array:
 	var result = []
 	var last = points.back()
@@ -49,25 +49,9 @@ func exposed_polygon(points: Array, limit: float, sign_side: float) -> Array:
 		last = point
 	return result
 
-func scatter(vertices: PackedVector3Array, indices: PackedInt32Array, shoulder: bool, uv = null, hidden_half = 0.0):
+func scatter(vertices: PackedVector3Array, indices: PackedInt32Array, shoulder: bool):
 	for i in range(0,indices.size(),3):
-		var a = vertices[indices[i]]
-		var b = vertices[indices[i+1]]
-		var c = vertices[indices[i+2]]
-		if hidden_half <= 0.0:
-			triangle(a,b,c,shoulder)
-			continue
-		var polygon = []
-		for j in range(i,i+3):
-			var p = vertices[indices[j]]
-			polygon.append(Vector4(p.x,p.y,p.z,uv[indices[j]].x-0.5))
-		for side in [-1,1]:
-			var clipped = exposed_polygon(polygon,hidden_half,side)
-			for k in range(1,clipped.size()-1):
-				var t = clipped[0]
-				var u = clipped[k]
-				var v = clipped[k+1]
-				triangle(Vector3(t.x,t.y,t.z),Vector3(u.x,u.y,u.z),Vector3(v.x,v.y,v.z),true)
+		triangle(vertices[indices[i]],vertices[indices[i+1]],vertices[indices[i+2]],shoulder)
 
 func triangle(a: Vector3,b: Vector3,c: Vector3,shoulder: bool):
 	var cross_product = (c-a).cross(b-a)

@@ -20,6 +20,7 @@ func open_game():
 
 func run():
 	open_game()
+	check_circuit_ground()
 	var args = OS.get_cmdline_user_args()
 	if not args.is_empty():
 		if args.size() == 2 and args[0] == "--fahren" and g.catalog.entries.has(args[1]) and args[1] != "circuit":
@@ -92,6 +93,26 @@ func run():
 	g.select_course("circuit")
 	check(g.record("best_race") == 0 and g.ghost.best == null and g.get_node("Track").visible,"Rückkehr zur ursprünglichen Rundstrecke")
 	cleanup()
+
+func check_circuit_ground():
+	var track = g.get_node("Track")
+	var ground = track.get_node("Teil2").mesh
+	var continuous = ground.surface_get_material(0).get_shader_parameter("roadbed")
+	for i in range(7,13):
+		continuous = continuous and not track.get_node("Teil%d" % i).visible
+	var arrays = ground.surface_get_arrays(0)
+	var vertices = arrays[Mesh.ARRAY_VERTEX]
+	var distances = arrays[Mesh.ARRAY_TEX_UV2]
+	var half = g.course.data.roadWidth/21.0
+	var verge = g.course.data.vergeWidth/10.5
+	var regions = [false,false,false]
+	var error = 0.0
+	for i in range(0,vertices.size(),7):
+		var v = vertices[i]
+		error = maxf(error,absf(v.y-g.course.height_at(v.x,v.z)))
+		var d = distances[i].x
+		regions[0 if d < half else (1 if d < half+verge else 2)] = true
+	check(continuous and not regions.has(false) and error < 0.005,"Fahrbahn, Bankett und Wiese teilen ein durchgehendes Gitter auf Fahrhöhe")
 
 ## Beifahrer auf der offenen Prüfung: alle Ansagen einmal, in Fahrtrichtung, kein Rücksprung zum Start.
 func check_pacenotes(stage):

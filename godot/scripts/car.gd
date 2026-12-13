@@ -55,6 +55,7 @@ var speed: float:
 var wheel_omega = PackedFloat64Array([0, 0, 0, 0])
 var wheel_load = wheel_omega.duplicate()
 var wheel_slip = wheel_omega.duplicate()
+var wheel_slide_speed = wheel_omega.duplicate()  # Betrag der Gleitgeschwindigkeit am Reifenaufstandspunkt in m/s
 var wheel_torque = wheel_omega.duplicate()
 var inertia = wheel_omega.duplicate()
 var toe = PackedFloat64Array([0,0,0,0])
@@ -139,6 +140,7 @@ func reset(point, angle):
 	wheel_omega.fill(0)
 	wheel_load.fill(0)
 	wheel_slip.fill(0)
+	wheel_slide_speed.fill(0)
 
 ## Vier Abtastungen pro Physiktakt. Innerhalb des Takts folgen die Federfüße
 ## dem Höhenverlauf bis zur vorhergesagten nächsten Radposition.
@@ -426,6 +428,7 @@ func step(h, inputs, surface, slope):
 		wheel_omega[i] = move_toward(omega, 0, h * braking / effective_inertia)
 		tire_force(i, wheel_omega[i], vl, vt, grip)
 		wheel_slip[i] = kappa
+		wheel_slide_speed[i] = Vector2(wheel_omega[i]*s.tireRadius-vl,vt).length()
 		if throttle > 0 and wheel_torque[i] != 0 and kappa > s.peakSlipRatio:
 			spin_amount = maxf(spin_amount, clampf((kappa - s.peakSlipRatio) / (3*s.peakSlipRatio), 0, 1))
 		var rolling = material.roll * wheel_load[i] * clampf(vl/0.3,-1,1)

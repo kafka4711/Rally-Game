@@ -55,6 +55,23 @@ func ground_at(x, y):
 	var d = heights[i+row+1]
 	return Vector3(lerpf(b-a,d-c,ty)/g[4],lerpf(lerpf(a,b,tx),lerpf(c,d,tx),ty),lerpf(c-a,d-b,tx)/g[4])
 
+## Die sichtbaren Rasterzellen sind entlang der Diagonalen rechts oben – links unten geteilt.
+## Spurrelief benötigt die Ebene des Dreiecks unter dem Rad auf Millimeter genau.
+func rendered_ground(x: float, z: float) -> Vector3:
+	var g = data.grid
+	var fx = clampf((x-g[0])/g[4],0,g[2]-0.000001)
+	var fz = clampf((z-g[1])/g[4],0,g[3]-0.000001)
+	var row = int(g[2])+1
+	var index = floori(fz)*row+floori(fx)
+	var u = fx-floorf(fx)
+	var v = fz-floorf(fz)
+	var a = heights[index]
+	var b = heights[index+1]
+	var c = heights[index+row]
+	var d = heights[index+row+1]
+	if u+v<=1.0: return Vector3((b-a)/g[4],a+(b-a)*u+(c-a)*v,(c-a)/g[4])
+	return Vector3((d-c)/g[4],d+(c-d)*(1.0-u)+(b-d)*(1.0-v),(d-b)/g[4])
+
 func gradient(x, y):
 	var e = data.grid[4] * 0.5
 	return Vector2(height_at(x+e,y)-height_at(x-e,y), height_at(x,y+e)-height_at(x,y-e)) / (2*e)

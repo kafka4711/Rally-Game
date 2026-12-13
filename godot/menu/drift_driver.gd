@@ -1,7 +1,6 @@
 extends RefCounted
 ## Der Menüfahrer bedient dieselben Pedale und dieselbe Lenkung wie ein Spieler.
 const Car = preload("res://scripts/car.gd")
-const Setup = preload("res://workshop/setup.gd")
 const STEP = 1.0 / 60.0
 const S = Car.SCALE
 const SPEED_LIMIT = 18.0
@@ -20,7 +19,7 @@ var entry_armed = true
 func _init(track, spec, ground):
 	road = track
 	surfaces = ground
-	car = Car.new(Setup.build(spec,{}))
+	car = Car.new(spec.duplicate(true))
 	var start = road.center(0)
 	var direction = road.direction(0)
 	car.reset(Vector2(start.x,start.z)*S,atan2(direction.z,direction.x))
@@ -61,7 +60,10 @@ func drive():
 	inputs.handbrake = handbrake_left > 0
 	handbrake_left = maxf(0,handbrake_left-STEP)
 	inputs.steer = clampf(angle*3.3 + bend*1.8 + slip_angle*0.50 - car.yaw_rate*0.12,-1,1)
-	var demand = corner_speed()-speed
+	# Wenn der Wagen nach außen schiebt, früher vom Gas gehen und zur Linie zurückfinden.
+	var center = road.center(progress)
+	var off_line = position.distance_to(Vector2(center.x,center.z))
+	var demand = corner_speed()-speed-maxf(0.0,off_line-0.65)*1.5
 	inputs.brake = clampf((-demand-0.18)*0.45,0,1)
 	inputs.gas = 0.0 if inputs.handbrake or inputs.brake > 0 else clampf(0.14+demand*0.48,0,1)
 	car.drive_on(self,STEP,inputs)
