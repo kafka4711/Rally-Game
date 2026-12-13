@@ -5,8 +5,15 @@ const SHADER = preload("res://landscape/blades.gdshader")
 const FADE_END = 66.0
 const DISTANT_END = 198.0
 const CELL = 14.0
+static var patches = {}
 
-static func mesh(sparse = false):
+static func mesh(sparse = false, density = 100):
+	# Alle Zellen teilen sich je Stufe ein Gitter. Nur bei der ersten Wahl einer Dichte erzeugen.
+	var key = Vector2i(int(sparse),density)
+	if not patches.has(key): patches[key] = build_patch(sparse,density)
+	return patches[key]
+
+static func build_patch(sparse, density):
 	var rng = RandomNumberGenerator.new()
 	rng.seed = 93214
 	var roots = PackedVector3Array()
@@ -27,6 +34,8 @@ static func mesh(sparse = false):
 			var base = roots.size()
 			var growth = Vector2(azimuth,length*rng.randf_range(0.48,1.16))
 			if sparse: growth.y = length*rng.randf_range(0.82,1.20)
+			# Erst nach allen Zufallswerten ausdünnen. Verbleibende Halme behalten ihren Ort.
+			if (tuft*37+blade*61)%100 >= density: continue
 			var flowering = not sparse and blade == 0 and tuft%4 == 1
 			if flowering: growth.y = length*1.50
 			var profile = short_leaf if sparse or growth.y < 0.24 else full_leaf

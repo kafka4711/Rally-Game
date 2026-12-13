@@ -9,6 +9,9 @@ var batches = {}
 var blade_material: ShaderMaterial
 var meadow_material: ShaderMaterial
 var outer_material: ShaderMaterial
+var grass_batches = []
+var grass_scale = 1.0
+var grass_shadows = true
 var tree_batches = []
 var rng = RandomNumberGenerator.new()
 
@@ -109,6 +112,9 @@ func instance_batch(mesh, pieces):
 	return node
 
 func flush():
+	if blade_material:
+		add_to_group("grass_lod")
+		update_grass_quality()
 	for cell in batches:
 		for key in batches[cell]:
 			var pieces = batches[cell][key]
@@ -123,7 +129,6 @@ func flush():
 				var far_node = instance_batch(meshes[key+"_lod"],pieces)
 				far_node.custom_aabb = bounds
 				tree_batches.append([node,far_node,cell_radius])
-				far_node.visibility_range_end = Woods.FAR_END*S
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(far_node)
 			elif key in ["blades","meadow"]:
@@ -148,19 +153,35 @@ func flush():
 		update_tree_ranges()
 
 func configure_grass(node, grass: ShaderMaterial):
-	var sparse = grass!=blade_material
 	node.material_override = grass
 	node.add_to_group("meadow_grass")
 	node.visible = get_tree().get_meta("meadow_grass",true)
-	var reach = Woods.Grass.DISTANT_END if sparse else Woods.Grass.FADE_END
-	# Der Abstand zur Zellmitte berücksichtigt auch die Höhendifferenz am Hang.
+	# Die Gitter haben bei jeder Dichte dieselben Grenzen, auch am Hang.
 	var radius = node.multimesh.get_aabb().size.length()*0.5
-	node.visibility_range_end = reach*S+radius
-	if sparse:
-		if grass==meadow_material: node.visibility_range_begin = maxf(0,25*S-radius)
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	else:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	grass_batches.append([node,radius])
+	update_grass_cell(node,radius)
+
+func update_grass_quality():
+	var density = get_tree().get_meta("grass_density",100)
+	grass_scale = float(get_tree().get_meta("grass_range_m",Woods.Grass.DISTANT_END))/Woods.Grass.DISTANT_END
+	grass_shadows = get_tree().get_meta("grass_shadows",true)
+	meshes.blades = Woods.Grass.mesh(false,density)
+	meshes.meadow = Woods.Grass.mesh(true,density)
+	for mat in [blade_material,meadow_material,outer_material]:
+		if not mat: continue
+		mat.set_shader_parameter("range_scale",grass_scale)
+		mat.set_shader_parameter("width_scale",sqrt(100.0/density))
+	for cell in grass_batches: update_grass_cell(cell[0],cell[1])
+
+func update_grass_cell(node, radius):
+	var sparse = node.material_override!=blade_material
+	var patch = meshes.meadow if sparse else meshes.blades
+	if node.multimesh.mesh!=patch: node.multimesh.mesh = patch
+	var reach = Woods.Grass.DISTANT_END if sparse else Woods.Grass.FADE_END
+	node.visibility_range_end = reach*grass_scale*S+radius
+	if node.material_override==meadow_material:
+		node.visibility_range_begin = maxf(0,25*grass_scale*S-radius)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if grass_shadows and not sparse else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func update_tree_ranges():
 	var band = Woods.fade_range()
@@ -168,6 +189,7 @@ func update_tree_ranges():
 		# Godot blendet ganze Zellen aus. Auch ihr äußerster Stamm muss die Blende durchlaufen.
 		pair[0].visibility_range_end = band.y+pair[2]
 		pair[1].visibility_range_begin = maxf(0,band.x-pair[2])
+		pair[1].visibility_range_end = Woods.forest_metres*S+pair[2]
 
 func bend_grass(pos: Vector3, heading: float, speed: float):
 	if not get_tree().get_meta("meadow_grass",true): return

@@ -27,6 +27,58 @@ func tap(code):
 	press(code,true)
 	press(code,false)
 
+func check_profiles(screen, graphics):
+	var profile = graphics.find("graphics_profile")
+	var density = graphics.find("grass_density")
+	var reach = graphics.find("grass_range_m")
+	var forest = graphics.find("forest_range_m")
+	var trees = graphics.find("tree_detail_m")
+	var lights = graphics.find("lighting")
+	var forward = RenderingServer.get_current_rendering_method() == "forward_plus"
+	var patches = get_nodes_in_group("grass_lod")
+	var woods = get_nodes_in_group("tree_lod")
+	check(profile==0 and game.options.value("graphics_profile")=="Hoch","Bisherige Grafikqualität ist der Standard")
+	check((lights>=0)==forward and graphics.has("contact_shadows")==forward,"Nur unterstützte Grafikeffekte werden angeboten")
+	var near_count = patches[0].meshes.blades.surface_get_array_index_len(0)
+	var far_count = patches[0].meshes.meadow.surface_get_array_index_len(0)
+	var size_before = root.size
+	game.options.change("frame_limit",120)
+	screen.activate(profile)
+	check(game.options.value("graphics_profile")=="Leistung" and is_equal_approx(root.scaling_3d_scale,0.7)
+		and Engine.max_fps==120 and root.size==size_before,"Leistungsprofil lässt Fenster und Bildratenlimit unverändert")
+	check(patches.size()>=2 and patches.all(func(p):
+		return (p.meshes.blades.surface_get_array_index_len(0)<near_count*0.35
+			and p.meshes.meadow.surface_get_array_index_len(0)<far_count*0.35)),
+		"Weniger Dreiecke für beide Grasstufen in Rennen und Menü")
+	var correct = true
+	for patch in patches:
+		for cell in patch.grass_batches:
+			var node = cell[0]
+			var distance_m = 24.0 if node.material_override==patch.blade_material else 72.0
+			correct = correct and is_equal_approx(node.visibility_range_end,cell[1]+distance_m*patch.S)
+			correct = correct and node.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	check(correct,"Graszellen enden nach dem weichen Übergang und werfen keine Schatten")
+	check(not woods.is_empty() and woods.all(func(w): return is_equal_approx(w.tree_batches[0][1].visibility_range_end,
+		250*w.S+w.tree_batches[0][2])),"Waldsichtweite wird sofort angewendet")
+	if forward:
+		check(not game.menu_film.lens.environment.ssr_enabled and not game.get_node("WorldEnvironment").environment.volumetric_fog_enabled,
+			"Beleuchtung im Menü und Rennen reduziert")
+	screen.rows[profile].arrows[1].pressed.emit()
+	check(game.options.value("graphics_profile")=="Ausgewogen" and screen.rows[density].slider.value==1,
+		"Mittleres Profil synchronisiert die Regler")
+	screen.rows[density].slider.value = 2
+	screen.rows[reach].slider.value = 1
+	screen.rows[trees].slider.value = 2
+	screen.rows[forest].slider.value = 1
+	check(screen.rows[profile].value_button.text=="Individuell" and game.options.value("grass_density")==75
+		and game.options.value("grass_range_m")==90 and game.options.value("tree_detail_m")==60
+		and game.options.value("forest_range_m")==350,"Einzelregler ergeben ein individuelles Profil")
+	screen.select(profile)
+	tap(KEY_LEFT)
+	check(game.options.value("graphics_profile")=="Hoch" and patches[0].meshes.blades.surface_get_array_index_len(0)==near_count
+		and patches[0].grass_shadows,"Tastatur stellt die volle Geometrie und Schatten wieder her")
+	game.options.change("frame_limit",0)
+
 func run():
 	load_game()
 	var custom_size = Vector2i.ZERO
@@ -35,9 +87,18 @@ func run():
 	check(screen.visible and root.disable_3d and screen.tabs.size() == 4,"Motorraum und vier Reiter aus dem Hauptmenü")
 	tap(KEY_E)
 	var graphics = game.options.page(1)
+	check_profiles(screen,graphics)
 	var grass_row = graphics.find("meadow_grass")
 	check(grass_row>=0,"Grashalme im Grafikreiter")
+	screen.rows[graphics.find("grass_density")].slider.value = 1
+	screen.rows[graphics.find("grass_range_m")].slider.value = 3
+	screen.rows[graphics.find("forest_range_m")].slider.value = 2
+	screen.activate(graphics.find("grass_shadows"))
 	screen.activate(grass_row)
+	screen.select(graphics.find("grass_density"))
+	tap(KEY_LEFT)
+	check(not screen.rows[graphics.find("grass_density")].slider.editable and game.options.value("grass_density")==50,
+		"Ausgeschaltetes Gras behält seine Einstellungen")
 	var blades = get_nodes_in_group("meadow_grass")
 	check(not blades.is_empty() and blades.all(func(n): return not n.visible),"Menü- und Rennwiesen sofort ausgeschaltet")
 	var dust_row = graphics.find("dust_shadows")
@@ -159,6 +220,10 @@ func run():
 	check(get_nodes_in_group("dust_shadows").all(func(n): return n.world_shadows),"Staubschatten wieder eingeschaltet")
 	game.options.change("meadow_grass",true)
 	check(get_nodes_in_group("meadow_grass").all(func(n): return n.visible),"Gras lässt sich ohne Streckenneustart wieder einschalten")
+	check(game.options.value("graphics_profile")=="Individuell" and game.options.value("grass_density")==50
+		and game.options.value("forest_range_m")==450 and get_nodes_in_group("grass_lod").all(func(p):
+			return not p.grass_shadows and is_equal_approx(p.grass_scale,126.0/198.0)),
+		"Individuelle Vegetation bleibt nach dem Neustart erhalten")
 	check(not game.car.brake_declutch and not game.car.damage.enabled,"Fahrhilfen und Schadensmodell nach dem Neustart")
 	game.start_race()
 	game.paused_from = "countdown"

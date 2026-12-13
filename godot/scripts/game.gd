@@ -116,10 +116,6 @@ func prepare_landscape(feedback = Callable()):
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		preload("res://rendering/contact_shadows.gd").attach($Sun,$WorldEnvironment)
 		var daylight = $WorldEnvironment.environment
-		daylight.ssao_enabled = true
-		daylight.ssr_enabled = true
-		daylight.glow_enabled = true
-		daylight.volumetric_fog_enabled = true
 		daylight.ambient_light_energy = 0.88
 		$Sun.light_energy = 1.48
 	$Effects.set_sun($Sun)
@@ -362,6 +358,7 @@ func enter_garage():
 		workshop.scale = Vector3.ONE*Car.SCALE
 		add_child(workshop)
 		await workshop.build(garage_progress)
+		options.update_lighting(options.value("lighting"))
 		await garage_progress("Fahrzeug auf die Hebebühne stellen …",0.97)
 	orbit = 0.88
 	orbit_pitch = 0.28
