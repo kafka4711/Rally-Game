@@ -129,7 +129,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Lackierung in Weiß, Gelb und Grau
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
 - Die prozeduralen Pistentexturen verwenden ein gemeinsames Höhenfeld für Relief und Tangentenraum-Normalen. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
-- Reifenspuren und aufsteigende Staubwolken, die sich gegenseitig abschatten. Die räumliche Dichtetextur wird mit einem eigenen prozeduralen Generator gebacken. [Generator](tools/godot/bake_dust_cells.gd) · [Lichtvergleich aus dem Spiel](docs/spielbilder/staub-eigenverschattung.jpg)
+- Reifenspuren und bodennahe Staubwolken, die sich gegenseitig abschatten und weiche Schatten auf die Strecke werfen. Die räumliche Dichtetextur wird mit einem eigenen prozeduralen Generator gebacken. [Generator](tools/godot/bake_dust_cells.gd) · [Selbstverschattung](docs/spielbilder/staub-eigenverschattung.jpg) · [Staubschatten ein und aus](docs/spielbilder/staubschatten.jpg)
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
 - Rundenzeiten, Falschfahr-Warnung und Minikarte

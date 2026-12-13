@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_front, depth_draw_never, depth_test_disabled;
-uniform sampler3D cells : repeat_enable, filter_linear;
+#include "res://scripts/dust_density.gdshaderinc"
+uniform vec2 ground_slope;
 uniform sampler2D camera_depth : hint_depth_texture, repeat_disable, filter_nearest;
 uniform vec4 shape;
 uniform vec2 evolution;
@@ -19,17 +20,6 @@ void vertex() {
 	box_position = VERTEX*shape.xyz;
 }
 
-// Dieselbe bewegte Dichte wird entlang des Blickstrahls und auf dem Weg zur Sonne ausgewertet.
-float medium(vec3 q) {
-	float r = dot(q,q);
-	if (r>=1.0) return 0.0;
-	vec3 uv=q*0.52+vec3(evolution.x*2.7,evolution.x*1.3-evolution.y*0.045,evolution.x*3.1);
-	vec2 noise = textureLod(cells,uv,0.0).rg;
-	vec2 detail = textureLod(cells,uv*2.36+vec3(0.13,0.27,evolution.y*0.022),0.0).rg;
-	float boundary = 0.30+noise.r*0.51+noise.g*0.15+detail.r*0.11-(1.0-detail.g)*0.08;
-	return smoothstep(-0.09,0.26,boundary-r)*(0.23+0.61*noise.r+0.32*noise.g+0.21*detail.r);
-}
-
 // Integriert ein parabolisches Dichteprofil von der Probe aus in Richtung Sonne.
 float optical_depth(vec3 p, vec4 sphere) {
 	if (sphere.w<=0.0) return 0.0;
@@ -45,7 +35,8 @@ float optical_depth(vec3 p, vec4 sphere) {
 
 void fragment() {
 	vec3 eye_ray = PROJECTION_MATRIX[3].w>0.5 ? vec3(0,0,-1) : normalize(VERTEX);
-	vec3 ray = mat3(INV_VIEW_MATRIX)*eye_ray;
+	vec3 world_ray = mat3(INV_VIEW_MATRIX)*eye_ray;
+	vec3 ray = along_ground(world_ray,ground_slope);
 	vec3 q = box_position/shape.xyz;
 	vec3 rd = ray/shape.xyz;
 	float a = dot(rd,rd);
@@ -63,16 +54,17 @@ void fragment() {
 	if (stop<=start || shape.w<0.003) discard;
 	float ds=(stop-start)/12.0;
 	float light_step=shape.y*0.47;
-	vec3 ld=sun_direction/shape.xyz*light_step;
+	vec3 ld=along_ground(sun_direction,ground_slope)/shape.xyz*light_step;
 	float transmit=1.0;
 	vec3 sum=vec3(0.0);
-	float phase=0.25/pow(max(0.37,1.22-0.82*dot(ray,sun_direction)),1.5);
+	float phase=0.25/pow(max(0.37,1.22-0.82*dot(world_ray,sun_direction)),1.5);
 	for (int i=0;i<12;i++) {
 		vec3 p=box_position+ray*(start+(float(i)+0.5)*ds);
 		vec3 local=p/shape.xyz;
-		float rho=medium(local)*shape.w;
+		float rho=dust_density(local,evolution)*shape.w;
 		if (rho<0.004) continue;
-		float tau=light_step*shape.w*(medium(local+ld*0.36)*0.74+medium(local+ld*1.28)+medium(local+ld*2.45)*1.3);
+		float tau=light_step*shape.w*(dust_density(local+ld*0.36,evolution)*0.74+dust_density(local+ld*1.28,evolution)+dust_density(local+ld*2.45,evolution)*1.3);
+		p.y+=dot(ground_slope,p.xz);
 		tau+=dot(caster_density,vec3(optical_depth(p,caster_a),optical_depth(p,caster_b),optical_depth(p,caster_c)))*0.68;
 		float direct=exp(-0.98*tau*shadow_strength);
 		vec3 light=vec3(0.29,0.325,0.39)+sunlight.rgb*sun_energy*(0.78+phase)*direct;
