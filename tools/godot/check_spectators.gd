@@ -100,6 +100,47 @@ func check_skin():
 	check(floor_y>-.025 and air>.4 and palm<.02,
 		"Hechtsprung · Bodenfreiheit im Flug %.2f m · tiefster Punkt %.3f m · Handkontakt %.3f m" % [air,floor_y,palm])
 
+func check_menu_road(game):
+	var film = game.menu_film
+	var road = film.road
+	var visitors = []
+	for p in film.crowd.people:
+		var start = Vector3(p.start.x,0,p.start.y)/S
+		if start.distance_to(road.route.get_closest_point(start))>=road.ROAD_EDGE: continue
+		var goal = Vector3(p.retreat.x,0,p.retreat.y)/S
+		check(goal.distance_to(road.route.get_closest_point(goal))>road.ROAD_EDGE,
+			"Rückzugsort außerhalb der Fahrbahn bei %.1f m" % road.route.get_closest_offset(start))
+		visitors.append(p)
+	check(visitors.size()>=3,"Schieferkehre · %d Zuschauer auf dem Schotter" % visitors.size())
+	for id in ["compact","wrc","wrc27","groupB"]:
+		game.select_car(id)
+		game.main_menu()
+		var car = film.driver.car
+		var half_size = Vector2(car.spec.length,car.spec.width)*.5
+		var clearance = INF
+		var moved = {}
+		var returned = {}
+		var visible = false
+		var laps = 0
+		for i in 2000:
+			var before = film.driver.progress
+			film.advance(.1)
+			for p in visitors:
+				if i<10 and p.state=="road":
+					var chest = road.to_global(Vector3(p.x,p.ground+S,p.y))
+					var screen = film.lens.unproject_position(chest)/root.get_visible_rect().size
+					if not film.lens.is_position_behind(chest) and film.lens.global_position.distance_to(chest)<22*S:
+						visible = visible or (screen.x>.46 and screen.x<.97 and screen.y>.1 and screen.y<.9)
+				if p.state=="crowd": moved[p.start] = true
+				if moved.has(p.start) and p.state=="road": returned[p.start] = true
+				var local = (p.pos-Vector2(car.x,car.y)).rotated(-car.heading)
+				clearance = minf(clearance,(local.abs()-half_size).max(Vector2.ZERO).length()/S)
+			if before-film.driver.progress>road.length*.5: laps+=1
+			if laps==2: break
+		check(visible and laps==2 and clearance>.5 and returned.size()==visitors.size(),
+			"%s · in der ersten Sekunde sichtbar %s · %.2f m Mindestabstand zum Wagen · %d zurück" %
+			[id,visible,clearance,returned.size()])
+
 func run():
 	check_skin()
 	var game = load("res://main.tscn").instantiate()
@@ -144,6 +185,7 @@ func run():
 			if p.state=="flee": jumpers[p.start] = true
 	check(menu.people.size()>=40 and not jumpers.is_empty() and is_equal_approx(menu.elapsed-time,10*film.SLOW_MOTION),
 		"Menüfilm · %d Zuschauer · %d weichen in zehn Sekunden Zeitlupe aus" % [menu.people.size(),jumpers.size()])
+	check_menu_road(game)
 	DirAccess.remove_absolute(game.save_path)
 	game.free()
 	quit(1 if failed else 0)

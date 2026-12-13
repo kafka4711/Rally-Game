@@ -144,7 +144,7 @@ func advance(dt):
 	var right = (target-eye).cross(Vector3.UP).normalized()
 	var aspect = get_viewport().get_visible_rect().size.aspect()
 	# Bei Dämmerung mehr Platz für den Lichtkegel rechts neben dem Menü freihalten.
-	var offset = 0.46 if lights.enabled else 0.34
+	var offset = 0.46 if lights.enabled else 0.44
 	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*offset
 	lens.position = eye
 	lens.basis = Basis.looking_at(target-eye)
@@ -156,8 +156,9 @@ func step_camera(s: float):
 	var side = ahead.cross(Vector3.UP)
 	var sweep = cos(TAU*s/road.length)
 	var reveal = pow(0.5+0.5*cos(TAU*(s/road.length-0.65)),3.0)
-	var goal = (ahead*(8.4-2.0*sweep+4.0*reveal)-side*(7.2+1.4*sweep+2.6*reveal)
-		+Vector3.UP*(2.2+1.05*sweep+6.6*reveal))*S
+	# Etwas weiter voraus filmen, damit die Zuschauer vor dem Wagen neben dem Menü zu sehen sind.
+	var goal = (ahead*(11.2-2.0*sweep+4.0*reveal)-side*(6.5+1.4*sweep+2.6*reveal)
+		+Vector3.UP*(2.8+1.05*sweep+6.6*reveal))*S
 	if simulation_time == 0.0: camera_arm = goal
 	previous_arm = camera_arm
 	var offset = camera_arm-goal

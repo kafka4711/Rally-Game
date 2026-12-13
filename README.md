@@ -35,7 +35,9 @@ Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen 
 
 ## Publikum am Streckenrand
 
-Auf der Schotterpiste stehen 457 Zuschauer. Einzelne wagen sich bis auf die Fahrbahn. Im Normalfall laufen sie zur Seite und springen bei Bedarf über das Absperrband. Bleiben bei einer plötzlichen Annäherung weniger als 0,77 Sekunden, können sie sich mit einem Hechtsprung aus deiner Fahrlinie retten. Sie fangen sich mit den Händen ab und kommen über die Knie wieder auf die Beine. Auch am Streckenrand reagieren sie auf einen ausschwenkenden Wagen. Wenn du wieder weit genug weg bist, kehren sie zu ihren Plätzen zurück. In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
+Auf der Schotterpiste stehen 457 Zuschauer. Einzelne wagen sich bis auf die Fahrbahn. Im Normalfall laufen sie zur Seite und springen bei Bedarf über das Absperrband. Bleiben bei einer plötzlichen Annäherung weniger als 0,77 Sekunden, können sie sich mit einem Hechtsprung aus deiner Fahrlinie retten. Sie fangen sich mit den Händen ab und kommen über die Knie wieder auf die Beine. Auch am Streckenrand reagieren sie auf einen ausschwenkenden Wagen. Wenn du wieder weit genug weg bist, kehren sie zu ihren Plätzen zurück.
+
+In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe. [Zwölf weitere Zuschauer stehen direkt auf dem Schotter](docs/spielbilder/menue-zuschauer.jpg). Sie weichen dem Wagen aus und kehren nach der Vorbeifahrt zurück.
 
 | Am Streckenrand | Die Fahrbahn wird frei |
 | --- | --- |

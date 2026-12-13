@@ -207,6 +207,17 @@ func advance(p,dt):
 	else:
 		steps(p)
 
+# Auf der Schieferkehre ist der Fluchtweg zum freien Rand vorgegeben.
+# Wer seitlich genug Platz hat, kann näher am vorbeidriftenden Wagen stehen bleiben.
+func clear_gravel(p, distance, forward, lateral, speed, front, flank):
+	var in_path = absf(lateral)<flank+.65*S
+	var lead = (.48 if in_path else .08)+p.delay*.2
+	var reach = front+speed*lead
+	var approaching = speed>S and forward>0 and forward<reach and distance<reach+3*S
+	if distance>3.2*S and not approaching: return
+	var dive = in_path and approaching and speed>3*S and p.pos.distance_to(p.retreat)>2.6*S
+	move(p,p.retreat,true,dive)
+
 func update(dt, car):
 	if dt<=0: return
 	elapsed += dt
@@ -246,7 +257,10 @@ func update(dt, car):
 			var away = Vector2(-direction.y,direction.x)*(1 if lateral>=0 else -1)
 			if speed<S: away = delta.normalized() if distance>0.01 else -Vector2.from_angle(p.view)
 			var escaping = p.state=="flee" and (p.target-p.pos).dot(away)<.45*S
-			if urgent and (watching or pursued or p.state=="return" or escaping):
+			if film and p.has("road") and p.road.has("on_gravel"):
+				if p.state=="road" or p.state=="return":
+					clear_gravel(p,distance,forward,lateral,speed,front,flank)
+			elif urgent and (watching or pursued or p.state=="return" or escaping):
 				move(p,p.pos+away*DIVE_RANGE,true,true)
 			elif pursued or ((watching or p.state=="return") and (clearing or danger or distance<3.2*S)):
 				# Bei einem Quersteher kann der übliche Rückzugsort selbst in der Fahrlinie liegen.

@@ -138,6 +138,9 @@ func plant_verges(original):
 	build_fences(plants)
 	plants.flush()
 
+func near_rail(s):
+	return RAILS.any(func(mark): return absf(route.get_closest_offset(mark)-s)<7.0)
+
 func build_fences(plants):
 	# Niedrige Holzgeländer fassen die Innenseiten der beiden Kehren ein.
 	for item in [["timber","80705c"],["paint","d6cbb1"],["ochre","af512e"]]:
@@ -181,8 +184,7 @@ func place_spectators():
 			var s = group[0]+(i-group[1]*0.5)*1.12+rng.randf_range(-0.15,0.15)
 			var side = direction(s).cross(Vector3.UP)
 			var back = 6.25+rng.randf_range(0.0,1.65)
-			var step = (i==group[1]-1 or i==0) and not RAILS.any(
-				func(mark): return absf(route.get_closest_offset(mark)-s)<7.0)
+			var step = (i==group[1]-1 or i==0) and not near_rail(s)
 			var target = center(s)+side*back
 			if occupied.any(func(spot): return spot.distance_to(target)<0.80): continue
 			occupied.append(target)
@@ -193,4 +195,18 @@ func place_spectators():
 				p.road = {"x":p.x,"y":p.y}
 				p.home = {"x":target.x*S,"y":target.z*S,"facing":facing}
 			fans.append(p)
+	# Weg entlang der Schleife und seitlicher Abstand zur Mittellinie in Metern.
+	# Die Rückzugsorte bleiben vor den Geländern und zwischen den Distanzpfählen.
+	for spot in [Vector2(18,1.8),Vector2(46.95,-2.5),Vector2(61.4,-2.55),Vector2(64.5,2.1),
+			Vector2(73,.95),Vector2(78,1.85),Vector2(98,1.65),Vector2(114,2.3),
+			Vector2(151,2.05),Vector2(178,1.95),Vector2(45.65,2.9),Vector2(60.3,2.95)]:
+		var forward = direction(spot.x)
+		var side = forward.cross(Vector3.UP)*signf(spot.y)
+		var pos = center(spot.x)+side*absf(spot.y)
+		var rail = spot.y>0 and near_rail(spot.x)
+		var target = center(spot.x)+side*(4.55 if rail else 5.5)
+		var facing = atan2(-forward.z,-forward.x)
+		fans.append({"x":pos.x*S,"y":pos.z*S,"facing":facing,"phase":rng.randf()*TAU,
+			"height":rng.randf_range(.92,1.04),"road":{"x":pos.x*S,"y":pos.z*S,"on_gravel":true},
+			"home":{"x":target.x*S,"y":target.z*S,"facing":atan2(-side.z,-side.x)}})
 	return preload("res://landscape/spectators.gd").new(self,fans,spectator_ground,true)
