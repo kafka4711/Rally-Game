@@ -1,5 +1,5 @@
 extends SceneTree
-## Vergleichbare Kontakte mit einem festen Stamm und zwei Fahrzeugmodellen, Größen in SI.
+## Vergleichbare Kontakte mit einem festen Stamm und allen Fahrzeugmodellen, Größen in SI.
 const Course = preload("res://scripts/course.gd")
 const Car = preload("res://scripts/car.gd")
 const Setup = preload("res://workshop/setup.gd")
@@ -110,6 +110,27 @@ func check_bodywork(spec, damage, side):
 	check(panel.get_active_material(0) == prepared and prepared.get_shader_parameter("dent_count") > 0
 		and other.get_active_material(0) is StandardMaterial3D,
 		"Verformung betrifft nur das getroffene Modell")
+	if spec.id in ["wrc","wrc27"]:
+		var details = body.find_child("Anbauteile")
+		var ready = details!=null
+		var decals = 0
+		var coated = false
+		var light = false
+		for node in body.find_children("*","MeshInstance3D",true,false):
+			for i in node.mesh.get_surface_count():
+				var original = node.mesh.surface_get_material(i)
+				var active = node.get_active_material(i)
+				if original.resource_name=="carpaint":
+					coated = active.get_shader_parameter("coat")>0
+				if original.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and active.get_shader_parameter("single_decal"):
+					decals += 1
+				if node==details:
+					ready = ready and active.get_shader_parameter("dent_count")>0
+					if original.emission_enabled: light = active.get_shader_parameter("glow")>0
+		check(ready and light and coated and decals==2,spec.name+" · verformbare Anbauteile, Lichtleiter, Klarlack und zwei begrenzte Startnummern")
+		var hubs = player.find_children("Radnabe","MeshInstance3D",true,false)
+		check(hubs.size()==4 and hubs.all(func(n): return n.mesh==hubs[0].mesh and n.get_parent().get_parent().name.begins_with("Wheel")),
+			spec.name+" · alle vier Radnaben teilen sich ein Gitter und folgen den Rädern")
 	side.vx = 17*Car.SCALE
 	side.damage.contact(side,Vector2(spec.length/(2*Car.SCALE),-0.42),Vector2.LEFT)
 	view.update(side.damage)
