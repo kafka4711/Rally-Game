@@ -35,6 +35,7 @@ func run():
 	var pose = film.hero.position
 	film.advance(1.0/144)
 	check(film.hero.position.distance_to(pose) > 0.01,"Flüssige Bewegung auch zwischen zwei Physikschritten")
+	check_pan(film)
 	check_laps(film)
 	for action in ["settings","garage","tracks"]:
 		await game.menu_action(action)
@@ -80,3 +81,22 @@ func check_laps(film):
 	check(countersteered and recovered,"Vorderräder lenken gegen die Gierbewegung und der Wagen fängt den Drift ab")
 	check(laps == 5 and max_error < film.road.ROAD_EDGE-driver.car.spec.trackRear/2-0.15,
 		"%d Runden · maximal %.2f m Abstand zur Mittellinie · %.1f° Driftwinkel" % [laps,max_error,rad_to_deg(max_slip)])
+
+## Über mehr als eine Filmrunde die horizontalen Schwenks samt Naht am Schleifenende erfassen.
+func check_pan(film):
+	var old = film.lens.rotation.y
+	var last_speed = 0.0
+	var max_accel = 0.0
+	var max_speed = 0.0
+	var composed = true
+	for tick in 6400:
+		film.advance(1.0/60)
+		var heading = film.lens.rotation.y
+		var speed = rad_to_deg(angle_difference(old,heading))*60
+		if tick>3: max_accel = maxf(max_accel,absf(speed-last_speed)*60)
+		max_speed = maxf(max_speed,absf(speed))
+		last_speed = speed
+		old = heading
+		var x = film.lens.unproject_position(film.hero.global_position).x/root.get_visible_rect().size.x
+		composed = composed and x>0.60 and x<0.73
+	check(composed and max_speed<15 and max_accel<45,"Wagen im rechten Bilddrittel · Schwenk %.1f°/s, Beschleunigung %.1f°/s²" % [max_speed,max_accel])

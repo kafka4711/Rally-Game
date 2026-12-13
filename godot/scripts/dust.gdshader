@@ -9,6 +9,7 @@ uniform float sun_energy = 1.0;
 varying flat vec4 plume;
 varying flat vec3 view_light;
 varying flat float phase_light;
+varying flat float sky_fill;
 
 void vertex() {
 	float age=mod(plume_clock-INSTANCE_CUSTOM.x+16.0,16.0);
@@ -18,14 +19,14 @@ void vertex() {
 	bool coarse=layer<0.5;
 	bool smoke=layer>1.5;
 	float drag=coarse ? 2.8 : 1.55+0.62*seed;
-	float size_m=(coarse ? 0.30 : 0.67)+sqrt(age)*(coarse ? 0.81 : 1.58)+age*(smoke ? 0.90 : 1.05);
+	float size_m=(coarse ? 0.30 : 0.67)+sqrt(age)*(coarse ? 1.02 : (smoke ? 1.58 : 2.24))+age*(smoke ? 0.90 : 1.22);
 	size_m *= 0.83+0.38*seed;
 	vec3 center=MODEL_MATRIX[3].xyz;
 	vec3 travel=normalize(MODEL_MATRIX[0].xyz);
 	float wind=0.76+0.22*sin(dot(center.xz,vec2(0.002,0.003)));
 	vec3 shift=travel*INSTANCE_CUSTOM.w*(1.0-exp(-age*drag))/drag;
-	shift.xz+=vec2(0.79+0.60*seed,0.11+0.54*seed)*wind*age*age;
-	float lift=coarse ? 0.09+0.53*sin(clamp(t,0.0,1.0)*PI) : (0.17+age*(smoke ? 0.89 : 0.30+0.74*seed)+0.26*sin(age*2.7+seed*3.0)*min(age,1.0));
+	shift.xz+=vec2(0.79+0.60*seed,0.11+0.54*seed)*wind*age*(1.0+0.28*age);
+	float lift=coarse ? 0.09+0.53*sin(clamp(t,0.0,1.0)*PI) : (0.17+age*(smoke ? 0.89 : 0.54+0.96*seed)+0.26*sin(age*2.7+seed*3.0)*min(age,1.0));
 	shift.y+=lift;
 	shift.xz+=vec2(travel.z,-travel.x)*(sin(age*2.7+seed*6.28)-sin(seed*6.28))*age*0.26;
 	MODELVIEW_MATRIX=mat4(vec4(1,0,0,0),vec4(0,1,0,0),vec4(0,0,1,0),VIEW_MATRIX*vec4(center+shift*10.5,1.0));
@@ -37,6 +38,7 @@ void vertex() {
 	float near_fade=smoothstep(0.12,0.70,-MODELVIEW_MATRIX[3].z/(size_m*10.5));
 	if (t>=1.0 || COLOR.a<0.001 || near_fade<=0.001) VERTEX.xy=vec2(0.0);
 	plume=vec4(clamp(t,0.0,1.0),min(3.0,floor(seed*4.0)),size_m,near_fade);
+	sky_fill = smoke ? 1.0 : mix(0.64+0.18*seed,1.1,smoothstep(0.04,0.65,t));
 	vec3 light=mat3(VIEW_MATRIX)*sun_direction;
 	view_light=vec3(transpose(spin)*light.xy,light.z);
 	float cos_theta=dot(normalize(-MODELVIEW_MATRIX[3].xyz),light);
@@ -60,10 +62,10 @@ void fragment() {
 	// Vorintegrierte Dichte und Oberflächennormale approximieren die Lichtstreuung.
 	vec3 puff_normal=normalize(vec3(n*0.82,0.68));
 	float lit=clamp(dot(puff_normal,view_light)*0.5+0.5,0.0,1.0);
-	float transmission=exp(-1.6*density.r*(1.0-lit));
+	float transmission=exp(-2.3*density.r*(1.0-lit));
 	vec3 sky=vec3(0.45,0.49,0.55);
-	vec3 irradiance=sky+sunlight.rgb*sun_energy*(0.19+0.54*lit+phase_light)*transmission;
+	vec3 irradiance=sky*sky_fill+sunlight.rgb*sun_energy*(0.19+0.54*lit+phase_light)*transmission;
 	ALBEDO=COLOR.rgb*irradiance;
-	float envelope=smoothstep(0.0,0.075,plume.x)*(1.0-smoothstep(0.34,1.0,plume.x));
+	float envelope=smoothstep(0.0,0.038,plume.x)*(1.0-smoothstep(0.34,1.0,plume.x));
 	ALPHA=density.r*(0.62+0.38*density.r)*COLOR.a*envelope*soft*plume.w;
 }

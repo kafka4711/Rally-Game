@@ -56,13 +56,29 @@ Unter **Einstellungen → Grafik** lässt sich das dichte 3D-Gras einschließlic
 
 Jedes belastete Rad liefert die Geschwindigkeit, mit der sein Profil längs und quer über den Boden gleitet. Auf Schotter entsteht bereits beim Rollen etwas Staub. Durchdrehende oder seitlich rutschende Räder werfen mehr Material aus und ziehen Spuren. Grobes Material fällt rasch zurück, während Feinstaub dem Wind folgt. Auf Asphalt bildet sich erst bei anhaltendem Schlupf Reifenrauch. Beim Springen reißt die Spur ab.
 
-Vier prozedurale Staubwirbel mit je acht Phasen sind als Dichte- und Normalenatlas vorberechnet. Die GPU übernimmt Bewegung, Bildüberblendung, Lichtstreuung und weiche Übergänge zu Boden und Karosserie. Menüfilm und Rennen verwenden dasselbe System mit maximal 400 Partikeln und 4.000 Spursegmenten. Der Atlas lässt sich mit `godot --headless --path godot --script ../tools/godot/bake_dust_volume.gd` erneut backen. `check_tire_plumes.gd` prüft unter anderem Frontantrieb, Allradantrieb, Handbremse und Entlasten eines Rads.
+Vier prozedurale Staubwirbel mit je acht Phasen sind als Dichte- und Normalenatlas vorberechnet. Die GPU übernimmt Bewegung, Bildüberblendung, Lichtstreuung und weiche Übergänge zu Boden und Karosserie. Menüfilm und Rennen verwenden dasselbe System mit maximal 640 Partikeln und 4.000 Spursegmenten. Der Atlas lässt sich mit `godot --headless --path godot --script ../tools/godot/bake_dust_volume.gd` erneut backen. `check_tire_plumes.gd` prüft unter anderem Frontantrieb, Allradantrieb, Handbremse und Entlasten eines Rads.
 
 | Staub im Drift auf dem Waldrundkurs | Bankett bei abgeschaltetem 3D-Gras |
 | --- | --- |
 | [![Eine Gruppe-B-Rallye mit Staubfahne in der Schotterkurve](spielbilder/reifenstaub.jpg)](spielbilder/reifenstaub.jpg) | [![Blick über Wiese und Schotter auf der Höhe eines Leitpfostens](spielbilder/fahrbahnrand.jpg)](spielbilder/fahrbahnrand.jpg) |
 
 Auf dem M5 Pro mit Metal und Forward+ bei 1280 × 720 ohne VSync dauerte ein Bild am festen Fotopunkt mit beiden Effekten im Median 9,58 ms und mit beiden abgeschaltet 5,92 ms (je 70 Bilder). Bei einer reproduzierten Fahrt mit Beschleunigung und Handbremse lagen die Medianwerte mit allen Effekten vor dem Umbau bei 10,48 ms und danach bei 10,44 ms. Das 90. Perzentil lag bei 10,83 bzw. 10,78 ms (je 260 Bilder).
+
+### Menüfahrt, Staubfahne und Spurrelief
+
+Die Filmkamera richtet ihren Ausleger an einem zwölf Meter langen Abschnitt der Kehre aus. Eine kritisch gedämpfte Feder führt ihn um den Wagen. Wagen und Ausleger werden im gleichen festen Simulationstakt fortgeschrieben und zwischen den Schritten gemeinsam interpoliert. Über 6.400 Bilder bei 60 Hz sank die maximale horizontale Schwenkgeschwindigkeit von 23,2 auf 10,3 Grad pro Sekunde, die maximale Winkelbeschleunigung von 473 auf 20 Grad pro Quadratsekunde. Die Messung schließt den Übergang zwischen zwei Filmrunden ein. [Menüfahrt ansehen](spielbilder/driftkamera.webp)
+
+Auf Mwangi Kirubis Foto von der Safari-Rallye sieht man nahe den Rädern einen bodennahen, dunkleren Auswurf. Dahinter geht er in eine hohe Wolke mit durchscheinenden Rändern über. Auf losem Untergrund entstehen im Spiel unter voller Last bis zu 31 Staubpartikel pro Sekunde und Rad. Die grobe Fraktion fällt innerhalb von 0,9 Sekunden zurück. Feinstaub bleibt 3,4 bis 5,4 Sekunden sichtbar, steigt im Nachlauf auf und driftet mit dem Wind. [Foto von Mwangi Kirubi bei WRCWings](https://www.wrcwings.tech/wp-content/uploads/2021/06/Hyundai-wake-by-Mwangi.jpg)
+
+**Was die Spur formt.** Gilardi, Watten und Newbury zeigen, wie seitlich verdrängtes Material die Silhouette eines Abdrucks aufbaut. Das Bodenmodell von Krenn und Hirzinger betrachtet unter anderem Verdichtung und das Aufstauen von Boden am Rad. Für das Spiel übernehmen wir diese sichtbaren Merkmale als schlupf- und radlastabhängiges Profil. Die Reifenspur ist eine grafische Annäherung. Der Untergrund für die Fahrphysik wird weiterhin vom Streckenmodell geliefert. [Gilardi et al., Eurographics 2016](https://doi.org/10.2312/egsh.20161011) · [Krenn und Hirzinger, ASTRA 2008](https://elib.dlr.de/60532/1/elib_Astra2008_KrennHirzinger.pdf)
+
+**Umsetzung.** Jeder Radkontakt schreibt in einen begrenzten Ring aus 4.000 verbundenen Spurstücken. Die Endpunkte folgen der Geländequerneigung. Auf dem Rundkurs wird die Höhe am sichtbaren Dreieck abgetastet. Ein Godot-Vertexshader verschiebt die Stützpunkte des Querschnitts und hebt auf Schotter unregelmäßige Ränder an. Dazwischen scheinen Bodenkorn und ein längs der Spur fortlaufendes Stollenmuster durch. Auf Asphalt zeichnet derselbe Shader flachen Gummiabrieb. Blöcke von 125 Segmenten besitzen eigene Sichtgrenzen. Der Grafiktest `tools/godot/check_tire_relief.gd` misst aus waagerechter Perspektive, ob der geschobene Schotter über 22 mm aufragt. Auf Metal und OpenGL erreichte die starke Schotterspur diese Höhe, die Rollspur und der Gummiabrieb blieben darunter. [Godot 4.7, Spatial Shaders](https://docs.godotengine.org/en/4.7/tutorials/shaders/shader_reference/spatial_shader.html)
+
+| Bisherige Spur | Geometrisches Spurprofil |
+| --- | --- |
+| [![Flache, helle Streifen hinter den Rädern](spielbilder/spur-vorher.jpg)](spielbilder/spur-vorher.jpg) | [![Unregelmäßige Schotterränder und verdichtete Mitte am selben Haltepunkt](spielbilder/spurrelief.jpg)](spielbilder/spurrelief.jpg) |
+
+Auf derselben 260 Bilder langen Testfahrt mit allen Effekten betrug die mediane Bildzeit vor diesem Schritt 10,44 ms und danach 10,52 ms. Das 90. Perzentil lag bei 10,77 bzw. 11,16 ms (M5 Pro, Forward+, 1280 × 720, VSync aus).
 
 ## Gruppe B · Vorbild S1 E2, 1985
 
