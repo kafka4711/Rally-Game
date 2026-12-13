@@ -186,6 +186,8 @@ func run():
 	check(menu.people.size()>=40 and not jumpers.is_empty() and is_equal_approx(menu.elapsed-time,10*film.SLOW_MOTION),
 		"Menüfilm · %d Zuschauer · %d weichen in zehn Sekunden Zeitlupe aus" % [menu.people.size(),jumpers.size()])
 	check_menu_road(game)
+	game.set_rain(true)
+	check_menu_road(game)
 	DirAccess.remove_absolute(game.save_path)
 	game.free()
 	quit(1 if failed else 0)

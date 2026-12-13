@@ -4,6 +4,7 @@ const TerrainMaterial = preload("res://landscape/terrain_material.gd")
 const Scree = preload("res://landscape/scree.gd")
 const S = 10.5
 var course
+var ridge
 var meshes = {}
 var batches = {}
 var blade_material: ShaderMaterial
@@ -32,7 +33,7 @@ func setup(stage, original, feedback = Callable()):
 	scree.scatter(course.vertices,course.surfaces[1],true)
 	if course.meta.surface != "asphalt": scree.scatter(course.vertices,course.surfaces[2],false)
 	scree.flush(self)
-	var ridge = preload("res://landscape/ridges.gd").stage(course)
+	ridge = preload("res://landscape/ridges.gd").stage(course)
 	if ridge: add_child(ridge)
 	make_habitat_meshes(original)
 	for style in [["post","e9e3cb"],["red","b44f38"],["dark","263634"],["steel","dadbce"]]:
@@ -258,7 +259,8 @@ func dress_circuit(track, feedback = Callable()):
 	for i in range(172,239):
 		var cone = original.get_node_or_null("Teil%d" % i)
 		if cone is MeshInstance3D and cone.mesh.surface_get_array_len(0) == 31: cone.hide()
-	add_child(preload("res://landscape/ridges.gd").circuit(course))
+	ridge = preload("res://landscape/ridges.gd").circuit(course)
+	add_child(ridge)
 	rng.seed = 70244
 	make_habitat_meshes(original)
 	# Die exportierten Baumgruppen werden durch dieselben Stammstandorte und ihren Nachwuchs ersetzt.

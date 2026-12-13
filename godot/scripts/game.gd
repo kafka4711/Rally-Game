@@ -60,6 +60,9 @@ var save_data = ConfigFile.new()
 var menu_film
 var twilight
 var lights
+const WaterFilm = preload("res://weather/water_film.gd")
+var water
+var rain
 var dusk = false
 var updater = preload("res://release/desktop_update.gd").new()
 var state = "menu":
@@ -143,7 +146,7 @@ func prepare_landscape(feedback = Callable()):
 func prepare_vehicle():
 	var id = save_data.get_value("garage","car","groupB")
 	add_child(ghost)
-	ghost.setup(course,save_path)
+	ghost.setup(course,save_path,water!=null)
 	ghost.set_enabled(options.value("ghost"))
 	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
@@ -162,13 +165,43 @@ func prepare_menu(feedback = Callable()):
 	var track_id = save_data.get_value("rennen","strecke","circuit")
 	if catalog.entries.has(track_id): await select_course(track_id,feedback)
 	dusk = save_data.get_value("rennen","daemmerung",false) == true
-	main_menu()
-	if dusk: set_dusk(true)
+	if not menu_film:
+		menu_film = MenuFilm.instantiate()
+		menu_film.position = Vector3(-26000,0,-26000)
+		add_child(menu_film)
+		menu_film.build($Track,$WorldEnvironment.environment)
+	if save_data.get_value("rennen","regen",false)==true: set_rain(true)
+	else:
+		main_menu()
+		if dusk: set_dusk(true)
+
+func set_rain(on: bool):
+	if on == (water!=null): return
+	water = WaterFilm.new() if on else null
+	if on and not rain:
+		rain = preload("res://weather/rain.gd").new()
+		add_child(rain)
+	if rain: rain.visible = on
+	car.water = water
+	place_car(0 if course.open_stage else 3)
+	$Effects.set_rain(on)
+	scenery.crowd.set_rain(on)
+	WaterFilm.dress($Track,water)
+	forest_cover.ridge.visible = not on
+	if landscape:
+		WaterFilm.dress(landscape,water)
+		if landscape.ridge: landscape.ridge.visible = not on
+	menu_film.set_rain(water)
+	if state=="menu": main_menu()
+	set_dusk(dusk)
+	ghost.setup(course,save_path,on)
+	ghost.best = ghost.load_lap(car.spec.id)
+	ghost.start_lap()
 
 func set_dusk(on: bool):
 	dusk = on
-	twilight.apply(on,stage_environment)
-	menu_film.twilight.apply(on)
+	twilight.apply(on,stage_environment,water!=null)
+	menu_film.twilight.apply(on,null,water!=null)
 	menu_film.lights.set_active(on)
 	lights.set_active(on and state not in ["menu","updates","garage"])
 
@@ -243,6 +276,7 @@ func switch_car(dir):
 
 func configure_physics(id):
 	car = Car.new(Setup.build(Car.VEHICLES.data[id],save_data.get_value("abstimmung",id,{})))
+	car.water = water
 	car.steer_assist = options.value("assist")
 	car.manual = options.value("manual")
 	car.brake_declutch = options.value("declutch")
@@ -264,11 +298,15 @@ func select_course(track_id, feedback = Callable()):
 		stage_environment = $WorldEnvironment.environment.duplicate()
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
+		if water:
+			WaterFilm.dress(landscape,water)
+			if landscape.ridge: landscape.ridge.hide()
+			twilight.apply(dusk,stage_environment,true)
 	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
 	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
 	show_course()
-	ghost.setup(course,save_path)
+	ghost.setup(course,save_path,water!=null)
 	ghost.set_car(car.spec,MODELS[car.spec.id])
 	ui.setup(course)
 
@@ -281,6 +319,9 @@ func show_course():
 func time_label():
 	return "Tageszeit     ‹  %s  ›" % ("Dämmerung" if dusk else "Tag")
 
+func weather_label():
+	return "Wetter     ‹  %s  ›" % ("Regen" if water else "Trocken")
+
 func track_menu():
 	state = "tracks"
 	lights.set_active(dusk)
@@ -288,6 +329,7 @@ func track_menu():
 	for track_id in catalog.entries:
 		entries.append(["stage/"+track_id,catalog.entries[track_id].title])
 	entries.append(["daytime",time_label()])
+	entries.append(["weather",weather_label()])
 	entries.append(["main","Zurück"])
 	ui.menu("STRECKENAUSWAHL","Prüfung wählen und starten",entries,"",catalog.entries.keys().find(course.id))
 
@@ -337,11 +379,6 @@ func main_menu(selected = 0):
 	leave_workshop()
 	state = "menu"
 	lights.set_active(false)
-	if not menu_film:
-		menu_film = MenuFilm.instantiate()
-		menu_film.position = Vector3(-26000,0,-26000)
-		add_child(menu_film)
-		menu_film.build($Track,$WorldEnvironment.environment)
 	menu_film.select_vehicle(MODELS[car.spec.id],car.spec,course.data.surfaces)
 	menu_film.lights.set_active(dusk)
 	if menu_film.paint_index != livery_index():
@@ -354,6 +391,7 @@ func main_menu(selected = 0):
 	ui.set_hud(false)
 	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
 	if dusk: title += " · Dämmerung"
+	if water: title += " · Regen"
 	var entries = MAIN.duplicate()
 	if updater.available(): entries.insert(4,["update","Nach Updates suchen"])
 	ui.menu("RALLYE 3D",title,entries,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
@@ -447,6 +485,12 @@ func menu_action(id):
 		"main":
 			var selected = 1 if state == "garage" else (3 if state == "tracks" else 0)
 			await iris.travel(main_menu.bind(selected))
+		"weather":
+			if state != "tracks": return
+			set_rain(water==null)
+			save_data.set_value("rennen","regen",water!=null)
+			persist()
+			ui.buttons[catalog.entries.size()+1].text = weather_label()
 		"daytime":
 			if state != "tracks": return
 			set_dusk(not dusk)
@@ -494,7 +538,8 @@ func record(key):
 	return save_data.get_value(record_section(),key,0.0)
 
 func record_section():
-	return course.id+"/"+car.spec.id if course.open_stage else car.spec.id
+	var section = course.id+"/"+car.spec.id if course.open_stage else car.spec.id
+	return section+"/regen" if water else section
 
 func _input(event):
 	if not is_node_ready(): return
@@ -578,7 +623,8 @@ func handle_key(key):
 			paused_from = state
 			pause_menu()
 	elif state == "tracks" and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
-		if ui.buttons[ui.selected].get_meta("action") == "daytime": menu_action("daytime")
+		var action = ui.buttons[ui.selected].get_meta("action")
+		if action in ["daytime","weather"]: menu_action(action)
 	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
 	elif state == "updates" and key == KEY_ESCAPE: updater.back()
 	elif state in ["menu","paused","finished","tracks","updates"]:
@@ -719,6 +765,14 @@ func pose(dt):
 	lights.brake(car.brake_level > 0.05)
 
 func _process(dt):
+	if water:
+		rain.visible = state not in ["garage","settings"]
+		if rain.visible:
+			var film = state in ["menu","updates"]
+			var interval = minf(dt,.25)*menu_film.SLOW_MOTION if film else dt
+			var low = options.value("lighting")=="Niedrig" or options.value("resolution")<=70
+			rain.follow(menu_film.lens if film else camera,0.0 if state=="paused" else interval,low,dusk)
+			water.animate(rain.seconds)
 	ui.set_touch(ui.touch.active and state in ["countdown","racing"])
 	ui.touch.manual = car.manual
 	var testing = state == "garage" and service.bench.running

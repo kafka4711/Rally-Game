@@ -29,9 +29,10 @@ var file_prefix: String
 var time_limit = MAX_LAP_TIME
 
 ## save_path: Spielstand (user://rallye.cfg); der Geist liegt daneben, je Auto eine Datei.
-func setup(course, save_path):
+func setup(course, save_path, raining = false):
 	file_prefix = save_path.get_basename()+"_ghost_"
 	if course.open_stage: file_prefix += course.id+"_"
+	if raining: file_prefix += "regen_"
 	time_limit = 3600.0 if course.open_stage else MAX_LAP_TIME
 	var sum = 0.0
 	for p in course.points: sum += p.x*3+p.y*7

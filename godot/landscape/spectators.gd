@@ -15,6 +15,8 @@ var elapsed = 0.0
 var height_at: Callable
 var film: bool
 var cells = []
+var root
+var umbrellas
 
 static func palette(values):
 	var result = PackedVector3Array()
@@ -24,6 +26,7 @@ static func palette(values):
 	return result
 
 func _init(parent, positions: Array, ground: Callable, menu = false):
+	root = parent
 	film = menu
 	height_at = ground
 	people = positions.duplicate(true)
@@ -97,6 +100,13 @@ func reserve_landings():
 		p.home.x = landing.x
 		p.home.y = landing.y
 
+func set_rain(on):
+	if on and not umbrellas:
+		umbrellas = preload("res://weather/umbrellas.gd").new(people)
+		root.add_child(umbrellas)
+	if umbrellas: umbrellas.visible = on
+	reset()
+
 func reset():
 	elapsed = 0.0
 	for p in people:
@@ -119,13 +129,20 @@ func pose(p, lift, frame, second = 0.0, blend = 0.0, slope = 0.0):
 	p.lift = lift
 	p.frame = second if blend>.5 else frame
 	var position = Vector3(p.x,p.ground+lift,p.y)
-	p.mesh.set_instance_transform(p.index,Transform3D(basis,position))
-	p.mesh.set_instance_custom_data(p.index,Color(frame,second,blend,p.outfit))
+	var transform = Transform3D(basis,position)
+	p.mesh.set_instance_transform(p.index,transform)
+	var holding = false
+	if umbrellas and umbrellas.visible and p.has("umbrella"):
+		holding = p.state=="watch" or p.state=="crowd"
+		if not holding: transform.basis = Basis().scaled(Vector3.ZERO)
+		umbrellas.multimesh.set_instance_transform(p.umbrella,transform)
+	p.mesh.set_instance_custom_data(p.index,Color(frame,second,blend,p.outfit+(360 if holding else 0)))
 
 func standing(p):
 	var phase = (elapsed*p.rate+p.phase)/TAU
 	var idle = Clips.frame(Clips.IDLE,fposmod(.43*phase,1.0))
 	var clip = GESTURES[p.outfit%GESTURES.size()]
+	if umbrellas and umbrellas.visible and p.has("umbrella"): clip = Clips.LEFT
 	var intensity = p.cheer*.5*(1+smoothstep(-.8,.15,sin(phase*1.8+p.phase)))
 	if p.outfit%7==0: intensity *= .25
 	pose(p,0.0,idle,Clips.frame(clip,fposmod(phase,1.0)),intensity)

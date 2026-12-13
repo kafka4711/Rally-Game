@@ -44,3 +44,43 @@ void road_sample(vec2 p,vec2 road_uv,float edge,float paved,bool markings,out ve
 	albedo=mix(albedo,bank_color(p,bank),feather);
 	data=mix(relief,bank,feather);
 }
+
+uniform bool raining = false;
+uniform float wet_clock = 0.0;
+uniform sampler2D hollows : filter_linear, repeat_enable;
+uniform vec2 rain_origin = vec2(0.0);
+uniform float wet_period = 54.0;
+
+// Wandernde Ringe um zeitlich versetzte Tropfeneinschläge.
+vec2 rings(vec2 p,float t) {
+	vec2 cell = floor(p);
+	float seed = fract(dot(fract(cell * vec2(.1031,.11369)),vec2(23.37,37.71)));
+	vec2 delta = fract(p)-.5-.43*(fract(vec2(seed*13.4,seed*29.7))-.5);
+	float r = length(delta);
+	float age = fract(t+seed);
+	float d = r-.30*age;
+	return delta/max(r,.001)*sin(108.0*d)*exp(-65.0*abs(d))*(1.0-age);
+}
+
+void wet_ground(vec2 meters_local, float lane, float asphalt_mix, vec3 base_normal,
+		mat3 view_basis, float seconds, inout vec3 pigment, inout vec3 normal,
+		inout float rough, inout float spec) {
+	vec2 p = meters_local-rain_origin;
+	float hollow = texture(hollows,p/wet_period).r;
+	float pool = smoothstep(.605,.78,hollow)*lane;
+	float cover = smoothstep(.0,.48,pool);
+	vec3 stain = mix(vec3(.48,.39,.31),vec3(.39,.42,.46),asphalt_mix);
+	stain = mix(vec3(.73,.76,.76),stain,lane);
+	stain *= 1.10-.34*hollow;
+	pigment *= OUTPUT_IS_SRGB ? sqrt(stain) : stain;
+	vec3 mud = mix(vec3(.075,.049,.028),vec3(.014,.019,.024),asphalt_mix);
+	pigment = mix(pigment,OUTPUT_IS_SRGB ? pow(mud,vec3(.4545)) : mud,pool*.83);
+	rough = mix(rough,mix(.51,.32,asphalt_mix)-hollow*.17,lane*.92);
+	rough = mix(rough,.075,cover);
+	spec = mix(.23,.48,lane);
+	if (cover>.001) {
+		vec2 hit = rings(p*2.7,seconds*1.52)+rings(p.yx*3.1+4.0,seconds*1.22).yx;
+		vec3 ripple = view_basis*vec3(hit.x,0.0,hit.y);
+		normal = normalize(mix(normal,base_normal,cover*.985)+ripple*.17*cover);
+	}
+}
