@@ -2,9 +2,8 @@
 
 
 Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
-=======
 
-**[Spiel für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
+**[Spiel für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
 
 ![Der weiß-gelbe Gruppe-B-Wagen driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
 
@@ -16,7 +15,7 @@ Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle 
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
 3. Öffne **Streckenauswahl** und wähle deine erste Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.1.0 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.0 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
 Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
@@ -233,7 +232,6 @@ Die Lackierungen des WRC 27 stehen unter `wrc27.liveries`: „Hellgrau“ (`text
 Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 
 ### Physikmodell
-=======
 ## Zwei Autos, zwei Fahrstile
 
 Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Beide Motoren anhören](docs/motorklang.md)
