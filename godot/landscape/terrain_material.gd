@@ -44,12 +44,17 @@ static func dress_circuit(track, course):
 	var materials = {}
 	for pair in [[8,GRAVEL],[9,ASPHALT]]:
 		var source = track.get_node("Teil%d" % pair[0]).mesh.surface_get_material(0)
-		var mat = source.duplicate()
-		mat.ao_enabled = true
-		mat.ao_texture = pair[1]
-		mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-		mat.roughness_texture = pair[1]
-		mat.heightmap_texture = pair[1]
+		var mat
+		if pair[0] == 8:
+			mat = road(track,false,course.data.roadWidth/(2*10.5))
+			mat.set_shader_parameter("normalized_ribbon",true)
+		else:
+			mat = source.duplicate()
+			mat.ao_enabled = true
+			mat.ao_texture = pair[1]
+			mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+			mat.roughness_texture = pair[1]
+			mat.heightmap_texture = pair[1]
 		materials[source] = mat
 	for part in track.get_children():
 		if part is MeshInstance3D and part.mesh and part.mesh.get_surface_count() == 1:

@@ -114,7 +114,7 @@ func _exit_tree():
 
 func prepare_landscape(feedback = Callable()):
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
-		preload("res://rendering/contact_shadows.gd").attach($Sun)
+		preload("res://rendering/contact_shadows.gd").attach($Sun,$WorldEnvironment)
 		var daylight = $WorldEnvironment.environment
 		daylight.ssao_enabled = true
 		daylight.ssr_enabled = true

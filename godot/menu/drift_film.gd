@@ -33,7 +33,7 @@ var previous_progress = 0.0
 var wheel_angles = PackedFloat64Array([0,0,0,0])
 
 func build(original, car_spec, surfaces, daylight):
-	preload("res://rendering/contact_shadows.gd").attach($Abendsonne)
+	preload("res://rendering/contact_shadows.gd").attach($Abendsonne,lens)
 	lens.environment = daylight.duplicate()
 	lens.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	lens.environment.tonemap_white = 4.5

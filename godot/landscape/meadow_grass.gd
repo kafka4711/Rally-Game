@@ -3,6 +3,7 @@ extends RefCounted
 ## UV2 die Wuchsrichtung und Länge. Alle Biegungen entstehen im Vertexshader.
 const SHADER = preload("res://landscape/blades.gdshader")
 const FADE_END = 63.0
+const CELL = 14.0
 
 static func mesh():
 	var rng = RandomNumberGenerator.new()
@@ -12,24 +13,30 @@ static func mesh():
 	var traits = PackedVector2Array()
 	var indices = PackedInt32Array()
 	var far_indices = PackedInt32Array()
-	for tuft in 36:
+	var full_leaf = [Vector2(-1,0),Vector2(1,0),Vector2(-1,0.46),Vector2(1,0.46),Vector2(0,1)]
+	var short_leaf = [Vector2(-1,0),Vector2(1,0),Vector2(0,1)]
+	for tuft in 81:
 		# Versetzte Horste statt gleichmäßig verteilter Einzelhalme.
-		var center = (Vector2(tuft%6, floori(tuft/6.0))+Vector2(rng.randf(),rng.randf())-Vector2(3,3))*0.46
-		var length = rng.randf_range(0.21,0.54)
-		var count = rng.randi_range(8,12)
+		var center = (Vector2(tuft%9, floori(tuft/9.0))+Vector2(rng.randf(),rng.randf())-Vector2(4.5,4.5))*0.35
+		var length = rng.randf_range(0.22,0.58)
+		var count = rng.randi_range(13,18)
 		for blade in count:
 			var azimuth = (blade+rng.randf())/count
 			var foot = center+Vector2.from_angle(azimuth*TAU)*rng.randf_range(0.012,0.16)
 			var base = roots.size()
-			var growth = Vector2(azimuth,length*rng.randf_range(0.38,1.21))
+			var growth = Vector2(azimuth,length*rng.randf_range(0.48,1.16))
 			var flowering = blade == 0 and tuft%4 == 1
 			if flowering: growth.y = length*1.50
-			for point in [Vector2(-1,0),Vector2(1,0),Vector2(-1,0.38),Vector2(1,0.38),Vector2(-1,0.73),Vector2(1,0.73),Vector2(0,1)]:
+			var profile = short_leaf if growth.y < 0.24 else full_leaf
+			for point in profile:
 				roots.append(Vector3(foot.x,-0.025,foot.y))
 				shape.append(point)
 				traits.append(growth)
-			for offset in [0,2,1,1,2,3,2,4,3,3,4,5,4,6,5]: indices.append(base+offset)
-			for offset in [0,6,1]: far_indices.append(base+offset)
+			if profile.size() == 5:
+				for offset in [0,2,1,1,2,3,2,4,3]: indices.append(base+offset)
+			else:
+				for offset in [0,2,1]: indices.append(base+offset)
+			for offset in [0,profile.size()-1,1]: far_indices.append(base+offset)
 			if flowering:
 				# Versetzte Ährchen an den längsten Halmen. Aus der Ferne bleibt die Silhouette.
 				for tier in 5:

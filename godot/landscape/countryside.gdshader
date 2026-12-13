@@ -37,6 +37,9 @@ float patch_noise(vec2 p) {
 }
 
 void fragment() {
+	// Das breite Rundkurs-Bankett schneidet an Kuppen durch die Fahrbahn.
+	// Nur seine beiden außen liegenden Streifen gehören zur sichtbaren Oberfläche.
+	if (ribbon_width>0.0 && abs(UV.x-0.5)*ribbon_width < half_width-0.015) discard;
 	vec2 loc = meters.xz;
 	vec2 uv = loc * 0.31;
 	vec3 aerial = texture(regional_color,loc/extent).rgb;

@@ -86,6 +86,7 @@ func build_road(original):
 	bank.set_shader_parameter("woodland",false)
 	bank.set_shader_parameter("verge",true)
 	bank.set_shader_parameter("half_width",ROAD_EDGE)
+	var scree = Habitat.Scree.new()
 	var steps = ceili(length/0.8)
 	for offsets in [[-VERGE_EDGE,-ROAD_EDGE],[-ROAD_EDGE,-2.0,0.0,2.0,ROAD_EDGE],[ROAD_EDGE,VERGE_EDGE]]:
 		var width = offsets.size()
@@ -105,6 +106,8 @@ func build_road(original):
 					var k = i*width+col
 					indices.append_array(PackedInt32Array([k-width,k,k+1,k-width,k+1,k-width+1]))
 		patch(vertices,uv,indices,road if width > 2 else bank,true)
+		scree.scatter(vertices,indices,width == 2)
+	scree.flush(self)
 
 func plant_verges(original):
 	var plants = Habitat.new()
@@ -133,14 +136,14 @@ func plant_verges(original):
 	# Die Halme der Filmkehre folgen dem gleichen analytischen Höhenfeld wie die Straße.
 	var grass_rng = RandomNumberGenerator.new()
 	grass_rng.seed = 919
-	for i in ceili(length/2.5):
-		var s = i*2.5
+	for i in ceili(length/2.0):
+		var s = i*2.0
 		var c = center(s)
 		var side = direction(s).cross(Vector3.UP)
 		for edge in [-1,1]:
-			for band in 4:
-				var p = c+side*edge*(VERGE_EDGE+1.9+band*2.8+grass_rng.randf())
-				if route.get_closest_point(p).distance_to(p) < VERGE_EDGE+1.8: continue
+			for band in 6:
+				var p = c+side*edge*(VERGE_EDGE+1.15+band*2.05+grass_rng.randf_range(-0.2,0.2))
+				if route.get_closest_point(p).distance_to(p) < VERGE_EDGE+0.9: continue
 				var slope = Vector3(elevation(p.x+0.5,p.z)-elevation(p.x-0.5,p.z),0,elevation(p.x,p.z+0.5)-elevation(p.x,p.z-0.5))
 				plants.part("blades",vertex_at(p.x,p.z),Vector3.ONE,Habitat.Woods.Grass.slope_basis(slope,grass_rng.randf()*TAU))
 	# Bewaldete Rücken stehen in Gruppen hinter der helleren Schotterlichtung.

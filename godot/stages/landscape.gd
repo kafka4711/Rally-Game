@@ -1,6 +1,7 @@
 extends Node3D
 const Woods = preload("res://landscape/woodland.gd")
 const TerrainMaterial = preload("res://landscape/terrain_material.gd")
+const Scree = preload("res://landscape/scree.gd")
 const S = 10.5
 var course
 var meshes = {}
@@ -22,6 +23,10 @@ func setup(stage, original, feedback = Callable()):
 	course = stage
 	rng.seed = int(stage.meta.seed)
 	ground(original)
+	var scree = Scree.new()
+	scree.scatter(course.vertices,course.surfaces[1],true)
+	if course.meta.surface != "asphalt": scree.scatter(course.vertices,course.surfaces[2],false)
+	scree.flush(self)
 	var ridge = preload("res://landscape/ridges.gd").stage(course)
 	if ridge: add_child(ridge)
 	make_habitat_meshes(original)
@@ -80,7 +85,10 @@ func ground(original):
 
 func part(key, pos, dimensions, rot = Basis.IDENTITY):
 	# Räumlich gebündelt, damit entfernte Baumgruppen ausgeblendet werden können.
-	var cell_width = Woods.CELL*S if key in Woods.Canopy.FORMS or key == "blades" else (56*S if key in ["grass","herbs","shrub"] else 160*S)
+	var cell_width = 160*S
+	if key == "blades": cell_width = Woods.Grass.CELL*S
+	elif key in Woods.Canopy.FORMS: cell_width = Woods.CELL*S
+	elif key in ["grass","herbs","shrub"]: cell_width = 56*S
 	var cell = Vector2i(floori(pos.x/cell_width),floori(pos.z/cell_width))
 	if not batches.has(cell): batches[cell] = {}
 	if not batches[cell].has(key): batches[cell][key] = []
@@ -117,8 +125,8 @@ func flush():
 			elif key == "blades":
 				node.material_override = blade_material
 				# Ganze Zellen erst nach dem Ausblenden ihres äußersten Halmes abschalten.
-				node.visibility_range_end = (Woods.Grass.FADE_END + Woods.CELL*0.8)*S
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				node.visibility_range_end = (Woods.Grass.FADE_END + Woods.Grass.CELL*0.8 + 2.4)*S
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 			elif key in ["grass","herbs"]:
 				node.visibility_range_end = 110*S
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -197,6 +205,17 @@ func dress_circuit(track, feedback = Callable()):
 	course = track
 	var original = get_parent()
 	preload("res://landscape/spectators.gd").dress(original)
+	var scree = Scree.new()
+	var gravel = original.get_node("Teil8").mesh.surface_get_material(0)
+	var shoulder = original.get_node("Teil7")
+	var inset = 0.5*course.data.roadWidth/(course.data.roadWidth+2*course.data.vergeWidth)
+	for part_node in original.get_children():
+		if not part_node is MeshInstance3D or not part_node.mesh: continue
+		var is_bank = part_node == shoulder
+		if not is_bank and part_node.mesh.surface_get_material(0) != gravel: continue
+		var arrays = part_node.mesh.surface_get_arrays(0)
+		scree.scatter(arrays[Mesh.ARRAY_VERTEX],arrays[Mesh.ARRAY_INDEX],is_bank,arrays[Mesh.ARRAY_TEX_UV],inset if is_bank else 0.0)
+	scree.flush(self)
 	# Die Bergkette ersetzt die nummerierten Einzelkegel der gepackten Strecke.
 	for i in range(172,239):
 		var cone = original.get_node_or_null("Teil%d" % i)

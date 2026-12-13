@@ -49,7 +49,7 @@ void vertex() {
 	vec2 width_axis = vec2(-axis.y,axis.x);
 	float distance_m = length(world_root - MAIN_CAM_INV_VIEW_MATRIX[3].xyz/10.5);
 	float fade = 1.0-smoothstep(fade_end*0.66,fade_end,distance_m);
-	float width = (0.0045 + height*0.019) * (1.0-t*0.86);
+	float width = (0.0038 + height*0.017) * (1.0-t*0.86);
 	width = mix(width,0.011+0.013*(1.0-t),seed_head);
 	width *= 1.0+0.68*smoothstep(10.0,36.0,distance_m);
 	vec2 ribbon = (offset+width_axis*width*leaf_side)*fade;
@@ -64,8 +64,8 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 base = mix(vec3(0.040,0.064,0.016),vec3(0.114,0.085,0.030),straw);
-	vec3 tip = mix(vec3(0.155,0.224,0.052),vec3(0.39,0.295,0.135),straw);
+	vec3 base = mix(vec3(0.020,0.047,0.009),vec3(0.094,0.074,0.021),straw);
+	vec3 tip = mix(vec3(0.125,0.245,0.042),vec3(0.39,0.295,0.135),straw);
 	vec3 leaf = mix(base,tip,smoothstep(0.0,1.0,blade_t));
 	leaf *= (0.81+0.31*pigment) * (1.0+0.12*(1.0-abs(rib)));
 	ALBEDO = mix(leaf,vec3(0.36,0.28,0.13)*(0.72+0.38*pigment),seed_head);
