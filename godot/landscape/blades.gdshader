@@ -7,6 +7,8 @@ uniform vec3 vehicle_position = vec3(-1000000.0);
 uniform vec2 vehicle_flow = vec2(1.0, 0.0);
 uniform float fade_end;
 uniform float distant_end;
+uniform float range_scale = 1.0;
+uniform float width_scale = 1.0;
 uniform bool sparse;
 uniform bool outer_meadow;
 varying float blade_t;
@@ -22,10 +24,11 @@ void vertex() {
 	float distance_m = length(world_root - MAIN_CAM_INV_VIEW_MATRIX[3].xyz/10.5);
 	// Breite statt Wuchshöhe ausblenden. Jede Wurzel hat einen festen Übergang innerhalb des Bands.
 	float jitter = fract(dot(world_root.xz,vec2(0.75488,0.56984)));
-	float blend = smoothstep(25.0+12.0*jitter,fade_end-12.0+12.0*jitter,distance_m);
+	float lod_distance = distance_m / range_scale;
+	float blend = smoothstep(25.0+12.0*jitter,fade_end-12.0+12.0*jitter,lod_distance);
 	float fade = 1.0-blend;
 	if (sparse) {
-		float dissolve = smoothstep(94.0+35.0*jitter,distant_end-30.0+30.0*jitter,distance_m);
+		float dissolve = smoothstep(94.0+35.0*jitter,distant_end-30.0+30.0*jitter,lod_distance);
 		fade = (outer_meadow ? 1.0 : blend)*(1.0-dissolve);
 	}
 	if (fade < 0.001) {
@@ -66,7 +69,7 @@ void vertex() {
 		width = mix(width,0.011+0.013*(1.0-t),seed_head);
 		width *= 1.0+0.68*smoothstep(10.0,36.0,distance_m);
 		if (sparse) width *= mix(outer_meadow ? 1.65 : 3.9,5.25,smoothstep(23.0,112.0,distance_m));
-		vec2 ribbon = offset+width_axis*width*leaf_side*fade;
+		vec2 ribbon = offset+width_axis*width*width_scale*leaf_side*fade;
 		VERTEX = root+vec3(ribbon.x, sin(arc)*height/angle, ribbon.y);
 		blade_t = t;
 		rib = leaf_side;

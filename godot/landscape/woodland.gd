@@ -14,6 +14,12 @@ const CARDS = [preload("res://landscape/fichte_fern.png"),preload("res://landsca
 static var library = {}
 static var lod_materials: Array[ShaderMaterial] = []
 static var detail_metres = DEFAULT_DETAIL
+static var forest_metres = FAR_END
+
+static func set_forest_range(metres):
+	forest_metres = metres
+	for material in lod_materials:
+		material.set_shader_parameter("forest_end",forest_metres*S)
 
 static func set_detail(value):
 	var saved = int(value) if typeof(value) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(value)) else DEFAULT_DETAIL
@@ -28,6 +34,7 @@ static func lod_material(base: StandardMaterial3D, billboard: bool):
 	var m = ShaderMaterial.new()
 	m.shader = LOD_SHADER
 	m.set_shader_parameter("transition",fade_range())
+	m.set_shader_parameter("forest_end",forest_metres*S)
 	m.set_shader_parameter("diffuse_map",base.albedo_texture)
 	m.set_shader_parameter("tint",base.albedo_color)
 	m.set_shader_parameter("vertex_tint",base.vertex_color_use_as_albedo)
@@ -63,8 +70,6 @@ static func shapes(original):
 			ridge.material = lod_material(m,true)
 			ridge.material.set_shader_parameter("distant_only",true)
 			library[kind+"_fern"] = ridge
-	library.blades = Grass.mesh()
-	library.meadow = Grass.mesh(true)
 	return library
 
 static func plant(habitat, kind, pos, dimensions, yaw, solid = true):

@@ -4,13 +4,26 @@ const Controls = preload("res://scripts/controls.gd")
 const TABS = ["Gameplay","Grafik","Sound","Eingabe"]
 const PAGES = [
 	["assist","ghost","manual","declutch","damage","codriver","shake"],
-	["contact_shadows","dust_shadows","meadow_grass","tree_detail_m","resolution","antialiasing","frame_limit"],
+	["graphics_profile","resolution","meadow_grass","grass_density","grass_range_m","grass_shadows",
+	"tree_detail_m","forest_range_m","lighting","contact_shadows","dust_shadows","antialiasing","frame_limit"],
 	["muted","master_volume","motor_volume","turbo_volume","listen"],
 	["stick_zone","pedal_zone","key_gas","key_brake","key_left","key_right","key_handbrake","reset_keys"]
 ]
 # Beschriftung, Hilfe, wählbare Werte, Standardwert und Einheit.
 const SWITCH = [false,true]
 const LEVELS = [0,10,20,30,40,50,60,70,80,90,100]
+const PROFILES = ["Leistung","Ausgewogen","Hoch"]
+# Fenster, Bildratenlimit und alle Spieleinstellungen bleiben bei einem Profilwechsel erhalten.
+const PROFILE_VALUES = {
+	"resolution":[70,90,100], "antialiasing":["Aus","Standard","Standard"],
+	"meadow_grass":[true,true,true], "grass_density":[25,50,100],
+	"grass_range_m":[72,126,198], "grass_shadows":[false,false,true],
+	"tree_detail_m":[36,48,Woods.DEFAULT_DETAIL], "forest_range_m":[250,450,850],
+	"lighting":["Niedrig","Mittel","Hoch"], "contact_shadows":[false,false,true],
+	"dust_shadows":[false,true,true]
+}
+const FORWARD_ONLY = ["contact_shadows","lighting"]
+const GRASS_OPTIONS = ["grass_density","grass_range_m","grass_shadows"]
 const OPTIONS = {
 	"assist":["Lenkhilfe","Lenkt im Drift leicht gegen und stabilisiert das Fahrzeug.",SWITCH,true,""],
 	"ghost":["Geisterauto","Zeigt deine persönliche Bestrunde als durchsichtiges Fahrzeug.",SWITCH,true,""],
@@ -21,8 +34,14 @@ const OPTIONS = {
 	"shake":["Kamerabewegung","Stärke der Erschütterungen durch Fahrbahn und Landungen.",LEVELS,100," %"],
 	"contact_shadows":["Screen-Space-Schatten","Zusätzliche Kontaktschatten für Halme, Geröll und Fahrzeuge in Forward+.",SWITCH,true,""],
 	"dust_shadows":["Staubschatten","Die Staubfahne wirft einen weichen Schatten auf Fahrbahn, Gelände und Fahrzeuge.",SWITCH,true,""],
-	"meadow_grass":["Dichtes 3D-Gras","Animierte Grashalme und ihr Schattenwurf am Streckenrand.",SWITCH,true,""],
+	"graphics_profile":["Grafikprofil","Leistung für schwächere Rechner. Ein Profil setzt die Grafikregler neu. Fenster und FPS-Limit bleiben erhalten.",PROFILES,"Hoch",""],
+	"meadow_grass":["3D-Gras","Schaltet das animierte Gras komplett ab. Die gewählten Graswerte bleiben gespeichert.",SWITCH,true,""],
+	"grass_density":["Grasdichte","Weniger Halme pro Büschel entlasten die Grafikkarte. Die Wiese bleibt durchgehend bewachsen.",[25,50,75,100],100," %"],
+	"grass_range_m":["Gras sichtbar bis","Kürzere Sichtweite spart Geometrie und lässt die Halme früher in die Wiese übergehen.",[72,90,108,126,144,162,180,198],198," m"],
+	"grass_shadows":["Grasschatten","Schatten der nahen Halme in der Schattenkarte. Screen-Space-Schatten lassen sich separat regeln.",SWITCH,true,""],
 	"tree_detail_m":["Baumdetails bis","Reichweite der detaillierten Bäume. Danach beginnt die weiche Überblendung.",[],Woods.DEFAULT_DETAIL," m"],
+	"forest_range_m":["Wald sichtbar bis","Entfernte Bäume früher ausblenden. Die Position der Bäume und Kollisionen bleiben gleich.",[250,350,450,550,650,750,850],850," m"],
+	"lighting":["Lichteffekte","Mittel aktiviert Umgebungsverdeckung und Bloom. Hoch ergänzt Spiegelungen und draußen räumlichen Nebel.",["Niedrig","Mittel","Hoch"],"Hoch",""],
 	"window_mode":["Fenstermodus","Randloses Vollbild nutzt die Auflösung des aktuellen Bildschirms.",[false,true],false,""],
 	"window_size":["Fensterauflösung","Größe der Spielfläche in Pixeln. Du kannst auch den Fensterrahmen ziehen.",[],Vector2i.ZERO,""],
 	"resolution":["3D-Auflösung","Interne Auflösung der 3D-Szene. Kleinere Werte entlasten die GPU.",[50,60,70,80,90,100],100," %"],
@@ -53,8 +72,11 @@ func _init(owner_game):
 func page(tab):
 	if tab != 1: return PAGES[tab]
 	var items = PAGES[tab].duplicate()
-	if RenderingServer.get_current_rendering_method() != "forward_plus": items.erase("contact_shadows")
-	if game.display.available or game.display.embedded or game.display.browser_fullscreen: items = ["window_mode","window_size"]+items
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		for id in FORWARD_ONLY: items.erase(id)
+	if game.display.available or game.display.embedded or game.display.browser_fullscreen:
+		items.insert(1,"window_mode")
+		items.insert(2,"window_size")
 	return items
 
 func choices(id):
@@ -64,6 +86,16 @@ func choices(id):
 	return tree_distances if id == "tree_detail_m" else OPTIONS[id][2]
 
 func value(id):
+	if id == "graphics_profile":
+		for i in PROFILES.size():
+			var matches = true
+			for key in PROFILE_VALUES:
+				if key in FORWARD_ONLY and RenderingServer.get_current_rendering_method() != "forward_plus": continue
+				if value(key) != PROFILE_VALUES[key][i]:
+					matches = false
+					break
+			if matches: return PROFILES[i]
+		return "Individuell"
 	if id == "window_mode": return game.display.fullscreen()
 	if id == "window_size": return game.display.selected_size()
 	var saved = game.save_data.get_value("settings",id,OPTIONS[id][3])
@@ -88,13 +120,37 @@ func title_for(id):
 func load_saved():
 	Woods.set_detail(game.save_data.get_value("settings","tree_detail_m",Woods.DEFAULT_DETAIL))
 	game.controls.load_keys(game.save_data.get_value("settings","drive_keys",{}))
-	for id in ["contact_shadows","dust_shadows","meadow_grass","shake","resolution","antialiasing","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone"]:
+	for id in PROFILE_VALUES:
+		if id != "tree_detail_m": apply(id,value(id))
+	for id in ["shake","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone"]:
 		apply(id,value(id))
 
 func change(id, new_value):
-	apply(id,new_value)
-	if id not in ["window_mode","window_size"]: game.save_data.set_value("settings",id,new_value)
+	var profile = PROFILES.find(new_value) if id == "graphics_profile" else -1
+	if id == "graphics_profile" and profile < 0: return
+	var changes = PROFILE_VALUES.keys() if profile >= 0 else [id]
+	for key in changes:
+		if key in FORWARD_ONLY and RenderingServer.get_current_rendering_method() != "forward_plus": continue
+		var setting = PROFILE_VALUES[key][profile] if profile >= 0 else new_value
+		apply(key,setting)
+		if key not in ["window_mode","window_size"]: game.save_data.set_value("settings",key,setting)
+	# Bei einem Profilwechsel die Zellen nur einmal aktualisieren.
+	if profile >= 0 or id in GRASS_OPTIONS: game.get_tree().call_group("grass_lod","update_grass_quality")
+	if profile >= 0 or id in ["tree_detail_m","forest_range_m"]: game.get_tree().call_group("tree_lod","update_tree_ranges")
 	game.persist()
+
+func update_lighting(level):
+	if RenderingServer.get_current_rendering_method() != "forward_plus": return
+	var environments = [game.get_node("WorldEnvironment").environment,game.stage_environment]
+	if game.menu_film: environments.append(game.menu_film.lens.environment)
+	if game.workshop: environments.append(game.workshop.environment)
+	for env in environments:
+		if not env: continue
+		env.ssao_enabled = level != "Niedrig"
+		env.glow_enabled = level != "Niedrig"
+		env.ssr_enabled = level == "Hoch"
+		if not game.workshop or env != game.workshop.environment:
+			env.volumetric_fog_enabled = level == "Hoch"
 
 func apply(id, v):
 	match id:
@@ -109,9 +165,10 @@ func apply(id, v):
 			game.car.damage.enabled = v
 			if not v: game.car.damage.repair()
 		"shake": camera_shake = v/100.0
-		"tree_detail_m":
-			Woods.set_detail(v)
-			game.get_tree().call_group("tree_lod","update_tree_ranges")
+		"tree_detail_m": Woods.set_detail(v)
+		"forest_range_m": Woods.set_forest_range(v)
+		"grass_density","grass_range_m","grass_shadows": game.get_tree().set_meta(id,v)
+		"lighting": update_lighting(v)
 		"window_mode": game.display.set_fullscreen(v)
 		"window_size": game.display.resize_window(v)
 		"resolution": game.get_viewport().scaling_3d_scale = v/100.0

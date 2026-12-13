@@ -9,6 +9,7 @@ uniform float cutout = 0.0;
 uniform float roughness = 1.0;
 uniform float specular = 0.5;
 uniform vec2 transition;
+uniform float forest_end;
 varying flat float far_weight;
 varying flat float azimuth;
 varying flat vec3 pigment;
@@ -20,7 +21,12 @@ varying float height;
 void vertex() {
 	vec3 stem = MODEL_MATRIX[3].xyz;
 	vec3 eye = MAIN_CAM_INV_VIEW_MATRIX[3].xyz-stem;
-	far_weight = distant_only ? 1.0 : smoothstep(transition.x,transition.y,length(eye));
+	float distance_to_eye = length(eye);
+	far_weight = distant_only ? 1.0 : smoothstep(transition.x,transition.y,distance_to_eye);
+	// Nur die Fernansicht ausblenden. Die maximale Nahstufe reicht bis 192 m.
+	if (billboard && !distant_only) {
+		far_weight *= 1.0-smoothstep(0.8*forest_end,forest_end,distance_to_eye);
+	}
 	height = clamp(VERTEX.y,0.0,1.0);
 	vec2 field = stem.xz/10.5;
 	float seed = fract(sin(dot(field,vec2(0.318,0.673)))*715.19);

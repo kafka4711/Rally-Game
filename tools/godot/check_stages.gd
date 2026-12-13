@@ -38,11 +38,14 @@ func run():
 	check(g.course.id == "circuit" and not g.preview.visible,"Abbrechen behält Rundkurs bei")
 	var times = {}
 	for stage in ["maryhill","pikes_peak"]:
+		g.options.change("graphics_profile","Leistung")
 		await g.menu_action("tracks")
 		g.ui.select(1 if stage == "maryhill" else 2)
 		g.handle_key(KEY_ENTER)
 		await g.iris.finished
 		var c = g.course
+		check(is_equal_approx(g.landscape.grass_scale,72.0/198.0) and not g.landscape.grass_shadows,
+			"Neu geladene Wiese übernimmt das Leistungsprofil · "+stage)
 		check(c.id == stage and not g.get_node("Track").visible and g.state == "countdown","Aktiver Start und richtige Geometrie · "+stage)
 		var end = c.points.size()-1
 		var forward = Vector2.from_angle(c.direction(end))
@@ -83,6 +86,12 @@ func run():
 		check(is_equal_approx(g.record("best_race"),g.elapsed) and g.ghost.best != null,"Prüfungsrekord und Geist gespeichert")
 		g.main_menu()
 		await g.menu_action("garage")
+		if RenderingServer.get_current_rendering_method()=="forward_plus":
+			check(not g.workshop.environment.ssr_enabled and not g.stage_environment.volumetric_fog_enabled,
+				"Leistungsprofil in Garage und Bergprüfung")
+			g.options.change("graphics_profile","Hoch")
+			check(g.workshop.environment.ssr_enabled and g.stage_environment.volumetric_fog_enabled,
+				"Hohe Lichteffekte in bestehenden Szenen wieder aktiv")
 		g.main_menu()
 		check(g.landscape.visible and not g.get_node("Track").visible and g.camera.environment == g.stage_environment,"Garage kehrt zur aktiven Landschaft zurück")
 	g.free()

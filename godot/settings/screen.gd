@@ -156,7 +156,8 @@ func add_row(id):
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var controls = []
 	var slider: HSlider
-	if id.ends_with("_volume") or id in ["shake","stick_zone","pedal_zone"]:
+	if id.ends_with("_volume") or id in ["shake","stick_zone","pedal_zone","resolution",
+			"grass_density","grass_range_m","tree_detail_m","forest_range_m","lighting"]:
 		slider = HSlider.new()
 		slider.custom_minimum_size.x = 100
 		slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -164,6 +165,15 @@ func add_row(id):
 		slider.max_value = prefs.choices(id).size()-1
 		slider.step = 1
 		slider.scrollable = false
+		var rail = StyleBoxFlat.new()
+		rail.bg_color = Color("#57686b")
+		rail.set_corner_radius_all(3)
+		rail.set_content_margin_all(3)
+		slider.add_theme_stylebox_override("slider",rail)
+		var fill = rail.duplicate()
+		fill.bg_color = GOLD
+		slider.add_theme_stylebox_override("grabber_area",fill)
+		slider.add_theme_stylebox_override("grabber_area_highlight",fill)
 		line.add_child(slider)
 		slider.value_changed.connect(slide.bind(index))
 	if Preferences.OPTIONS[id].size() > 2:
@@ -174,7 +184,7 @@ func add_row(id):
 	if not controls.is_empty(): controls.append(button(line,"›",step_at.bind(index,1),24))
 	for b in controls: b.custom_minimum_size.x = 36
 	for b in line.get_children(): b.mouse_entered.connect(hover.bind(index))
-	rows.append({"id":id,"row":row,"value_button":value_button,"arrows":controls,"slider":slider})
+	rows.append({"id":id,"row":row,"label":label,"value_button":value_button,"arrows":controls,"slider":slider})
 
 func slide(position, index):
 	binding = ""
@@ -198,11 +208,16 @@ func select(index, reveal = true):
 		if not r.arrows.is_empty():
 			var items = prefs.choices(r.id)
 			var pos = items.find(prefs.value(r.id))
-			if r.slider: r.slider.set_value_no_signal(pos)
-			r.value_button.disabled = items.size() <= 1
-			r.arrows[0].disabled = items.size() <= 1 or (items.size() > 2 and pos == 0)
-			r.arrows[1].disabled = items.size() <= 1 or (items.size() > 2 and pos == items.size()-1)
+			var inactive = r.id in Preferences.GRASS_OPTIONS and not prefs.value("meadow_grass")
+			if r.slider:
+				r.slider.set_value_no_signal(pos)
+				r.slider.editable = not inactive
+			r.label.disabled = inactive
+			r.value_button.disabled = inactive or items.size() <= 1
+			r.arrows[0].disabled = r.value_button.disabled or (items.size() > 2 and pos == 0)
+			r.arrows[1].disabled = r.value_button.disabled or (items.size() > 2 and pos == items.size()-1)
 	hint.text = Preferences.OPTIONS[rows[selected].id][1]
+	if rows[selected].label.disabled: hint.text = "Schalte zuerst 3D-Gras ein, um diesen Wert zu ändern."
 	if prefs.game.display.embedded and rows[selected].id in ["window_mode","window_size"]:
 		hint.text = "Godot steuert die eingebettete Vorschau. Deine Auswahl gilt beim nächsten Start in einem eigenen Spielfenster."
 	elif rows[selected].id == "window_size":
@@ -236,11 +251,14 @@ func activate(index):
 
 func step_at(index, direction, cycle = false):
 	binding = ""
+	if rows[index].value_button.disabled: return
 	var id = rows[index].id
 	if Preferences.OPTIONS[id].size() <= 2: return
 	var items = prefs.choices(id)
 	if items.size() <= 1: return
-	var pos = items.find(prefs.value(id))+direction
+	var current = items.find(prefs.value(id))
+	# Bei individueller Konfiguration führt rechts zu Leistung, links zu Hoch.
+	var pos = (items.size() if current < 0 and direction < 0 else current)+direction
 	pos = posmod(pos,items.size()) if cycle or items.size() == 2 else clampi(pos,0,items.size()-1)
 	prefs.change(id,items[pos])
 	select(index)

@@ -69,6 +69,39 @@ godot --path godot --windowed --script ../tools/godot/check_scree.gd -- --msaa
 godot --path godot --windowed --rendering-method gl_compatibility --script ../tools/godot/check_scree.gd
 ```
 
+### Grafikprofile
+
+Im Hauptmenü und in der Rennpause steht das **Grafikprofil** ganz oben unter **Einstellungen → Grafik**. Die Auswahl wirkt sofort. Beim Wechsel bleiben Fenstergröße, Fenstermodus und Bildratenlimit erhalten. Eine abweichende Kombination zeigt das Menü als **Individuell** an. Das Spiel speichert die einzelnen Regler und übernimmt vorhandene Einstellungen auch aus älteren Spielständen.
+
+![Das Profil Leistung mit den Reglern für 3D-Auflösung, Grasdichte und Sichtweite](spielbilder/grafikprofile.jpg)
+
+| Einstellung | Leistung | Ausgewogen | Hoch |
+|---|---:|---:|---:|
+| Interne 3D-Auflösung | 70 % | 90 % | 100 % |
+| Kantenglättung | Aus | Standard | Standard |
+| Grasdichte | 25 % | 50 % | 100 % |
+| Gras sichtbar bis | 72 m | 126 m | 198 m |
+| Grasschatten | Aus | Aus | An |
+| Detaillierte Bäume bis | 36 m | 48 m | 72 m |
+| Wald sichtbar bis | 250 m | 450 m | 850 m |
+| Lichteffekte in Forward+ | Niedrig | Mittel | Hoch |
+| Screen-Space-Schatten in Forward+ | Aus | Aus | An |
+| Staubschatten | Aus | An | An |
+| Bildzeit im Median | 4,84 ms | 7,85 ms | 14,65 ms |
+| 90. Perzentil der Bildzeit | 5,11 ms | 8,11 ms | 15,54 ms |
+
+Alle drei Profile zeigen 3D-Gras. Bei geringerer Dichte enthalten die gemeinsam genutzten Gitter beider Stufen weniger Halme. Die verbleibenden Halme behalten ihre Position und werden etwas breiter. Kürzere Sichtweiten verschieben die Übergänge und die Abschaltentfernung der zugehörigen Zellen gemeinsam. Der Wald blendet im letzten Fünftel der eingestellten Reichweite aus. Alle Baumkollisionen bleiben erhalten.
+
+Bei mittleren Lichteffekten bleiben Umgebungsverdeckung und Bloom aktiv. Die hohe Stufe ergänzt Screen-Space-Reflexionen und im Freien volumetrischen Nebel. Die niedrige Stufe spart alle vier Effekte ein. Der gewöhnliche Tiefennebel bleibt erhalten.
+
+Die Messfahrt auf der Schotterpiste beschleunigt und zieht in der Kurve die Handbremse. Godot 4.7.2 mit Forward+ und Metal auf einem Apple M5 Pro, Fenster 1280 × 720, VSync aus. Pro Profil wurden nach 70 Bildern Vorlauf 260 Bildzeiten erfasst. Die Werte hängen von Gerät und Szene ab. Für einen eigenen Vergleich die drei Läufe nacheinander starten.
+
+```sh
+godot --path godot --audio-driver Dummy --script ../tools/godot/benchmark_graphics.gd -- Leistung
+godot --path godot --audio-driver Dummy --script ../tools/godot/benchmark_graphics.gd -- Ausgewogen
+godot --path godot --audio-driver Dummy --script ../tools/godot/benchmark_graphics.gd -- Hoch
+```
+
 ### Reifenstaub und Grafikoptionen
 
 Unter **Einstellungen → Grafik** lässt sich das dichte 3D-Gras einschließlich seiner Schatten während der Fahrtpause abschalten. In Forward+ gibt es einen eigenen Schalter für die Screen-Space-Schatten. Die Einstellungen gelten sofort und werden beim nächsten Start geladen.

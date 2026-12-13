@@ -101,6 +101,8 @@ Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten vo
 
 ## Grafikpipeline und Farbabstimmung
 
+Wenn die Fahrt ruckelt, wähle im Hauptmenü oder in der Rennpause **Einstellungen → Grafik → Grafikprofil → Leistung**. Das Profil **Ausgewogen** bietet mehr Details und glattere Kanten. **Hoch** entspricht der bisherigen Standardgrafik. Du kannst Grasdichte, Sichtweite, Schatten und weitere Effekte auch einzeln ändern. [Grafikmenü ansehen](docs/spielbilder/grafikprofile.jpg) · [Profile und gemessene Bildzeiten vergleichen](docs/technik.md#grafikprofile)
+
 Auf dem Desktop rendert Godot 4.7.2 mit Forward+. Temporale Kantenglättung (TAA) beruhigt feine Konturen während der Fahrt. SSAO betont den Kontakt zwischen Fahrzeug, Bühne und Boden. Screen-Space-Reflexionen ergänzen die Spiegelungen auf Lack und Metall. Bloom lässt helle Lichtquellen leicht überstrahlen. Auf der Strecke ergänzt dünner volumetrischer Nebel den Tiefennebel in der Ferne. Der Webexport und die Mobilkonfiguration nutzen Compatibility mit 2× MSAA. [Dieselben Kamerapositionen in beiden Renderern](docs/forward-plus.jpg)
 
 Die LUT verstärkt vor allem gedeckte Farbtöne und erhöht den Mitteltonkontrast leicht. Grau bleibt neutral. Die Farbanpassung erfolgt nach dem Tonemapping der 3D-Szene. HUD und Menüs liegen darüber. Das RGB-Raster mit 33 × 33 × 33 Einträgen ist als verlustfreie Texture3D eingebunden und lässt sich mit `python tools/godot/bake_color_lut.py` (Pillow) neu erzeugen. [Vergleichsbilder aus dem Spiel](docs/farbabstimmung.jpg)
