@@ -16,6 +16,8 @@ static func attach(sun: DirectionalLight3D, host = null):
 	var effects = host.compositor.compositor_effects
 	effects.append(control.effect)
 	host.compositor.compositor_effects = effects
+	control.add_to_group("contact_shadows")
+	control.visible = sun.get_tree().get_meta("contact_shadows",true)
 	sun.add_child(control)
 
 func _ready():
@@ -59,5 +61,7 @@ static func attach_surface(sun: DirectionalLight3D):
 	pass_mesh.mesh = surface.commit()
 	pass_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pass_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	pass_mesh.add_to_group("contact_shadows")
+	pass_mesh.visible = sun.get_tree().get_meta("contact_shadows",true)
 	sun.add_child(pass_mesh)
 	RenderingServer.instance_set_ignore_culling(pass_mesh.get_instance(), true)

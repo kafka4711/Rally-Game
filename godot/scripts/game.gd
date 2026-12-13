@@ -122,6 +122,7 @@ func prepare_landscape(feedback = Callable()):
 		daylight.volumetric_fog_enabled = true
 		daylight.ambient_light_energy = 0.88
 		$Sun.light_energy = 1.48
+	$Effects.set_sun($Sun)
 	if not display:
 		save_data.load(save_path)
 		display = WindowDisplay.new(get_window(),save_data,save_path)
@@ -129,7 +130,7 @@ func prepare_landscape(feedback = Callable()):
 	options.load_saved()
 	preload("res://landscape/terrain_material.gd").dress_circuit($Track,course)
 	var forest_floor = preload("res://landscape/terrain_material.gd").create()
-	for i in range(2,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
+	for i in range(3,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
 	forest_cover = Landscape.new()
 	$Track.add_child(forest_cover)
 	await forest_cover.dress_circuit(course,feedback)
@@ -583,7 +584,7 @@ func _physics_process(dt):
 	if not course.open_stage:
 		scenery.update_posts(dt,car)
 		scenery.update_people(dt,car)
-	$Effects.update(dt,car,inputs.handbrake)
+	$Effects.update(dt,car)
 	pose(dt)
 	if racing:
 		ghost.record(elapsed-lap_start,car)

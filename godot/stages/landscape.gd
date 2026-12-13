@@ -75,7 +75,9 @@ func ground(original):
 		if i < 2:
 			var terrain = TerrainMaterial.create(course)
 			terrain.set_shader_parameter("verge",i == 1)
-			terrain.set_shader_parameter("half_width",course.meta.road_width*0.5)
+			if i == 1:
+				TerrainMaterial.bind_road(terrain,original,course.meta.road_width*0.5)
+				terrain.set_shader_parameter("paved_verge",course.meta.surface == "asphalt")
 			mesh.surface_set_material(i,terrain)
 			continue
 		mesh.surface_set_material(i,TerrainMaterial.road(original,course.meta.surface == "asphalt",course.meta.road_width*0.5))
@@ -124,6 +126,8 @@ func flush():
 				add_child(far_node)
 			elif key == "blades":
 				node.material_override = blade_material
+				node.add_to_group("meadow_grass")
+				node.visible = get_tree().get_meta("meadow_grass",true)
 				# Ganze Zellen erst nach dem Ausblenden ihres äußersten Halmes abschalten.
 				node.visibility_range_end = (Woods.Grass.FADE_END + Woods.Grass.CELL*0.8 + 2.4)*S
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
@@ -149,6 +153,7 @@ func update_tree_ranges():
 		pair[1].visibility_range_begin = maxf(0,band.x-pair[2])
 
 func bend_grass(pos: Vector3, heading: float, speed: float):
+	if not get_tree().get_meta("meadow_grass",true): return
 	var wind = Vector2.from_angle(heading)*(1.0+clampf(speed/35.0,0.0,1.0))
 	blade_material.set_shader_parameter("vehicle_position",pos/S)
 	blade_material.set_shader_parameter("vehicle_flow",wind)
@@ -205,17 +210,6 @@ func dress_circuit(track, feedback = Callable()):
 	course = track
 	var original = get_parent()
 	preload("res://landscape/spectators.gd").dress(original)
-	var scree = Scree.new()
-	var gravel = original.get_node("Teil8").mesh.surface_get_material(0)
-	var shoulder = original.get_node("Teil7")
-	var inset = 0.5*course.data.roadWidth/(course.data.roadWidth+2*course.data.vergeWidth)
-	for part_node in original.get_children():
-		if not part_node is MeshInstance3D or not part_node.mesh: continue
-		var is_bank = part_node == shoulder
-		if not is_bank and part_node.mesh.surface_get_material(0) != gravel: continue
-		var arrays = part_node.mesh.surface_get_arrays(0)
-		scree.scatter(arrays[Mesh.ARRAY_VERTEX],arrays[Mesh.ARRAY_INDEX],is_bank,arrays[Mesh.ARRAY_TEX_UV],inset if is_bank else 0.0)
-	scree.flush(self)
 	# Die Bergkette ersetzt die nummerierten Einzelkegel der gepackten Strecke.
 	for i in range(172,239):
 		var cone = original.get_node_or_null("Teil%d" % i)

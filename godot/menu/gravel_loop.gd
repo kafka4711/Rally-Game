@@ -20,8 +20,7 @@ func build(original):
 		var handle = Vector3(tangent.x,0,tangent.y)
 		route.add_point(Vector3(p.x,0,p.y),-handle,handle)
 	length = route.get_baked_length()
-	build_ground()
-	build_road(original)
+	build_ground(original)
 	plant_verges(original)
 
 func center(s):
@@ -39,7 +38,7 @@ func elevation(x,z):
 func vertex_at(x,z,lift = 0.0):
 	return Vector3(x,elevation(x,z)+lift,z)*S
 
-func patch(vertices,uv,indices,mat,overlay = false):
+func ground_mesh(vertices,uv,indices,mat,bed):
 	var normals = PackedVector3Array()
 	for v in vertices:
 		var x = v.x/S
@@ -52,18 +51,17 @@ func patch(vertices,uv,indices,mat,overlay = false):
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	var mesh = bed.dress(arrays,mat)
 	var node = MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat
-	if overlay: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bed.scree.flush(self)
 	add_child(node)
 
-func build_ground():
+func build_ground(original):
 	var coords = PackedFloat32Array()
 	for x in range(-540,-60,12): coords.append(x)
-	for x in range(-60,61,3): coords.append(x)
+	for x in range(-60,61,1): coords.append(x)
 	for x in range(72,541,12): coords.append(x)
 	var vertices = PackedVector3Array()
 	var uv = PackedVector2Array()
@@ -76,38 +74,12 @@ func build_ground():
 			uv.append(Vector2(x,z))
 			if i >= n and i%n != 0:
 				indices.append_array(PackedInt32Array([i-n-1,i-n,i,i-n-1,i,i-1]))
-	var soil = TerrainMaterial.create()
-	soil.set_shader_parameter("woodland",false)
-	patch(vertices,uv,indices,soil)
-
-func build_road(original):
-	var road = TerrainMaterial.road(original,false,ROAD_EDGE)
-	var bank = TerrainMaterial.create()
-	bank.set_shader_parameter("woodland",false)
-	bank.set_shader_parameter("verge",true)
-	bank.set_shader_parameter("half_width",ROAD_EDGE)
-	var scree = Habitat.Scree.new()
-	var steps = ceili(length/0.8)
-	for offsets in [[-VERGE_EDGE,-ROAD_EDGE],[-ROAD_EDGE,-2.0,0.0,2.0,ROAD_EDGE],[ROAD_EDGE,VERGE_EDGE]]:
-		var width = offsets.size()
-		var vertices = PackedVector3Array()
-		var uv = PackedVector2Array()
-		var indices = PackedInt32Array()
-		for i in steps+1:
-			var s = length*i/steps
-			var c = center(s)
-			var side = direction(s).cross(Vector3.UP)
-			for offset in offsets:
-				var p = c+side*offset
-				vertices.append(vertex_at(p.x,p.z,0.12))
-				uv.append(Vector2(offset,s))
-			if i > 0:
-				for col in width-1:
-					var k = i*width+col
-					indices.append_array(PackedInt32Array([k-width,k,k+1,k-width,k+1,k-width+1]))
-		patch(vertices,uv,indices,road if width > 2 else bank,true)
-		scree.scatter(vertices,indices,width == 2)
-	scree.flush(self)
+	var line = PackedVector2Array()
+	for i in ceili(length/0.8):
+		var p = center(i*0.8)
+		line.append(Vector2(p.x,p.z))
+	var bed = preload("res://landscape/roadbed.gd").new(line,[],ROAD_EDGE,VERGE_EDGE-ROAD_EDGE)
+	ground_mesh(vertices,uv,indices,TerrainMaterial.integrated(original,ROAD_EDGE,false),bed)
 
 func plant_verges(original):
 	var plants = Habitat.new()

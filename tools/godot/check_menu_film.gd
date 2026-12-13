@@ -30,7 +30,7 @@ func run():
 	check(is_equal_approx(film.clock-initial_clock,film.SLOW_MOTION) and initial_world_time == Engine.time_scale
 		and initial_position.distance_to(film.hero.position) > 20,"Zeitlupe bewegt nur den Menüwagen")
 	var driver = film.driver
-	check(absf(driver.slip_angle) > deg_to_rad(15) and film.strengths[2*(film.last_emission % film.PAIRS)] > 0.5,
+	check(absf(driver.slip_angle) > deg_to_rad(15) and film.trail.active > 10,
 		"Die erste Kehre zeigt Reifenschlupf und Staub")
 	var pose = film.hero.position
 	film.advance(1.0/144)

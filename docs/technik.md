@@ -32,7 +32,7 @@ Der Strahl wächst mit der Kameradistanz von 1,2 auf höchstens 5,5 m. Ein Ausla
 
 **Geröll.** Beim Laden bestimmt das Spiel die freiliegenden Dreiecke von Schotter und Bankett. Eine MultiMesh-Instanz beschreibt eine Dreiecksfläche und einen Startwert für jeweils 20 Steine. Der Vertexshader erzeugt daraus die Position, Ausrichtung, Abmessungen und mineralische Färbung jedes Brockens. In Tiefen-, Schattenkarten- und Farbdurchgang entstehen dieselben geschlossenen Formen. Die Streuung ergibt im Mittel 17 Steine pro Quadratmeter auf Schotter und 25 am Bankett. Maryhills Asphalt bleibt frei. Ab 26 m schrumpft das Geröll allmählich ins Feinmaterial, bei 48 m endet die Geometrie. Die 18-m-Zellen werden getrennt ausgeblendet. Der Kleinschotter ist rein visuell.
 
-**Bodenmaterialien.** Schotter, Asphalt und Bankett nutzen kachelbare Datenkarten mit Höhe in Rot, Rauheit in Grün und kleinräumiger Verdeckung in Blau. Die Mulden werden aus Höhenunterschieden in vier Richtungen bestimmt. Die Streckenmaterialien lesen die Karten mit Mipmaps und anisotroper Filterung. Auf dem Rundkurs geht das Bankett außen in das Material derselben Wiese über. Das dünne Straßenband empfängt Schatten, während das darunterliegende Gelände seinen Schatten wirft. So entsteht am Rand kein dunkler Streifen. Nach Änderungen an den Quellmaterialien erzeugt `godot --headless --path godot --script ../tools/godot/bake_ground_contact.gd` die drei Texturen neu.
+**Bodenmaterialien.** Schotter, Asphalt und Bankett nutzen kachelbare Datenkarten mit Höhe in Rot, Rauheit in Grün und kleinräumiger Verdeckung in Blau. Die Mulden werden aus Höhenunterschieden in vier Richtungen bestimmt. Die Streckenmaterialien lesen die Karten mit Mipmaps und anisotroper Filterung. Auf dem Waldrundkurs und im Menüfilm liegen Straße, Bankett und Wiese auf einem gemeinsamen Geländegitter. Am Rundkurs folgt dieses Gitter den Höhen der Fahrphysik. Der seitliche Abstand zur Strecke steuert die Materialmischung. Weltfestes Rauschen bricht den Rand auf. Geröll sitzt auf denselben Dreiecken. In Maryhill und am Pikes Peak teilen sich Fahrbahn und Hang ihre Randpunkte und blenden über dasselbe Bankettmaterial ineinander. Nach Änderungen an den Quellmaterialien erzeugt `godot --headless --path godot --script ../tools/godot/bake_ground_contact.gd` die drei Texturen neu.
 
 **GPU-Gras.** Ein wiederverwendetes Halmgitter speichert Wurzeln, Wuchsrichtungen und Blattlängen. Beim Streckenaufbau richtet das Spiel jeden Horst an der Geländeneigung aus. Im Vertexshader durchlaufen die Halme einen Kreisbogen. Gemeinsame Böen ziehen in Weltkoordinaten über benachbarte Zellen, während Halmspitzen einzeln flattern. Die längsten Stängel tragen kleine Ähren. In Maryhill ist das Gras trockener, am Pikes Peak dünnt es bis auf 3.540 m Spielhöhe aus. Auf der Fahrt drücken Wagen und kurzer Nachlauf die Halme zur Seite. Mit wachsendem Abstand richten sie sich wieder auf. Die Vorbilder für räumlich zusammenhängenden Wind, einzeln geformte Halme und eine begrenzte Sichtweite waren diese beiden Veröffentlichungen. [NVIDIA GPU Gems, Rendering Countless Blades of Waving Grass](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass) · [GDC, Procedural Grass in Ghost of Tsushima](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)
 
@@ -49,6 +49,20 @@ godot --path godot --windowed --script ../tools/godot/check_scree.gd
 godot --path godot --windowed --script ../tools/godot/check_scree.gd -- --msaa
 godot --path godot --windowed --rendering-method gl_compatibility --script ../tools/godot/check_scree.gd
 ```
+
+### Reifenstaub und Grafikoptionen
+
+Unter **Einstellungen → Grafik** lässt sich das dichte 3D-Gras einschließlich seiner Schatten während der Fahrtpause abschalten. In Forward+ gibt es einen eigenen Schalter für die Screen-Space-Schatten. Die Einstellungen gelten sofort und werden beim nächsten Start geladen.
+
+Jedes belastete Rad liefert die Geschwindigkeit, mit der sein Profil längs und quer über den Boden gleitet. Auf Schotter entsteht bereits beim Rollen etwas Staub. Durchdrehende oder seitlich rutschende Räder werfen mehr Material aus und ziehen Spuren. Grobes Material fällt rasch zurück, während Feinstaub dem Wind folgt. Auf Asphalt bildet sich erst bei anhaltendem Schlupf Reifenrauch. Beim Springen reißt die Spur ab.
+
+Vier prozedurale Staubwirbel mit je acht Phasen sind als Dichte- und Normalenatlas vorberechnet. Die GPU übernimmt Bewegung, Bildüberblendung, Lichtstreuung und weiche Übergänge zu Boden und Karosserie. Menüfilm und Rennen verwenden dasselbe System mit maximal 400 Partikeln und 4.000 Spursegmenten. Der Atlas lässt sich mit `godot --headless --path godot --script ../tools/godot/bake_dust_volume.gd` erneut backen. `check_tire_plumes.gd` prüft unter anderem Frontantrieb, Allradantrieb, Handbremse und Entlasten eines Rads.
+
+| Staub im Drift auf dem Waldrundkurs | Bankett bei abgeschaltetem 3D-Gras |
+| --- | --- |
+| [![Eine Gruppe-B-Rallye mit Staubfahne in der Schotterkurve](spielbilder/reifenstaub.jpg)](spielbilder/reifenstaub.jpg) | [![Blick über Wiese und Schotter auf der Höhe eines Leitpfostens](spielbilder/fahrbahnrand.jpg)](spielbilder/fahrbahnrand.jpg) |
+
+Auf dem M5 Pro mit Metal und Forward+ bei 1280 × 720 ohne VSync dauerte ein Bild am festen Fotopunkt mit beiden Effekten im Median 9,58 ms und mit beiden abgeschaltet 5,92 ms (je 70 Bilder). Bei einer reproduzierten Fahrt mit Beschleunigung und Handbremse lagen die Medianwerte mit allen Effekten vor dem Umbau bei 10,48 ms und danach bei 10,44 ms. Das 90. Perzentil lag bei 10,83 bzw. 10,78 ms (je 260 Bilder).
 
 ## Gruppe B · Vorbild S1 E2, 1985
 
