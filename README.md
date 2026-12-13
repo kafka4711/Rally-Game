@@ -3,11 +3,11 @@
 
 Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
 
-**[Spiel für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
+**[Rallye 3D für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Neu in 0.2.1](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
 
-![Der weiß-gelbe Gruppe-B-Wagen driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
+![Der blau-weiße WRC 2017 mit Startnummer 3 driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
 
-*Dein Garagenwagen fährt die Schieferkehre im Hauptmenü mit seiner gewählten Lackierung und Abstimmung. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp)
+*Dein Garagenwagen fährt die Schieferkehre im Hauptmenü mit seiner gewählten Lackierung und Abstimmung. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
 
 ## Losfahren
 
@@ -15,7 +15,7 @@ Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle 
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
 3. Öffne **Streckenauswahl** und wähle deine erste Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.2.0 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.1 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
 Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
@@ -29,7 +29,7 @@ Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft
 
 | Maryhill vor dem Start | Pikes Peak oberhalb der Baumgrenze |
 | --- | --- |
-| [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des Gruppe-B-Wagens auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
+| [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des WRC 27 auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
 
 Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
 
@@ -93,15 +93,21 @@ Der Aufschrieb entsteht beim Laden einer Strecke aus der Streckengeometrie, auf 
 
 Im Wald säumen Gräser und Unterholz die Piste. Auf den Maryhill Loops dominieren trockene Büschelgräser und niedrige Sträucher. Am Pikes Peak gehen die Fichtenbestände in alpine Matten und Granitschutt über. Die Farben der beiden Berghänge stammen aus NAIP-Orthofotos, die Fernsicht aus dem Höhenraster. [Vier Fahraussichten vor und nach der Überarbeitung](docs/landschaft-vergleich.jpg)
 
-[![Pikes Peak oben und Maryhill unten. Links Version 0.2.0, rechts die neuen Baumkronen und der dichtere Bewuchs in der Ferne.](docs/spielbilder/wald-und-wiesen.jpg)](docs/spielbilder/wald-und-wiesen.jpg)
+| Pikes Peak · Bergwald | Maryhill Loops · Grasland |
+| --- | --- |
+| [![Der WRC 27 fährt auf Schotter durch den lichten Bergwald am Pikes Peak.](docs/spielbilder/bergwald.jpg)](docs/spielbilder/bergwald.jpg) | [![Der weiß-gelbe Gruppe-B-Wagen vor einer Linkskurve im trockenen Grasland von Maryhill.](docs/spielbilder/maryhill-loops.jpg)](docs/spielbilder/maryhill-loops.jpg) |
 
-Links siehst du Version 0.2.0, rechts den neuen Wald am Pikes Peak und das Grasland in Maryhill. Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Die [Zweige](tools/godot/bake_sprays.gd) und [Baumansichten](tools/godot/bake_forest_lod.gd) lassen sich [direkt in Godot erzeugen](docs/technik.md#wald-und-fernansichten).
+[Wald und Wiesen im Vergleich zu Version 0.2.0](docs/spielbilder/wald-und-wiesen.jpg)
+
+Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Die [Zweige](tools/godot/bake_sprays.gd) und [Baumansichten](tools/godot/bake_forest_lod.gd) lassen sich [direkt in Godot erzeugen](docs/technik.md#wald-und-fernansichten).
 
 Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 ## Grafikpipeline und Farbabstimmung
 
-Wenn die Fahrt ruckelt, wähle im Hauptmenü oder in der Rennpause **Einstellungen → Grafik → Grafikprofil → Leistung**. Das Profil **Ausgewogen** bietet mehr Details und glattere Kanten. **Hoch** entspricht der bisherigen Standardgrafik. Du kannst Grasdichte, Sichtweite, Schatten und weitere Effekte auch einzeln ändern. [Grafikmenü ansehen](docs/spielbilder/grafikprofile.jpg) · [Profile und gemessene Bildzeiten vergleichen](docs/technik.md#grafikprofile)
+Wenn die Fahrt ruckelt, wähle im Hauptmenü oder in der Rennpause **Einstellungen → Grafik → Grafikprofil → Leistung**. Das Profil **Ausgewogen** bietet mehr Details und glattere Kanten. **Hoch** entspricht der bisherigen Standardgrafik. Du kannst Grasdichte, Sichtweite, Schatten und weitere Effekte auch einzeln ändern. [Profile und gemessene Bildzeiten vergleichen](docs/technik.md#grafikprofile)
+
+[![Im Grafikmenü ist das Profil Leistung mit 70 % 3D-Auflösung und 25 % Grasdichte ausgewählt.](docs/spielbilder/grafikprofile.jpg)](docs/spielbilder/grafikprofile.jpg)
 
 Auf dem Desktop rendert Godot 4.7.2 mit Forward+. Temporale Kantenglättung (TAA) beruhigt feine Konturen während der Fahrt. SSAO betont den Kontakt zwischen Fahrzeug, Bühne und Boden. Screen-Space-Reflexionen ergänzen die Spiegelungen auf Lack und Metall. Bloom lässt helle Lichtquellen leicht überstrahlen. Auf der Strecke ergänzt dünner volumetrischer Nebel den Tiefennebel in der Ferne. Der Webexport und die Mobilkonfiguration nutzen Compatibility mit 2× MSAA. [Dieselben Kamerapositionen in beiden Renderern](docs/forward-plus.jpg)
 
