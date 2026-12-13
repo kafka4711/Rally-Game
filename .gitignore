@@ -8,3 +8,5 @@ models/*.mtl
 models/*.glb
 models/*.png
 __pycache__/
+godot/.godot/
+build/godot-web/

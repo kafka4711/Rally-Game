@@ -35,6 +35,8 @@ Anleitung für KI-Agenten (und Menschen), die an **Rallye 3D** mitarbeiten. Lies
 | `js/bodyGroupB.js` | Gruppe-B-Auto: Farben, Startnummer, Kamerapunkte (Meter) | `GROUP_B_BODY` |
 | `js/modelCompactData.js` | 3D-Modell des Kompaktwagens als Daten (erzeugt von `tools/convert_compact.py`, nicht von Hand bearbeiten) | `COMPACT_MODEL_DATA` |
 | `js/bodyCompact.js` | Kompaktwagen: Farben, Kennzeichen, Startnummer, Kamerapunkte (Meter) | `COMPACT_BODY` |
+| `js/forest.js` | Baumformen, Rinde und Zweigtexturen für den instanzierten Mischwald | `Forest`, `TreeMesh`, `FOREST` |
+| `js/surfaceMaterials.js` | Kachelbare Texturen für die vier Untergründe, Höhenfeld, Normalen und Rauheit | `SurfaceTile`, `SURFACE_TILES`, `tileNoise` |
 | `js/world.js` | 3D-Szenerie: Himmel, Licht, Boden, Piste, Tore, Bäume, Berge | `World`, `makeTexture` |
 | `js/effects.js` | Staubpartikel (Shader) und Reifenspuren (InstancedMesh) | `Dust`, `SkidMarks` |
 | `js/posts.js` | Umfahrbare Leitpfosten (Treffer, Flugphase, Liegenbleiben) | `MarkerPosts`, `POST` |
@@ -120,3 +122,9 @@ Wer keinen Browser bedienen kann, prüft mindestens die Syntax (`node --check js
 - `lib/three.min.js` weder aktualisieren noch ersetzen.
 - Keine Telemetrie, kein Tracking, keine Netzwerkaufrufe.
 - Keine persönlichen Daten in Commits, Code oder Issues.
+
+## Godot-Fassung in diesem Fork
+
+- Einstiegspunkt ist `godot/project.godot` (Godot 4.7.2, GDScript, Compatibility-Renderer). Mit `godot --path godot` starten. Die obigen JavaScript- und Three.js-Regeln gelten für die Browserfassung.
+- Für Änderungen am Fahrverhalten die Fahrzeugdaten, Einheiten und Schrittweite mit der Referenz in `js/car.js` und `js/cars.js` abgleichen. `tools/godot/check_physics.gd` prüft beide Fahrzeuge, `tools/godot/check_race.gd` fährt ein vollständiges Rennen über Tastatureingaben.
+- Die Szenen unter `godot/assets/` und die gemeinsame Datendatei `course.json` stammen aus dem in der README beschriebenen Konverter. Modell- und Streckenänderungen an der Quelle oder im Konverter vornehmen und die Ressourcen neu erzeugen.

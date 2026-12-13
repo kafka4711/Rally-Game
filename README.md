@@ -1,10 +1,20 @@
 # 🏁 Rallye 3D – Schotterpiste
 
-Ein 3D-Rallyespiel im Browser, geschrieben in JavaScript mit [Three.js](https://threejs.org/) (WebGL).
+Der Branch `feature/godot-port` enthält Rallye 3D als natives Godot-Spiel (GDScript) und die ursprüngliche Browserfassung mit [Three.js](https://threejs.org/).
 
 Fahre drei Runden über eine Schotterpiste durch den Wald, drifte mit der Handbremse durch die Kurven und jage deine Bestzeit.
 
-## Spielen
+## Mit Godot spielen
+
+1. Den Godot-Branch mit `git clone --branch feature/godot-port https://github.com/kafka4711/Rally-Game.git` klonen. In einem vorhandenen Klon von `turboturke/rallye-spiel` mit `git fetch origin` und `git switch feature/godot-port` zum Godot-Branch wechseln.
+2. In Godot **4.7.2** im Projektmanager **Importieren** wählen und `godot/project.godot` öffnen.
+3. **F5** startet das Hauptmenü. Unter **Garage** das Auto wählen und mit **Fahren** das Rennen beginnen.
+
+Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug, Fahrzeugwahl und Lenkhilfe in `user://rallye.cfg`. Die Browserfassung verwendet weiterhin ihren eigenen lokalen Speicher.
+
+Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen. Für den direkten Start per Doppelklick steht die Browserfassung zur Verfügung.
+
+## Browserfassung spielen
 
 **Lokal:** `index.html` im Browser öffnen (Doppelklick genügt – kein Server und keine Installation nötig).
 
@@ -33,6 +43,7 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 
 ## Features
 
+- Prozeduraler Mischwald aus Fichten und Birken mit verzweigten Stämmen, Rindentexturen und einzeln gezeichneten Nadeln und Blättern. Baumformen und Texturen entstehen in `js/forest.js` aus festen Zufallswerten.
 - 3D-Grafik mit Echtzeit-Schatten, Nebel und Bergpanorama
 - Hügeliges Gelände mit Kuppen, über die das Auto springt
 - Leitpfosten, die beim Anfahren umfliegen
@@ -42,7 +53,8 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 - Zwei Autos zur Wahl (in der Garage mit ← →, das Auto lässt sich mit der Maus von allen Seiten ansehen): ein Gruppe-B-Allradler nach dem Vorbild des S1 E2 und ein kompakter Fronttriebler nach dem Vorbild des Corsa B GSi mit Rallyefahrwerk
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
 - Lackierung in Weiß, Gelb und Grau
-- Vier Untergründe: Asphalt, Schotter, Bankett und Wiese mit unterschiedlicher Haftung
+- Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
+- Die prozeduralen Pistentexturen entstehen in `js/surfaceMaterials.js`. Aus demselben Höhenfeld werden die Tangentenraum-Normalen für das Bump-Mapping abgeleitet. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
 - Reifenspuren und Staubwolken
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
@@ -139,6 +151,33 @@ tools/              Umwandlung von 3D-Modellen (Blender-Skripte, nicht Teil des 
 ```
 
 Three.js wird bewusst als klassische Skriptdatei (`lib/three.min.js`) eingebunden statt als ES-Modul. So funktioniert das Spiel auch direkt per Doppelklick aus dem Dateisystem.
+
+## An der Godot-Fassung mitarbeiten
+
+Die Hauptszene ist `godot/main.tscn`. Die Skripte in `godot/scripts/` trennen Vierradphysik (`car.gd`), Streckenabfragen und Höhenmodell (`course.gd`), Rennablauf (`game.gd`), Darstellung und Audio. Die Physik behält den Maßstab von 10,5 Streckeneinheiten pro Meter und rechnet bei 60 Physiktakten pro Sekunde mit vier Teilschritten pro Takt.
+
+Die gepackten Godot-Szenen unter `godot/assets/` übernehmen Geometrien, Materialien, Lackierungen, Kennzeichen, Startnummern und Platzierung aus der Browserfassung. Gleiche Objekte verwenden Godots `MultiMesh`. Die Fahrzeugmodelle wurden zusätzlich in das Godot-Szenenformat umgewandelt. Urheber, Lizenzen und frühere Bearbeitungen stehen oben unter **Fahrzeugmodelle**. Die Ziele und Prioritäten stehen weiterhin in [ROADMAP.md](ROADMAP.md).
+
+**Fahrphysik und Rennen prüfen** (aus dem Repository-Verzeichnis):
+
+```sh
+godot --headless --path godot --script ../tools/godot/check_physics.gd
+godot --path godot --script ../tools/godot/check_race.gd
+```
+
+Der Physiktest vergleicht Beschleunigung, Höchstgeschwindigkeit und ein Fahrmanöver mit der JavaScript-Referenz. Der Renntest fährt mit Tastatureingaben drei Runden auf der Strecke und prüft Menübedienung, Pause, Fahrzeugwechsel und Rekorde mit einem temporären Spielstand.
+
+**Szenen nach Änderungen an den Original-Assets neu erzeugen.** Nur für diese Konvertierung werden Node.js und `@napi-rs/canvas` benötigt. Vom Repository-Verzeichnis aus in einer POSIX-Shell:
+
+```sh
+work=$(mktemp -d)
+npm install --prefix "$work" --no-save @napi-rs/canvas
+NODE_PATH="$work/node_modules" node tools/godot/export.cjs "$work"
+godot --path godot --script ../tools/godot/pack.gd -- "$work"
+cp "$work/course.json" godot/assets/course.json
+```
+
+Der letzte Godot-Lauf benötigt einen Grafiktreiber, um die Instanztransformationen zu speichern. Die erzeugten Ressourcen werden eingecheckt, damit der nächste Spielstart direkt aus dem Fork funktioniert.
 
 ## Strecke anpassen
 
