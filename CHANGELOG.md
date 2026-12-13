@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.2 · 14. Dezember 2026
+
+### Regen und Dämmerung
+
+- In der **Streckenauswahl** kannst du **Wetter** und **Tageszeit** unabhängig voneinander wählen. Die Kombination gilt auf der Schotterpiste, in Maryhill, am Pikes Peak und im Menüfilm. Sie bleibt nach dem Neustart gespeichert.
+- Bei Dämmerung schalten alle vier Wagen ihre Scheinwerfer ein. Die Lichtkegel folgen dem Fahrzeug und werfen Schatten. Beim Bremsen leuchten die Rücklichter heller.
+- Im Regen spiegelt die Fahrbahn den Himmel. Mit hohen Lichteffekten in Forward+ spiegeln sich auch sichtbare Fahrzeuge und Zuschauer in den Pfützen.
+
+### Fahren auf nassem Untergrund
+
+- Jedes Rad reagiert einzeln auf Wasserfilm und Pfützen. Bei höherem Tempo sinkt die Haftung stärker. Trifft nur eine Seite auf Wasser, spürst du den unterschiedlichen Widerstand.
+- Auf Schotter schleudern die Räder Schlamm hoch, auf Asphalt sprüht Wasser. Der Fahrer im Hauptmenü bremst bei Nässe vor der Kehre früher.
+- Regenfahrten erhalten eigene Bestzeiten und Geister. Bisherige Trockenrekorde bleiben erhalten.
+
+### Publikum an der Strecke
+
+- Auf der Schotterpiste verfolgen 457 animierte Zuschauer das Rennen. Wer in deiner Fahrlinie steht, läuft zur Seite oder rettet sich bei knapper Annäherung mit einem Hechtsprung.
+- Auch im Menüfilm weichen die Zuschauer dem Wagen aus. Bei Regen spannen einige am Streckenrand ihre Schirme auf.
+
+[Spielbilder und Messwerte](https://github.com/turboturke/rallye-spiel/blob/v0.2.2/README.md#fahren-im-regen) · [Alle Änderungen seit 0.2.1](https://github.com/turboturke/rallye-spiel/compare/v0.2.1...v0.2.2)
+
 ## 0.2.1 · 13. Dezember 2026
 
 ### Grafik für unterschiedliche Rechner

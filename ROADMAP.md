@@ -2,6 +2,8 @@
 
 Diese Datei gehört dem **Maintainer**. Hier steht, wohin sich Rallye 3D entwickeln soll.
 
+**Stand [0.2.2](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #82](https://github.com/turboturke/rallye-spiel/issues/82)
+
 **Status:** `[ ]` offen · `[~]` in Arbeit (Issue verlinken) · `[x]` erledigt
 **Priorität:** 🔴 hoch · 🟡 mittel · 🟢 niedrig
 
@@ -34,6 +36,7 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 -->
 
 ### [ ] 🔴 Gas und Bremse am Controller gleichzeitig dosierbar (Trailbraking)
+_Beide Trigger liefern bereits getrennte, stufenlose Signale. Offen sind die Abstimmung der Blockiergrenze bei Teilbremsung und der Fahrtest mit gleichzeitig betätigten Triggern._
 > „Gas und Bremslevel bei Controller um Trailbraking zu ermöglichen und nicht zu blockieren.“
 
 **Warum:** Mit den Triggern soll man bis in die Kurve hinein leicht weiterbremsen und dabei schon Gas geben können, ohne dass die Räder sofort blockieren.
@@ -46,12 +49,12 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 ### [x] 🟡 Rauch und Reifenspuren an allen angetriebenen Rädern
 > „Rauch und Spuren nur bei Hinterreifen trotz Allrad, Frontantrieb.“
 
-**Warum:** Bisher erzeugen nur die Hinterräder Staub, Rauch und Spuren. Beim Allradler und beim Fronttriebler (Kompakt 16V) fehlen sie vorne, etwa wenn die Vorderräder beim Anfahren durchdrehen.
+**Ausgangslage:** Ursprünglich erzeugten nur die Hinterräder Staub, Rauch und Spuren. Beim Allradler und beim Fronttriebler (Kompakt 16V) fehlten sie vorne, etwa wenn die Vorderräder beim Anfahren durchdrehen.
 **Fertig, wenn:**
 - Jedes Rad, das rutscht oder durchdreht, Staub bzw. Rauch und Spuren erzeugt: beim Fronttriebler vor allem die Vorderräder, beim Allradler alle vier.
 - Die Menge zum Schlupf des einzelnen Rads passt (`wheel_slip`, Querrutschen, Handbremse nur hinten).
 - Die Bildrate gleich bleibt (Spuren und Partikel weiter über MultiMesh).
-**Hinweise:** `godot/scripts/effects.gd` (`update`) läuft nur über die Räder 2 und 3 (hinten).
+_Umgesetzt in [effects.gd](godot/scripts/effects.gd). Alle vier Räder hinterlassen je nach Belag, Radlast und Schlupf Spuren. Im Regen entstehen Schlamm und Gischt, bei abgehobenen Rädern setzt der Auswurf aus._
 
 ### [ ] 🟢 Anti-Lag-Klang beim WRC 27
 > „Anti-Lag Sound beim WRC 27.“
@@ -70,7 +73,7 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 **Fertig, wenn:**
 - Das Endrohr mittig im Heckstoßfänger sitzt und die Aussparung in der Schürze dazu passt.
 - Das Modell mit `tools/convert_rally27.py` neu erzeugt und `godot/assets/wrc27.scn` neu gepackt ist.
-**Hinweise:** Der Versatz steckt schon im Generator `tools/rally27/rally27.py`: Das runde Endrohr liegt dort etwa 0,34 m rechts der Mitte (auch in den Vorschaubildern des Generators zu sehen). Neu bauen wie in der README unter „Fahrzeugmodelle“ beschrieben.
+**Hinweise:** Der Versatz steckt schon im Generator `tools/rally27/rally27.py`: Das runde Endrohr liegt dort etwa 0,38 m seitlich der Mitte (auch in den Vorschaubildern des Generators zu sehen). Neu bauen wie in der README unter „Fahrzeugmodelle“ beschrieben.
 
 ### [x] 🔴 Lenkung auf Schotter direkter machen
 _Umgesetzt: mehr Einschlag über dem Kurvenwinkel, schnellere Lenkung, geringere Gierträgheit, hecklastigere Kraftverteilung (38/62) und mehr Antriebsreserve hinten in der Kurve. Die Reifen sind so abgestimmt, dass das Auto leicht untersteuert und auch bei Höchstgeschwindigkeit stabil bleibt._
@@ -120,7 +123,7 @@ _Umgesetzt in `godot/scripts/scenery.gd`: Pfosten fliegen beim Anfahren weg, kip
 ### [x] 🟡 Detaillierteres Automodell
 > „Das Auto soll detaillierter sein, nutze eine etwas höhere Poly-Bauart.“
 
-**Warum:** Das Auto besteht bisher aus einfachen Quadern und ist das, was man im Spiel am meisten sieht.
+**Warum:** Das Auto ist im Spiel fast immer zu sehen. Das erste Modell bestand aus einfachen Quadern.
 **Fertig, wenn:**
 - Die Karosserie abgerundete Formen hat (z. B. eigene Geometrie über Profile/Extrusion statt Quader): schräge Front, ausgestellte Kotflügel, Radhäuser, abgeschrägte Scheiben.
 - Details wie Felgen mit Speichen, Spiegel, Lufteinlässe und Scheinwerfer modelliert sind.
@@ -147,7 +150,7 @@ _Umgesetzt: Vier eigene Fahrbahnkontakte, Federn, Dämpfer und Stabilisatoren be
 - Die Tuning-Ziele aus [AGENTS.md](AGENTS.md#fahrphysik) weiter erfüllt sind.
 
 ### [x] 🔴 Zweites Auto: Kompakter Fronttriebler mit Rallyefahrwerk
-_Umgesetzt: „Kompakt 16V“ nach dem Vorbild des Corsa B GSi 16V (80 kW/109 PS, 150 Nm, Frontantrieb mit offenem Differential, 5 Gänge, 975 kg + Käfig), Rallyefahrwerk (straffer, höher, Schotterreifen). Das gepackte Fahrzeugmodell liegt in `godot/assets/compact.scn`. Auswahl im Menü mit ← →, Rekorde je Auto. Im Spiel ca. 9,8 s auf 100 km/h (Asphalt) und 194 km/h Spitze._
+_Umgesetzt: „Kompakt 16V“ nach dem Vorbild des Corsa B GSi 16V (80 kW/109 PS, 150 Nm, Frontantrieb mit offenem Differential, 5 Gänge, 975 kg + Käfig), Rallyefahrwerk (straffer, höher, Schotterreifen). Das gepackte Fahrzeugmodell liegt in `godot/assets/compact.scn`. Auswahl in der Garage, Rekorde je Auto, Strecke und Wetter. Im Spiel ca. 9,8 s auf 100 km/h (Asphalt) und 194 km/h Spitze._
 > „Wir wollen ein 2. Auto, das dem Opel Corsa B GSi identisch aussieht und sich verhält. Also Frontantrieb, um die 110 PS. Er soll ein Rallyefahrwerk bekommen.“
 
 **Warum:** Ein zweites, ganz anderes Auto (leicht, frontgetrieben, wenig Leistung) neben dem Gruppe-B-Allradler.
@@ -158,10 +161,10 @@ _Umgesetzt: „Kompakt 16V“ nach dem Vorbild des Corsa B GSi 16V (80 kW/109 PS
 **Hinweise:** Wie beim Gruppe-B-Auto gilt: Vor einer Veröffentlichung klären, ob die originalgetreue Form eines echten Autos rechtlich in Ordnung ist. Im Spiel heißt das Auto deshalb neutral „Kompakt 16V“.
 
 ### [x] 🟡 Vollständiges Startmenü mit „Fahren“ und „Garage“
-_Umgesetzt: Hauptmenü mit „Fahren“ und „Garage“ (↑ ↓, Enter oder Maus). Garage mit Name, Daten, Rekord und 3D-Ansicht des Autos; ← → wechselt, Maus ziehen dreht um das Auto, Esc/Enter zurück. Pausemenü mit „Weiterfahren“, „Neustart“, „Einstellungen“ und „Hauptmenü“, Ergebnis mit „Neues Rennen“ und „Hauptmenü“. Zusätzlich „Einstellungen“ im Hauptmenü (siehe Lenkhilfe). Logik in `godot/scripts/game.gd` und `godot/scripts/ui.gd`._
+_Im [Hauptmenü](godot/scripts/game.gd) fährt das ausgewählte Auto die Schieferkehre in Zeitlupe. Wetter und Tageszeit folgen der Streckenauswahl. In der [Garage](godot/workshop/service_menu.gd) lassen sich Wagen, Lackierung und Abstimmung wählen und die Leistung auf dem Prüfstand messen. Die Desktop-Pakete bieten im Hauptmenü eine manuelle Update-Suche._
 > „Ein vollständiges Startmenü mit der Auswahl Fahren und Garage. In der Garage ist mit den Pfeiltasten die Autoauswahl steuerbar.“
 
-**Warum:** Bisher wird das Auto direkt im Startbildschirm gewechselt. Ein richtiges Menü ist übersichtlicher und lässt Platz für weitere Punkte.
+**Ausgangslage:** Früher wurde das Auto direkt im Startbildschirm gewechselt. Ein richtiges Menü ist übersichtlicher und lässt Platz für weitere Punkte.
 **Fertig, wenn:**
 - Das Startmenü die Punkte „Fahren“ und „Garage“ hat, auswählbar mit den Pfeiltasten und Enter.
 - „Fahren“ das Rennen mit dem gewählten Auto startet.
@@ -204,23 +207,26 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 - [x] 🔴 Cockpit-Ansicht (First Person), umschaltbar mit C
 - [x] 🔴 Realistische Fahrphysik nach den Daten des S1 E2, Lackierung in Weiß, Gelb und Grau
 - [x] 🟡 Manuelles Schalten als Option (z. B. Q/E), Ganganzeige ist schon vorhanden – _umgesetzt in Godot: Einstellung „Schaltung: Automatik/Manuell“, Q/E bzw. L1/R1, Drehzahlbegrenzer, kein Herunterschalten über die Höchstdrehzahl, im Stand bis in den Rückwärtsgang; im Renntest geprüft_
-- [x] 🔴 Geisterauto der eigenen Bestrunde – _umgesetzt in Godot (`godot/scripts/ghost.gd`, `ghost_lap.gd`, im Renntest geprüft): durchsichtiges Auto der schnellsten Runde je Auto (auch auf der Minikarte), im Spielstand gespeichert, in den Einstellungen abschaltbar_
+- [x] 🔴 Geisterauto der eigenen Bestrunde – _Die schnellste Fahrt wird je Strecke, Auto und Wetter gespeichert. Der [Geist](godot/scripts/ghost.gd) erscheint auch auf der Minikarte und lässt sich abschalten._
 - [x] 🔴 Steuerung mit Gamepad – _umgesetzt in Godot (`godot/scripts/controls.gd`): Stick lenkt, R2/L2 als stufenlose Pedale, R1/L1 schalten, ✕ Handbremse, Kreuz für Kamera, Rückblick und Einstellungen, Menüs komplett bedienbar; mit simulierten Gamepad-Eingaben geprüft, mit echtem Gamepad noch anzuspielen_
 - [x] 🟡 Steuerung per Touch auf Handy und Tablet – _umgesetzt in Godot (`godot/scripts/touch.gd`): stufenloses Lenken durch Ziehen in der linken Bildhälfte, Gas, Bremse und Handbremse rechts (Finger kann zwischen den Pedalen rutschen), Pause, Kamera, Checkpoint und Schalten als Knöpfe, Menüs per Antippen, Querformat; mit simulierten Berührungen geprüft, auf einem echten Gerät (Android- oder Web-Export) noch anzuspielen_
 - [x] 🟡 Beifahrer-Ansagen der nächsten Kurve („Links 3, über Kuppe“) – _umgesetzt in Godot (`godot/scripts/pacenotes.gd`): Aufschrieb aus der Streckengeometrie (Kurven 1–6, Haarnadel, lang, Kuppen, Sprünge, Belagswechsel, Abstände), Ansage im Bild und per Sprachausgabe des Systems, Einstellung „Beifahrer“ (Stimme und Text, Nur Text, Aus); im Renntest geprüft, Stimme noch von Hand anzuhören_
-- [~] 🟢 Einstellungsmenü (Rundenzahl, Lautstärke, Grafikqualität) – _begonnen: „Einstellungen“ im Haupt- und Pausemenü mit Lenkhilfe und Geisterauto sowie Lautstärke und Grafikqualität (`godot/settings/`); die Rundenzahl ist offen_
+- [~] 🟢 Einstellungsmenü (Rundenzahl, Lautstärke, Grafikqualität) – _Die [vier Reiter](godot/settings/preferences.gd) bieten Gameplay, Grafik, Sound und Eingabe. Drei Grafikprofile, einzelne Detailregler, Fenstergröße und Lautstärken sind einstellbar. Die Rundenzahl auf der Schotterpiste ist noch auf drei festgelegt._
 
 ### v0.3 – Mehr Inhalte
-- [ ] 🟡 Weitere Strecken und ein Menü zur Streckenwahl
-- [~] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung) – _Abenddämmerung in der Streckenauswahl für alle drei Strecken und den Menüfilm umgesetzt, mit Scheinwerfern, dynamischen Schatten und Bremslicht an allen vier Autos. Regen ist für alle drei Strecken und den Menüfilm mit der Tageszeit kombinierbar. Die Reifen reagieren auf Nässe und Pfützen, auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser. Schnee bleibt offen._
-- [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften (Gruppe B und Kompakt 16V, Auswahl im Menü)
-- [x] 🟢 Zuschauer und mehr Streckendeko ([animierte Zuschauer](godot/landscape/spectators.gd) mit Absperrband, Laufschritten und Hechtsprüngen bei knapper Annäherung auf der Piste und am Rand, acht Gruppen am Rand und zwölf Zuschauer auf der Fahrbahn der Schieferkehre, Richtungstafeln und Strohballen an den engsten Kurven, Pavillons, Felsen, Büsche)
+- [x] 🟡 Weitere Strecken und ein Menü zur Streckenwahl – _Die [Streckenauswahl](README.md#drei-strecken) zeigt Schotterpiste, Maryhill Loops und Pikes Peak · Klassik mit Karte und Höhenprofil. Der [Streckenbau](docs/streckenbau.md) ist dokumentiert._
+- [~] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
+  - [x] [Dämmerung](https://github.com/turboturke/rallye-spiel/pull/77) mit Scheinwerfern, Lichtkegeln, dynamischen Schatten und Bremslicht an allen vier Autos.
+  - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen drei Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser.
+  - [ ] Schnee
+- [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften – _Gruppe B, Kompakt 16V, WRC 2017 und WRC 27 stehen in der Garage zur Wahl. Alle vier haben eigene Antriebs- und Fahrwerksdaten._
+- [x] 🟢 Zuschauer und mehr Streckendeko – _Auf der Schotterpiste stehen 457 [animierte Zuschauer](https://github.com/turboturke/rallye-spiel/pull/79). Im Menüfilm verfolgen acht Gruppen den Drift, zwölf weitere Menschen stehen auf der Fahrbahn. Sie laufen zur Seite oder weichen mit einem Hechtsprung aus. Bei Regen tragen einige am Rand Schirme. Absperrbänder, Pavillons, Richtungstafeln und Strohballen markieren Zuschauerbereiche und Kurven._
 
 ### v1.0 – Fertiges Spiel
-- [ ] 🟡 Schadensmodell oder Zeitstrafen bei Kollisionen
+- [x] 🟡 Schadensmodell oder Zeitstrafen bei Kollisionen – _Zusammenstöße verformen die Karosserie und können Spur, Bremswirkung und Motorleistung verändern. Das [Schadensmodell](docs/aufprallvergleich.webp) lässt sich unter Gameplay ausschalten._
 - [ ] 🟡 Meisterschaftsmodus über mehrere Etappen
-- [ ] 🟢 Bestenliste
-- [ ] 🟢 Barrierefreiheit: frei belegbare Tasten, farbenblind-freundliches HUD
+- [ ] 🟢 Bestenliste – _Lokale Bestzeiten und Geister sind vorhanden. Eine Rangliste gibt es noch nicht._
+- [~] 🟢 Barrierefreiheit: frei belegbare Tasten, farbenblind-freundliches HUD – _Unter [Eingabe](godot/settings/preferences.gd) lassen sich Gas, Bremse, Lenkung und Handbremse neu belegen. Weitere Tasten und das farbenblind-freundliche HUD bleiben offen._
 
 ---
 
@@ -240,5 +246,5 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
      Der Maintainer entscheidet, ob ein Vorschlag nach oben in die Wünsche
      oder Meilensteine wandert oder gestrichen wird. -->
 
-- **Drittes Auto: World Rally Car (2017–2021).** Allradler mit 380 PS und viel Federweg für Sprünge, eigenes prozedurales Modell (Generator `tools/wrc27/rally_car_wrc27.py`, aufbereitet von `tools/convert_wrc27.py`) mit Fahrer und Beifahrer und zwei in der Garage wählbaren Lackierungen. Umgesetzt im Branch `feature/fiesta-wrc`. Grund: Ein aktuelles Rallyeauto neben den beiden Klassikern; fertige Modelle auf Sketchfab erwiesen sich durchweg als Kopien aus Spielen.
-- **Viertes Auto: WRC 27 (Rally1 nach dem Reglement ab 2027).** Allradler mit 33-mm-Luftmengenbegrenzer (ca. 307 PS), 1230 kg, 5 Gängen und 300 mm Federweg. Modell aus dem Blender-Generator `tools/rally27/rally27.py`, aufbereitet von `tools/convert_rally27.py`, mit Fahrer und Beifahrer. In der Garage wählbar: einfarbig oder mit Tarnfolie. Eigener Motorklang. Umgesetzt im Branch `feature/wrc27-auto`. Grund: Die neue Rally1-Generation neben dem WRC 2017; Werte, die noch nicht veröffentlicht sind, folgen dem Reglement und sind in der README als Schätzung markiert.
+- **Drittes Auto: World Rally Car (2017–2021).** Allradler mit 380 PS und viel Federweg für Sprünge, eigenes prozedurales Modell (Generator `tools/wrc27/rally_car_wrc27.py`, aufbereitet von `tools/convert_wrc27.py`) mit Fahrer und Beifahrer und zwei in der Garage wählbaren Lackierungen. Seit 0.2.0 im Spiel. Grund: Ein aktuelles Rallyeauto neben den beiden Klassikern; fertige Modelle auf Sketchfab erwiesen sich durchweg als Kopien aus Spielen.
+- **Viertes Auto: WRC 27 (Rally1 nach dem Reglement ab 2027).** Allradler mit 33-mm-Luftmengenbegrenzer (ca. 307 PS), 1230 kg, 5 Gängen und 300 mm Federweg. Modell aus dem Blender-Generator `tools/rally27/rally27.py`, aufbereitet von `tools/convert_rally27.py`, mit Fahrer und Beifahrer. In der Garage wählbar: einfarbig oder mit Tarnfolie. Eigener Motorklang. Seit 0.2.0 im Spiel. Grund: Die neue Rally1-Generation neben dem WRC 2017; Werte, die noch nicht veröffentlicht sind, folgen dem Reglement und sind in der README als Schätzung markiert.

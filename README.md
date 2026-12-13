@@ -1,21 +1,20 @@
 # Rallye 3D – Schotterpiste
 
+Fahre mit vier Rallyeautos durch den Wald, über die Asphaltkehren von Maryhill oder hinauf zum Pikes Peak. In **Version 0.2.2** kannst du bei Regen in die Dämmerung starten. Das Licht der Scheinwerfer spiegelt sich in Pfützen, und vor der nächsten Kurve springen Zuschauer von der Fahrbahn.
 
-Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
+**[Für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Neu in 0.2.2](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
 
-**[Rallye 3D für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Neu in 0.2.1](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
+![Der WRC 2017 wirbelt in der nassen Schieferkehre Wasser auf. Ein Zuschauer läuft von der Strecke, andere stehen unter Schirmen.](docs/spielbilder/schieferkehre.jpg)
 
-![Der blau-weiße WRC 2017 mit Startnummer 3 driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
-
-*Dein Garagenwagen fährt die Schieferkehre im Hauptmenü mit seiner gewählten Lackierung und Abstimmung. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
+*Im Menüfilm fährt dein Garagenwagen mit deiner Lackierung und Abstimmung. Der Fahrer bremst auf nassem Schotter früher und lenkt im Drift gegen.* [Die Kehre bei trockenem Wetter in Bewegung](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
 
 ## Losfahren
 
 1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
-3. Öffne **Streckenauswahl** und wähle deine erste Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
+3. Wähle unter **Streckenauswahl** zuerst **Tageszeit** und **Wetter** und starte dann deine Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.2.1 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.2 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
 Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
@@ -39,9 +38,9 @@ Auf der Schotterpiste stehen 457 Zuschauer. Einzelne wagen sich bis auf die Fahr
 
 In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe. [Zwölf weitere Zuschauer stehen direkt auf dem Schotter](docs/spielbilder/menue-zuschauer.jpg). Sie weichen dem Wagen aus und kehren nach der Vorbeifahrt zurück.
 
-| Am Streckenrand | Die Fahrbahn wird frei |
+| Regenschirme am Streckenrand | Die Fahrbahn wird frei |
 | --- | --- |
-| [![Eine Gruppe in bunten Rallyejacken winkt vor einem gelben Pavillon.](docs/spielbilder/zuschauer.jpg)](docs/spielbilder/zuschauer.jpg) | [![Ein Zuschauer hechtet vor dem Gruppe-B-Wagen ins Gras.](docs/spielbilder/seitensprung.jpg)](docs/spielbilder/hechtsprung.webp) |
+| [![Zuschauer in bunten Jacken halten blaue und grüne Regenschirme am Streckenrand.](docs/spielbilder/zuschauer.jpg)](docs/spielbilder/zuschauer.jpg) | [![Ein Zuschauer hechtet vor dem Gruppe-B-Wagen ins Gras.](docs/spielbilder/seitensprung.jpg)](docs/spielbilder/hechtsprung.webp) |
 
 [Hechtsprung und Aufstehen in halber Geschwindigkeit ansehen](docs/spielbilder/hechtsprung.webp)
 
@@ -49,9 +48,9 @@ In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 
 Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend eine Strecke oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle drei Strecken und bleibt nach dem Neustart gespeichert.
 
-| Tageszeit auswählen | WRC 2017 in der Schieferkehre |
+| Wetter und Tageszeit kombinieren | Gruppe B in der Schieferkehre |
 | --- | --- |
-| [![Zeile Tageszeit mit gewählter Dämmerung und beleuchteter Startgerade](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Der WRC 2017 fährt mit eingeschalteten Scheinwerfern vor einer orange beleuchteten Staubfahne.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
+| [![Streckenauswahl mit Dämmerung und Regen. Die Scheinwerfer beleuchten die Startgerade.](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Die Zusatzscheinwerfer des Gruppe-B-Wagens spiegeln sich in der Pfütze vor der Kurve.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
 
 Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
 
@@ -168,10 +167,10 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
 - Auskuppeln beim Bremsen (Einstellungen, Gameplay): An (Standard) wie bisher, blockierende Räder lassen den Motor in den Leerlauf fallen. Aus: Bei Bremse oder Handbremse bleibt die Drehzahl beim Tempo des Wagens, mit Gas dreht der Motor bis zur Schaltdrehzahl hoch und schiebt über die schleifende Kupplung mit (`Car.holding_revs`)
 - Schadensmodell (Einstellungen, Gameplay): Aus: Zusammenstöße prallen weiter ab, verformen aber nichts und schwächen weder Spur, Bremsen noch Motor; harte Landungen nutzen die Reifen nicht ab. Beim Ausschalten wird vorhandener Schaden repariert
-- Startmenü mit „Fahren“, „Garage“ und „Einstellungen“ (Lenkhilfe und Geisterauto an/aus; mit Lenkhilfe lenkt das Auto beim Driften von selbst gegen, ohne fängt man Drifts selbst ab); Pausemenü mit Weiterfahren, Neustart, Einstellungen und Rückkehr ins Hauptmenü
-- Drei Autos zur Wahl (in der Garage mit ← →, das Auto lässt sich mit der Maus von allen Seiten ansehen): ein Gruppe-B-Allradler nach dem Vorbild des S1 E2, ein kompakter Fronttriebler nach dem Vorbild des Corsa B GSi mit Rallyefahrwerk und ein World Rally Car der Jahre 2017–2021 mit zwei Lackierungen (in der Godot-Garage unter „Lackierung“ wählbar)
+- Hauptmenü mit Fahren, Garage, Einstellungen, Streckenauswahl und Spiel beenden. Im Desktop-Paket kannst du zusätzlich nach Updates suchen.
+- Vier Fahrzeuge in der Garage. Der Kompakt 16V hat Frontantrieb. Der Gruppe-B-Wagen, der WRC 2017 und der WRC 27 haben Allradantrieb.
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
-- Lackierung in Weiß, Gelb und Grau
+- Der Gruppe-B-Wagen fährt in Weiß, Gelb und Grau. Beim WRC 2017 und WRC 27 kannst du die Lackierung in der Garage wechseln.
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
 - Die prozeduralen Pistentexturen verwenden ein gemeinsames Höhenfeld für Relief und Tangentenraum-Normalen. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
 - Reifenspuren und bodennahe Staubwolken, die sich gegenseitig abschatten und weiche Schatten auf die Strecke werfen. Die räumliche Dichtetextur wird mit einem eigenen prozeduralen Generator gebacken. [Generator](tools/godot/bake_dust_cells.gd) · [Selbstverschattung](docs/spielbilder/staub-eigenverschattung.jpg) · [Staubschatten ein und aus](docs/spielbilder/staubschatten.jpg)
@@ -179,7 +178,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
 - Rundenzeiten, Falschfahr-Warnung und Minikarte
 - Eigene Motorakustik für Fünfzylinder-Turbo und Vierzylinder-Sauger. Lastwechsel und Schaltpausen folgen dem Antrieb, die Kameraperspektive verändert die Mischung aus Auspuff und Ansaugung. [Hörbeispiele, Recherche und Klangmodell](docs/motorklang.md)
-- Bestzeiten je Fahrzeug und Strecke im lokalen Spielstand
+- Getrennte Bestzeiten und Geister je Auto, Strecke und Wetter im lokalen Spielstand
 
 ## Fahrzeuge und Physik
 
@@ -280,7 +279,8 @@ Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.j
 Die Godot-Modelle des WRC 2017 und WRC 27 erhalten in einem [zweiten Arbeitsschritt](tools/godot/refine_wrc.gd) eigene Leuchten, Kühlergitter, Karosseriefugen, Radhausverkleidungen, Radnaben und Anbauteile. Diese Ergänzungen und die prozedurale Wabentextur sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. [Vorher und nachher aus vier Richtungen, Werkstattfotos und Bauanleitung](docs/wrc-modelle.md)
 
 ### Physikmodell
-## Zwei Autos, zwei Fahrstile
+
+Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in [vehicles.json](godot/assets/vehicles.json). Die Fahrphysik läuft in GDScript.
 
 Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Beide Motoren anhören](docs/motorklang.md)
 
@@ -299,4 +299,12 @@ Die Reifen und die Bodenmaterialien lesen dieselbe prozedurale Karte mit 54 m Ka
 
 Messfahrt mit dem Gruppe-B-Wagen in Grundabstimmung auf ebener Fahrbahn, vierter Gang, 60 Physiktakte pro Sekunde. Reproduzierbar mit `godot --headless --path godot --script ../tools/godot/check_rain.gd`.
 
+## Mit Godot starten
 
+Öffne [godot/project.godot](godot/project.godot) in Godot 4.7.2 und starte das Projekt mit **F5**. Alternativ kannst du im Repository-Verzeichnis den folgenden Befehl ausführen.
+
+```sh
+godot --path godot
+```
+
+Beim ersten Öffnen importiert Godot die Spieldaten. Hinweise zur Mitarbeit und zu den Testfahrten findest du in [AGENTS.md](AGENTS.md).
