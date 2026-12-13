@@ -93,6 +93,10 @@ Der Aufschrieb entsteht beim Laden einer Strecke aus der Streckengeometrie, auf 
 
 Im Wald säumen Gräser und Unterholz die Piste. Auf den Maryhill Loops dominieren trockene Büschelgräser und niedrige Sträucher. Am Pikes Peak gehen die Fichtenbestände in alpine Matten und Granitschutt über. Die Farben der beiden Berghänge stammen aus NAIP-Orthofotos, die Fernsicht aus dem Höhenraster. [Vier Fahraussichten vor und nach der Überarbeitung](docs/landschaft-vergleich.jpg)
 
+[![Pikes Peak oben und Maryhill unten. Links Version 0.2.0, rechts die neuen Baumkronen und der dichtere Bewuchs in der Ferne.](docs/spielbilder/wald-und-wiesen.jpg)](docs/spielbilder/wald-und-wiesen.jpg)
+
+Links siehst du Version 0.2.0, rechts den neuen Wald am Pikes Peak und das Grasland in Maryhill. Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Die [Zweige](tools/godot/bake_sprays.gd) und [Baumansichten](tools/godot/bake_forest_lod.gd) lassen sich [direkt in Godot erzeugen](docs/technik.md#wald-und-fernansichten).
+
 Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 ## Grafikpipeline und Farbabstimmung
@@ -113,7 +117,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 
 ## Features
 
-- Prozeduraler Mischwald aus Fichten und Birken mit verzweigten Stämmen, Rindentexturen und einzeln gezeichneten Nadeln und Blättern.
+- Prozeduraler Mischwald aus Fichten, Kiefern und Birken. Wind bewegt die Wipfel und Zweige. Das Gras am Straßenrand biegt sich unter dem Auto und richtet sich danach wieder auf.
 - 3D-Grafik mit Echtzeit-Schatten, Nebel und Bergpanorama
 - Hügeliges Gelände mit Kuppen, über die das Auto springt
 - Leitpfosten, die beim Anfahren umfliegen

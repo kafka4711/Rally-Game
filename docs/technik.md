@@ -12,9 +12,24 @@ Das indirekte Werkstattlicht ist mit drei Lichtreflexionen vorberechnet. Boden, 
 
 Nach einem Umbau erzeugt `godot --path godot --script ../tools/godot/bake_workshop_gi.gd` die temporäre Szene `res://workshop/gi_backszene.tscn`. Im Godot-Editor diese Szene öffnen, den Knoten **Raumlicht** auswählen und **Lightmaps backen** anklicken. Das Spiel lädt den aktualisierten Atlas aus `workshop/raumlicht.exr` und die Flächenzuordnung und Lichtproben aus `workshop/raumlicht.lmbake`. Beide Dateien gehören mit den Import-Einstellungen ins Repository.
 
-Auf der Schotterpiste stehen Fichten, Kiefern und Birken in unterschiedlich dichten Beständen. Das Spiel überblendet die detaillierten Äste und Zweigflächen über 24 m in vorgerenderte Fernansichten. Die Entfernung für den Beginn des Übergangs lässt sich zwischen 36 und 168 m einstellen. Die Fernansichten entstehen mit `tools/godot/bake_forest_lod.gd`. Schotter, Asphalt und Bankett lesen Normalen und Parallax-Höhen aus demselben prozeduralen Relief. [Fahraussichten der drei Strecken](landschaft-vergleich.jpg)
+Schotter, Asphalt und Bankett lesen Normalen und Parallax-Höhen aus demselben prozeduralen Relief. [Fahraussichten der drei Strecken](landschaft-vergleich.jpg)
 
 Beim Wechsel zwischen Rennen, Garage und Hauptmenü schließt sich eine siebenblättrige Iris. In der Garage öffnet sie sich für die Kamerafahrt zur Hebebühne. [Garageneinfahrt ansehen](garageneinfahrt.webp)
+
+### Wald und Fernansichten
+
+Fichten bilden lange, tief ansetzende Astquirle. Kiefern tragen eine höhere, offene Krone und an den Birken hängen feine Reiser herab. Der [Baumgenerator](../godot/landscape/canopy.gd) baut Stamm, Äste und Zweige aus einem festen Startwert. Die Normalen folgen der Wölbung der Zweigbüschel. Innen liegende Blätter sind dunkler, von hinten beleuchtete Ränder lassen Licht durch. Das orientiert sich an [SpeedTree zur Beleuchtung von Laub](https://docs.unity.com/en-us/speedtree-modeler/10/lighting-leaves-and-fronds).
+
+Für Forward+ und Compatibility verwenden wir [mehrere vorgerenderte Blickwinkel](https://docs.unity.com/en-us/engine/6000.5/script-reference/unityengine/billboardasset) und einen [stufenlosen Detailwechsel](https://docs.unity.com/en-us/speedtree-runtime-sdk/10/level-of-detail). Der Beginn des Übergangs lässt sich zwischen 36 und 168 m einstellen. Über die folgenden 24 m verteilen komplementäre Pixelmasken die Bildanteile auf das Modell und die Fernansicht. Eine zweite Maske mischt beim Vorbeifahren die benachbarten Blickwinkel. Pro Art enthält der Atlas oben acht Ansichten ohne direkte Beleuchtung und unten die zugehörigen Normalen. Der Shader dreht diese Normalen zur Kamera und berechnet die Beleuchtung im Spiel. Stamm und Fernansicht wiegen sich im gleichen Takt.
+
+Die Texturen liegen fertig im Repository. Nach Änderungen am Generator erzeugen diese Befehle zuerst das Zweigblatt und anschließend die drei Atlanten. Der dritte Schritt benötigt ein Grafikfenster mit Forward+.
+
+```sh
+godot --headless --path godot --script ../tools/godot/bake_sprays.gd
+godot --headless --path godot --import
+godot --path godot --script ../tools/godot/bake_forest_lod.gd
+godot --headless --path godot --import
+```
 
 ### Kontaktschatten und Wiesen am Streckenrand
 
@@ -36,7 +51,11 @@ Der Strahl wächst mit der Kameradistanz von 1,2 auf höchstens 5,5 m. Ein Ausla
 
 **GPU-Gras.** Ein wiederverwendetes Halmgitter speichert Wurzeln, Wuchsrichtungen und Blattlängen. Beim Streckenaufbau richtet das Spiel jeden Horst an der Geländeneigung aus. Im Vertexshader durchlaufen die Halme einen Kreisbogen. Gemeinsame Böen ziehen in Weltkoordinaten über benachbarte Zellen, während Halmspitzen einzeln flattern. Die längsten Stängel tragen kleine Ähren. In Maryhill ist das Gras trockener, am Pikes Peak dünnt es bis auf 3.540 m Spielhöhe aus. Auf der Fahrt drücken Wagen und kurzer Nachlauf die Halme zur Seite. Mit wachsendem Abstand richten sie sich wieder auf. Die Vorbilder für räumlich zusammenhängenden Wind, einzeln geformte Halme und eine begrenzte Sichtweite waren diese beiden Veröffentlichungen. [NVIDIA GPU Gems, Rendering Countless Blades of Waving Grass](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass) · [GDC, Procedural Grass in Ghost of Tsushima](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)
 
-Ein Halmfeld enthält 81 versetzt angeordnete Horste mit jeweils 13 bis 18 Halmen. Die Felder überlappen sich am Bankett. Zum offenen Hang nimmt ihre Deckung unregelmäßig ab. Kurze Blätter benötigen ein Dreieck, lange Blätter im Nahbereich drei. Eine vereinfachte Fernsilhouette und die 14-m-Zellen begrenzen den Aufwand auch in den Schattenkarten. Zwischen rund 42 und 63 m zieht der Shader einzelne Blätter an die Wurzel zurück.
+Ein Halmfeld enthält 81 versetzt angeordnete Horste mit jeweils 13 bis 18 Halmen. Die Felder überlappen sich am Bankett. Kurze Blätter benötigen ein Dreieck, lange Blätter im Nahbereich drei. Zwischen 25 und 66 m geht die Fläche allmählich auf ein zweites Gitter mit zwei breiteren Halmen pro Horst über. Die Breite ändert sich je nach Abstand und Wurzelposition. So bleibt die Höhe der Wiese beim Übergang erhalten. Das Prinzip, abnehmende Dichte mit Blattbreite auszugleichen, beschreibt [AMD GPUOpen](https://gpuopen.com/learn/mesh_shaders/mesh_shaders-procedural_grass_rendering/). In Godot genügen dafür MultiMeshes und ein Vertexshader.
+
+Die zweite Stufe wirft keine eigenen Schatten. Sie dünnt zwischen 94 und 198 m aus. Seitlich setzt ein lockerer Saum den Bewuchs bis rund 49 m neben dem Fahrbahnrand fort. Hangneigung, Höhenlage und fleckige Bodenfarben bestimmen die weiter entfernte Wiese. Der Renderer schaltet ganze 14-m-Zellen erst ab, wenn der letzte Halm verschwunden ist. Der Schalter für 3D-Gras gilt für beide Stufen.
+
+[Vergleich mit Version 0.2.0 am Pikes Peak und in Maryhill](spielbilder/wald-und-wiesen.jpg). Der Grastest prüft die Silhouette bei gleicher orthogonaler Projektion aus 35, 50, 63, 75, 105, 145 und 215 m Entfernung. In Forward+ und Compatibility bleiben bis zum Messpunkt bei 145 m Halme sichtbar. Bei 215 m ist das Feld vollständig ausgeblendet. In einer automatisierten Fahrt auf der Schotterpiste mit 70 Bildern Vorlauf und 260 Messbildern stieg die mediane Bildzeit von 11,0 auf 14,6 ms (Apple M5 Pro, Forward+, 1280 × 720, VSync aus). Die Messung umfasst die gesamte Szene einschließlich der neuen Bäume.
 
 **Bildprüfung.** Auf dem M5 Pro bei 1280 × 720, fester Fahrkamera und ausgeschaltetem VSync lag die mediane Zeit zwischen gerenderten Bildern bei 6,25 ms im vorherigen Stand und 10,16 ms mit dichter Wiese, Geröll und Compute-Schatten. Am Bankett waren es 5,84 und 9,12 ms. Gemessen wurden jeweils 70 Bilder nach dem Aufwärmen. Es handelt sich um die gesamte Bildzeit an diesen Fotopunkten.
 
