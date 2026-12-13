@@ -254,7 +254,6 @@ func dress_circuit(track, feedback = Callable()):
 	loading_feedback = feedback
 	course = track
 	var original = get_parent()
-	preload("res://landscape/spectators.gd").dress(original)
 	# Die Bergkette ersetzt die nummerierten Einzelkegel der gepackten Strecke.
 	for i in range(172,239):
 		var cone = original.get_node_or_null("Teil%d" % i)

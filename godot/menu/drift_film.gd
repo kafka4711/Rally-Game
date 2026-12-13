@@ -12,6 +12,7 @@ const STEP = 0.065
 @onready var rig = $Wagen
 var twilight
 var lights
+var crowd
 var hero: Node3D
 var paint_index = -1
 @onready var lens = $Filmkamera
@@ -49,6 +50,7 @@ func build(original, daylight):
 	twilight = preload("res://rendering/twilight.gd").new(lens.environment,$Abendsonne,trail)
 	trail.bind_ground(original)
 	road.build(original)
+	crowd = road.place_spectators()
 	births.resize(BURSTS)
 	births.fill(-1.0)
 	strengths.resize(4*BURSTS)
@@ -88,12 +90,16 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	wheel_angles.fill(0.0)
 	arm_velocity = Vector3.ZERO
 	trail.clear()
+	crowd.reset()
 	simulation_time = 0.0
 	remaining = 0.0
 	last_emission = -1
 	# Die Anfahrt vor dem ersten Bild mit denselben Eingaben und Reifenkräften durchfahren.
-	for i in roundi(OPENING_SECONDS/Driver.STEP):
+	var steps = roundi(OPENING_SECONDS/Driver.STEP)
+	for i in steps:
 		simulate_step()
+		# Auch die Zuschauer reagieren schon vor dem ersten sichtbaren Bild.
+		if i%4==3 or i==steps-1: crowd.update((i%4+1)*Driver.STEP,driver.car)
 	advance(0.0)
 
 func simulate_step():
@@ -113,7 +119,8 @@ func simulate_step():
 		emit_gravel(tick % BURSTS)
 
 func advance(dt):
-	remaining += minf(dt,0.25)*SLOW_MOTION
+	var interval = minf(dt,0.25)*SLOW_MOTION
+	remaining += interval
 	while remaining >= Driver.STEP:
 		simulate_step()
 		remaining -= Driver.STEP
@@ -126,6 +133,7 @@ func advance(dt):
 		pivots[i].position.y = car.spec.wheelRadius+car.travel[i]*S
 		pivots[i].rotation.y = -car.steer_wheel[i]
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
+	crowd.update(interval,car)
 	lights.brake(car.brake_level > 0.05)
 	trail.update_clock(clock)
 	update_chips()
@@ -136,7 +144,7 @@ func advance(dt):
 	var right = (target-eye).cross(Vector3.UP).normalized()
 	var aspect = get_viewport().get_visible_rect().size.aspect()
 	# Bei Dämmerung mehr Platz für den Lichtkegel rechts neben dem Menü freihalten.
-	var offset = 0.46 if lights.enabled else 0.34
+	var offset = 0.46 if lights.enabled else 0.44
 	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*offset
 	lens.position = eye
 	lens.basis = Basis.looking_at(target-eye)
@@ -148,8 +156,9 @@ func step_camera(s: float):
 	var side = ahead.cross(Vector3.UP)
 	var sweep = cos(TAU*s/road.length)
 	var reveal = pow(0.5+0.5*cos(TAU*(s/road.length-0.65)),3.0)
-	var goal = (ahead*(8.4-2.0*sweep+4.0*reveal)-side*(7.2+1.4*sweep+2.6*reveal)
-		+Vector3.UP*(2.2+1.05*sweep+6.6*reveal))*S
+	# Etwas weiter voraus filmen, damit die Zuschauer vor dem Wagen neben dem Menü zu sehen sind.
+	var goal = (ahead*(11.2-2.0*sweep+4.0*reveal)-side*(6.5+1.4*sweep+2.6*reveal)
+		+Vector3.UP*(2.8+1.05*sweep+6.6*reveal))*S
 	if simulation_time == 0.0: camera_arm = goal
 	previous_arm = camera_arm
 	var offset = camera_arm-goal
