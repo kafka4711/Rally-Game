@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1 · 13. Dezember 2026
+
+### Grafik für unterschiedliche Rechner
+
+- Unter **Einstellungen → Grafik** stehen die Profile **Leistung**, **Ausgewogen** und **Hoch** zur Wahl. Auf schwächeren Rechnern reduziert **Leistung** unter anderem die interne 3D-Auflösung, die Grasdichte und die Sichtweite des Waldes. Fenstergröße und Bildratenlimit bleiben beim Profilwechsel erhalten.
+- Du kannst Grasdichte, Grasschatten, die Sichtweite von Gras und Wald sowie Lichteffekte auch einzeln anpassen. Die Positionen der Bäume und ihre Kollisionen bleiben dabei gleich.
+
+### Wald und Wiesen
+
+- Das Gras geht in der Ferne weich in die Bodenfläche über. So fällt die bisher sichtbare Kante vor dem Auto weg.
+- Neue Zweige und Baumkronen geben dem Wald mehr Tiefe. Für entfernte Bäume wählt das Spiel je nach Blickrichtung aus acht Ansichten pro Baumart.
+
+### WRC 2017 und WRC 27
+
+- Beide Wagen haben detailliertere Scheinwerfer, Rückleuchten, Kühlergrills, Felgen und Radkästen. Beim WRC 2017 sitzt das vordere Kennzeichen im Grill. Der WRC 27 hat fünf Zusatzscheinwerfer mit je vier Reflektoren und eine neue Heckschürze.
+- Klarlack, Metall und Scheiben reflektieren das Licht unterschiedlich. Die Rahmen der Startnummern erscheinen nur noch einmal. Farben, Folien und Fahrphysik bleiben erhalten. Die neuen Karosserieteile verformen sich bei einem Unfall mit dem Wagen.
+
+[WRC-Modelle im Bildvergleich](https://github.com/turboturke/rallye-spiel/blob/v0.2.1/docs/wrc-modelle.md) · [Alle Änderungen seit 0.2.0](https://github.com/turboturke/rallye-spiel/compare/v0.2.0...v0.2.1)
+
 ## 0.2.0 · 13. Dezember 2026
 
 ### Fahrzeuge und Fahrhilfen
