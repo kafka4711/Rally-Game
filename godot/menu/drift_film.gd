@@ -12,6 +12,7 @@ const STEP = 0.065
 @onready var rig = $Wagen
 var twilight
 var lights
+var crowd
 var hero: Node3D
 var paint_index = -1
 @onready var lens = $Filmkamera
@@ -49,6 +50,7 @@ func build(original, daylight):
 	twilight = preload("res://rendering/twilight.gd").new(lens.environment,$Abendsonne,trail)
 	trail.bind_ground(original)
 	road.build(original)
+	crowd = road.place_spectators()
 	births.resize(BURSTS)
 	births.fill(-1.0)
 	strengths.resize(4*BURSTS)
@@ -88,12 +90,16 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	wheel_angles.fill(0.0)
 	arm_velocity = Vector3.ZERO
 	trail.clear()
+	crowd.reset()
 	simulation_time = 0.0
 	remaining = 0.0
 	last_emission = -1
 	# Die Anfahrt vor dem ersten Bild mit denselben Eingaben und Reifenkräften durchfahren.
-	for i in roundi(OPENING_SECONDS/Driver.STEP):
+	var steps = roundi(OPENING_SECONDS/Driver.STEP)
+	for i in steps:
 		simulate_step()
+		# Auch die Zuschauer reagieren schon vor dem ersten sichtbaren Bild.
+		if i%4==3 or i==steps-1: crowd.update((i%4+1)*Driver.STEP,driver.car)
 	advance(0.0)
 
 func simulate_step():
@@ -113,7 +119,8 @@ func simulate_step():
 		emit_gravel(tick % BURSTS)
 
 func advance(dt):
-	remaining += minf(dt,0.25)*SLOW_MOTION
+	var interval = minf(dt,0.25)*SLOW_MOTION
+	remaining += interval
 	while remaining >= Driver.STEP:
 		simulate_step()
 		remaining -= Driver.STEP
@@ -126,6 +133,7 @@ func advance(dt):
 		pivots[i].position.y = car.spec.wheelRadius+car.travel[i]*S
 		pivots[i].rotation.y = -car.steer_wheel[i]
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
+	crowd.update(interval,car)
 	lights.brake(car.brake_level > 0.05)
 	trail.update_clock(clock)
 	update_chips()

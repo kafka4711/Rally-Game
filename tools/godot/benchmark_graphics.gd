@@ -42,6 +42,7 @@ func run():
 		inputs.gas = clampf((16.0-car.speed/car.SCALE)*0.45,0.0,1.0)
 		inputs.handbrake = tick>=208 and tick<226
 		car.drive_on(course,1.0/60,inputs)
+		game.scenery.update_people(1.0/60,car)
 		effects.update(1.0/60,car)
 		game.pose(1.0/60)
 		game._process(1.0/60)

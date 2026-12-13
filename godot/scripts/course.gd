@@ -27,8 +27,12 @@ func _init(load_circuit = true):
 				surface_cells[key].append(i)
 	heights = Marshalls.base64_to_raw(data.heights).to_float32_array()
 	# Nur Hindernisse aus den benachbarten Rasterzellen auf Kollision prüfen.
+	# Die früher festen Zuschauerplätze sind nach dem Ausweichen frei.
+	var spectators = {}
+	for person in data.people: spectators[Vector2(person.x,person.y)] = true
 	for i in data.colliders.size():
 		var c = data.colliders[i]
+		if i >= data.treeCount and spectators.has(Vector2(c[0],c[1])): continue
 		var height = c[2]/0.019 if i < data.treeCount else maxf(8,c[2]*2)
 		add_obstacle(Vector3(c[0],c[1],c[2]),height)
 
@@ -71,6 +75,9 @@ func rendered_ground(x: float, z: float) -> Vector3:
 	var d = heights[index+row+1]
 	if u+v<=1.0: return Vector3((b-a)/g[4],a+(b-a)*u+(c-a)*v,(c-a)/g[4])
 	return Vector3((d-c)/g[4],d+(c-d)*(1.0-u)+(b-d)*(1.0-v),(d-b)/g[4])
+
+func spectator_height(x,z):
+	return rendered_ground(x,z).y
 
 func gradient(x, y):
 	var e = data.grid[4] * 0.5
