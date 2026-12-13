@@ -123,6 +123,9 @@ func prepare_landscape(feedback = Callable()):
 		daylight.ambient_light_energy = 0.88
 		$Sun.light_energy = 1.48
 	$Effects.set_sun($Sun)
+	$Effects.bind_ground($Track)
+	$Effects.project_ground = circuit.rendered_ground
+	$Effects.wake.ground_at = circuit.rendered_ground
 	if not display:
 		save_data.load(save_path)
 		display = WindowDisplay.new(get_window(),save_data,save_path)
@@ -185,13 +188,13 @@ func select_car(id):
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
 ## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
 ## nur deren Lackfarbe gesetzt. texture: false blendet eine Folie (Textur des Lacks) aus.
-func apply_livery():
+func apply_livery(target = model):
 	var schemes = car.spec.get("liveries",[])
 	if schemes.is_empty(): return
 	var scheme = schemes[livery_index() % schemes.size()]
 	var colors = scheme.colors
 	var foil = scheme.get("texture",true)
-	for node in model.find_children("*","MeshInstance3D",true,false):
+	for node in target.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
 			if not mat or not colors.has(mat.resource_name): continue
@@ -249,6 +252,8 @@ func select_course(track_id, feedback = Callable()):
 		stage_environment = $WorldEnvironment.environment.duplicate()
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
+	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
+	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
 	show_course()
 	ghost.setup(course,save_path)
@@ -318,7 +323,11 @@ func main_menu(selected = 0):
 		menu_film = MenuFilm.instantiate()
 		menu_film.position = Vector3(-26000,0,-26000)
 		add_child(menu_film)
-		menu_film.build($Track,Car.VEHICLES.data.groupB,course.data.surfaces,$WorldEnvironment.environment)
+		menu_film.build($Track,$WorldEnvironment.environment)
+	menu_film.select_vehicle(MODELS[car.spec.id],car.spec,course.data.surfaces)
+	if menu_film.paint_index != livery_index():
+		apply_livery(menu_film.hero)
+		menu_film.paint_index = livery_index()
 	menu_film.show()
 	$Sun.hide()
 	menu_film.lens.make_current()

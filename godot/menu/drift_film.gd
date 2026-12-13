@@ -9,9 +9,11 @@ const SLOW_MOTION = 0.29
 const BURSTS = 12
 const STEP = 0.065
 @onready var road = $Schieferkehre
-@onready var hero = $GruppeB
+@onready var rig = $Wagen
+var hero: Node3D
+var paint_index = -1
 @onready var lens = $Filmkamera
-@onready var steering = hero.find_child("Steering")
+var steering: Node3D
 var wheels = []
 var pivots = []
 var stones = MultiMesh.new()
@@ -27,10 +29,14 @@ var simulation_time = 0.0
 var last_emission = -1
 var previous_pose: Transform3D
 var current_pose: Transform3D
-var previous_progress = 0.0
+# Kameraversatz relativ zum Wagen. Die Feder läuft im festen Takt der Filmaufnahme.
+var camera_arm = Vector3.ZERO
+var previous_arm = Vector3.ZERO
+var arm_velocity = Vector3.ZERO
+const ARM_FREQUENCY = 5.2
 var wheel_angles = PackedFloat64Array([0,0,0,0])
 
-func build(original, car_spec, surfaces, daylight):
+func build(original, daylight):
 	preload("res://rendering/contact_shadows.gd").attach($Abendsonne,lens)
 	lens.environment = daylight.duplicate()
 	lens.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
@@ -38,11 +44,8 @@ func build(original, car_spec, surfaces, daylight):
 	lens.environment.fog_light_color = Color("#d8c8ae")
 	lens.environment.ambient_light_color = Color("#dce4ef")
 	trail.set_sun($Abendsonne)
+	trail.bind_ground(original)
 	road.build(original)
-	for i in 4:
-		wheels.append(hero.find_child("Wheel%d" % i))
-		pivots.append(hero.find_child("Pivot%d" % i))
-	driver = Driver.new(road,car_spec,surfaces)
 	births.resize(BURSTS)
 	births.fill(-1.0)
 	strengths.resize(4*BURSTS)
@@ -62,18 +65,40 @@ func build(original, car_spec, surfaces, daylight):
 	stones.mesh = pebble
 	stones.instance_count = 4*BURSTS
 	$Splitt.multimesh = stones
+
+func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
+	if driver and driver.car.spec == spec: return
+	if hero: hero.free()
+	hero = scene.instantiate()
+	rig.add_child(hero)
+	steering = hero.find_child("Steering")
+	$Wagen/Bodenkontakt.scale = Vector3(spec.length/44.0,1.0,spec.width/20.0)
+	wheels.clear()
+	pivots.clear()
+	for i in 4:
+		wheels.append(hero.find_child("Wheel%d" % i))
+		pivots.append(hero.find_child("Pivot%d" % i))
+	driver = Driver.new(road,spec,surfaces)
+	trail.wake.ground_at = driver.ground_at
+	paint_index = -1
+	wheel_angles.fill(0.0)
+	arm_velocity = Vector3.ZERO
+	trail.clear()
+	simulation_time = 0.0
+	remaining = 0.0
+	last_emission = -1
 	# Die Anfahrt vor dem ersten Bild mit denselben Eingaben und Reifenkräften durchfahren.
 	for i in roundi(OPENING_SECONDS/Driver.STEP):
 		simulate_step()
 	advance(0.0)
 
 func simulate_step():
-	previous_progress = driver.progress
 	previous_pose = current_pose
 	driver.drive()
 	var car = driver.car
 	var basis = Basis.from_euler(Vector3(car.body_roll,-car.heading,car.body_pitch))
 	current_pose = Transform3D(basis,Vector3(car.x,car.z,car.y))
+	step_camera(driver.progress)
 	for i in 4:
 		wheel_angles[i] = fposmod(wheel_angles[i]-car.wheel_omega[i]*Driver.STEP,TAU)
 	trail.update(Driver.STEP,car)
@@ -90,7 +115,7 @@ func advance(dt):
 		remaining -= Driver.STEP
 	var blend = remaining/Driver.STEP
 	clock = simulation_time-Driver.STEP+remaining
-	hero.transform = previous_pose.interpolate_with(current_pose,blend)
+	rig.transform = previous_pose.interpolate_with(current_pose,blend)
 	var car = driver.car
 	for i in 4:
 		wheels[i].rotation.z = wheel_angles[i]+car.wheel_omega[i]*(Driver.STEP-remaining)
@@ -99,21 +124,32 @@ func advance(dt):
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
 	trail.update_clock(clock)
 	update_chips()
-	var distance = wrapf(driver.progress-previous_progress,-road.length*0.5,road.length*0.5)
-	var s = previous_progress+blend*distance
-	# Dreiviertelansicht von außen. Links vom Wagen bleibt Platz für die Menükarte.
-	var ahead = road.direction(s-1.6)
-	var side = ahead.cross(Vector3.UP)
-	var sweep = cos(TAU*s/road.length)
-	var reveal = pow(0.5+0.5*cos(TAU*(s/road.length-0.65)),3.0)
-	var eye = hero.position+(ahead*(8.4-2.0*sweep+4.0*reveal)-side*(7.2+1.4*sweep+2.6*reveal))*S
-	eye.y = maxf(hero.position.y+(2.2+1.05*sweep+6.6*reveal)*S,road.elevation(eye.x/S,eye.z/S)*S+1.4*S)
-	var target = hero.position+Vector3.UP*(0.78*S)
+	# Wagen und Kamerakran werden auf denselben Aufnahmezeitpunkt interpoliert.
+	var eye = rig.position+previous_arm.lerp(camera_arm,blend)
+	eye.y = maxf(eye.y,road.elevation(eye.x/S,eye.z/S)*S+1.4*S)
+	var target = rig.position+Vector3.UP*(0.78*S)
 	var right = (target-eye).cross(Vector3.UP).normalized()
 	var aspect = get_viewport().get_visible_rect().size.aspect()
 	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*0.34
 	lens.position = eye
 	lens.basis = Basis.looking_at(target-eye)
+
+## Eine Sehne über die Kehre glättet die lokale Tangente. Die kritisch gedämpfte
+## Feder führt den Kran auch dann stetig herum, wenn der Fahrer gegenlenkt.
+func step_camera(s: float):
+	var ahead = (road.center(s+4.4)-road.center(s-7.6)).normalized()
+	var side = ahead.cross(Vector3.UP)
+	var sweep = cos(TAU*s/road.length)
+	var reveal = pow(0.5+0.5*cos(TAU*(s/road.length-0.65)),3.0)
+	var goal = (ahead*(8.4-2.0*sweep+4.0*reveal)-side*(7.2+1.4*sweep+2.6*reveal)
+		+Vector3.UP*(2.2+1.05*sweep+6.6*reveal))*S
+	if simulation_time == 0.0: camera_arm = goal
+	previous_arm = camera_arm
+	var offset = camera_arm-goal
+	var c = arm_velocity+offset*ARM_FREQUENCY
+	var decay = exp(-ARM_FREQUENCY*Driver.STEP)
+	camera_arm = goal+(offset+c*Driver.STEP)*decay
+	arm_velocity = (arm_velocity-c*(ARM_FREQUENCY*Driver.STEP))*decay
 
 func emit_gravel(slot):
 	var car = driver.car

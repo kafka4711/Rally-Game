@@ -40,6 +40,11 @@ func run():
 	screen.activate(grass_row)
 	var blades = get_nodes_in_group("meadow_grass")
 	check(not blades.is_empty() and blades.all(func(n): return not n.visible),"Menü- und Rennwiesen sofort ausgeschaltet")
+	var dust_row = graphics.find("dust_shadows")
+	check(dust_row>=0,"Staubschatten im Grafikreiter")
+	screen.activate(dust_row)
+	var wakes = get_nodes_in_group("dust_shadows")
+	check(wakes.size()>=2 and wakes.all(func(n): return not n.world_shadows and not n.projector.visible),"Staubschatten für Menü und Rennen sofort ausgeschaltet")
 	var shadow_row = graphics.find("contact_shadows")
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		check(shadow_row>=0,"Screen-Space-Schatten im Grafikreiter")
@@ -149,6 +154,9 @@ func run():
 	check(not game.options.value("meadow_grass") and get_nodes_in_group("meadow_grass").all(func(n): return not n.visible),
 		"Neue Film- und Rennwiesen übernehmen gespeicherten Schalter")
 	if shadow_row>=0: check(not game.options.value("contact_shadows"),"Schattenoption bleibt nach Neustart erhalten")
+	check(not game.options.value("dust_shadows") and get_nodes_in_group("dust_shadows").all(func(n): return not n.world_shadows),"Staubschatten bleiben nach dem Neustart ausgeschaltet")
+	game.options.change("dust_shadows",true)
+	check(get_nodes_in_group("dust_shadows").all(func(n): return n.world_shadows),"Staubschatten wieder eingeschaltet")
 	game.options.change("meadow_grass",true)
 	check(get_nodes_in_group("meadow_grass").all(func(n): return n.visible),"Gras lässt sich ohne Streckenneustart wieder einschalten")
 	check(not game.car.brake_declutch and not game.car.damage.enabled,"Fahrhilfen und Schadensmodell nach dem Neustart")
