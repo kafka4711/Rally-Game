@@ -237,6 +237,8 @@ Die Lackierungen des WRC 27 stehen unter `wrc27.liveries`: „Hellgrau“ (`text
 
 Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 
+Die Godot-Modelle des WRC 2017 und WRC 27 erhalten in einem [zweiten Arbeitsschritt](tools/godot/refine_wrc.gd) eigene Leuchten, Kühlergitter, Karosseriefugen, Radhausverkleidungen, Radnaben und Anbauteile. Diese Ergänzungen und die prozedurale Wabentextur sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. [Vorher und nachher aus vier Richtungen, Werkstattfotos und Bauanleitung](docs/wrc-modelle.md)
+
 ### Physikmodell
 ## Zwei Autos, zwei Fahrstile
 

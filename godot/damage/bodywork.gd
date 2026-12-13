@@ -28,9 +28,19 @@ func _init(body, scale):
 			m.set_shader_parameter("paint",original.albedo_color)
 			m.set_shader_parameter("roughness",original.roughness)
 			m.set_shader_parameter("specular",original.metallic_specular)
+			if m.shader == GLASS:
+				m.set_shader_parameter("windscreen",original.get_meta("windscreen",false))
+			else:
+				m.set_shader_parameter("metal",original.metallic)
+				if original.clearcoat_enabled:
+					m.set_shader_parameter("coat",original.clearcoat)
+					m.set_shader_parameter("coat_roughness",original.clearcoat_roughness)
+				if original.emission_enabled:
+					m.set_shader_parameter("glow",original.emission_energy_multiplier)
 			if original.albedo_texture: m.set_shader_parameter("livery",original.albedo_texture)
 			if original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 				m.set_shader_parameter("cutout",original.alpha_scissor_threshold)
+				m.set_shader_parameter("single_decal",not original.texture_repeat)
 			m.set_shader_parameter("dent_count",0)
 			node.set_surface_override_material(i,m)
 			materials.append(m)
