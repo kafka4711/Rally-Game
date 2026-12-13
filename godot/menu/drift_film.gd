@@ -10,6 +10,8 @@ const BURSTS = 12
 const STEP = 0.065
 @onready var road = $Schieferkehre
 @onready var rig = $Wagen
+var twilight
+var lights
 var hero: Node3D
 var paint_index = -1
 @onready var lens = $Filmkamera
@@ -44,6 +46,7 @@ func build(original, daylight):
 	lens.environment.fog_light_color = Color("#d8c8ae")
 	lens.environment.ambient_light_color = Color("#dce4ef")
 	trail.set_sun($Abendsonne)
+	twilight = preload("res://rendering/twilight.gd").new(lens.environment,$Abendsonne,trail)
 	trail.bind_ground(original)
 	road.build(original)
 	births.resize(BURSTS)
@@ -71,6 +74,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	if hero: hero.free()
 	hero = scene.instantiate()
 	rig.add_child(hero)
+	lights = preload("res://rendering/vehicle_lights.gd").new(hero,spec.id,true)
 	steering = hero.find_child("Steering")
 	$Wagen/Bodenkontakt.scale = Vector3(spec.length/44.0,1.0,spec.width/20.0)
 	wheels.clear()
@@ -122,6 +126,7 @@ func advance(dt):
 		pivots[i].position.y = car.spec.wheelRadius+car.travel[i]*S
 		pivots[i].rotation.y = -car.steer_wheel[i]
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
+	lights.brake(car.brake_level > 0.05)
 	trail.update_clock(clock)
 	update_chips()
 	# Wagen und Kamerakran werden auf denselben Aufnahmezeitpunkt interpoliert.
@@ -130,7 +135,9 @@ func advance(dt):
 	var target = rig.position+Vector3.UP*(0.78*S)
 	var right = (target-eye).cross(Vector3.UP).normalized()
 	var aspect = get_viewport().get_visible_rect().size.aspect()
-	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*0.34
+	# Bei Dämmerung mehr Platz für den Lichtkegel rechts neben dem Menü freihalten.
+	var offset = 0.46 if lights.enabled else 0.34
+	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*offset
 	lens.position = eye
 	lens.basis = Basis.looking_at(target-eye)
 

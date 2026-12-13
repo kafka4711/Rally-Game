@@ -1,4 +1,6 @@
 shader_type sky;
+uniform bool twilight = false;
+uniform vec3 sun_direction = vec3(1.0,0.0,0.0);
 
 float hash(vec2 p) {
 	vec3 v = fract(vec3(p.xyx)*0.1031);
@@ -28,6 +30,18 @@ void sky() {
 	float lit=clamp(0.59+3.1*(mass-clouds(p+vec2(-0.15,0.10))),0.0,1.0);
 	vec3 cloud=mix(vec3(0.61,0.67,0.74),vec3(1.0,0.975,0.91),lit);
 	vec3 color=mix(blue,cloud,layer);
+	if (twilight) {
+		float separation = length(ray-sun_direction);
+		float west = exp(-1.65*separation*separation);
+		vec3 horizon = mix(vec3(0.55,0.42,0.53),vec3(1.0,0.53,0.24),west);
+		vec3 zenith = vec3(0.062,0.103,0.245);
+		vec3 dusk = mix(zenith,vec3(0.29,0.31,0.55),exp(-3.6*up));
+		dusk = mix(dusk,horizon,exp(-9.0*up));
+		float halo = exp(-6.5*separation);
+		dusk += vec3(1.0,0.59,0.19)*(halo+2.6*(1.0-smoothstep(0.009,0.012,separation)));
+		vec3 cloud_dusk = mix(vec3(0.16,0.14,0.25),vec3(0.94,0.45,0.31),lit*(0.17+0.83*west));
+		color = mix(dusk,cloud_dusk,layer*0.94);
+	}
 	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	COLOR=color;
 #else

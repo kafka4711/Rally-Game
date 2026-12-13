@@ -10,6 +10,9 @@ uniform float specular = 0.35;
 uniform float cutout = 0.0;
 
 void vertex() {
+	#ifdef LENS
+	longitudinal = (mesh_to_body * vec4(VERTEX,1.0)).x;
+	#endif
 	if (dent_count > 0) {
 		vec3 original = (mesh_to_body * vec4(VERTEX, 1.0)).xyz;
 		vec3 displaced = original;

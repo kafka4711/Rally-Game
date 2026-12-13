@@ -2,6 +2,7 @@
 uniform float metal = 0.0;
 uniform float coat = 0.0;
 uniform float coat_roughness = 0.25;
+uniform vec3 lamp = vec3(0.0);
 uniform float glow = 0.0;
 uniform bool single_decal = false;
 
@@ -16,5 +17,5 @@ void fragment() {
 	METALLIC = metal;
 	CLEARCOAT = coat;
 	CLEARCOAT_ROUGHNESS = coat_roughness;
-	EMISSION = glow*base.rgb;
+	EMISSION = lamp + glow*base.rgb;
 }

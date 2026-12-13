@@ -16,6 +16,32 @@ Schotter, Asphalt und Bankett lesen Normalen und Parallax-Höhen aus demselben p
 
 Beim Wechsel zwischen Rennen, Garage und Hauptmenü schließt sich eine siebenblättrige Iris. In der Garage öffnet sie sich für die Kamerafahrt zur Hebebühne. [Garageneinfahrt ansehen](garageneinfahrt.webp)
 
+<a id="abenddaemmerung"></a>
+### Abenddämmerung
+
+| Maryhill Loops | Pikes Peak oberhalb der Baumgrenze |
+| --- | --- |
+| [![Die Scheinwerfer des Kompaktwagens treffen in der Linkskurve auf das hohe Gras am rechten Rand.](spielbilder/abendkurve.jpg)](spielbilder/abendkurve.jpg) | [![Streiflicht auf Schotter, Geröll und Leitpfosten auf der Passstraße.](spielbilder/abendpass.jpg)](spielbilder/abendpass.jpg) |
+
+Die Streckenauswahl speichert die Tageszeit als `rennen/daemmerung`. Fehlt der Wert in einem älteren Spielstand, startet der Wagen am Tag. [Twilight](../godot/rendering/twilight.gd) merkt sich die Tageswerte von Rennen und Menüfilm getrennt. Beim Umschalten ändern sich Sonnenstand, Himmelsfarben, Umgebungslicht, Nebel und die Beleuchtung beider Staubeffekte. Die Grafikprofile bestimmen weiterhin, ob Bloom und volumetrischer Nebel aktiv sind. Die Garage verwendet ihre eigene Lichtstimmung.
+
+Pro Auto sitzen zwei [SpotLight3D](https://docs.godotengine.org/en/stable/classes/class_spotlight3d.html) an den aus den Modellen abgelesenen Leuchtenpositionen. Die Lichtquellen folgen der interpolierten Fahrzeugpose einschließlich Nick- und Wankwinkel. Jede Seite wirft einen eigenen Schatten. Auch bei mehreren Zusatzscheinwerfern bleiben es zwei Lichtquellen. Die sichtbaren Linsen leuchten gemeinsam, und die roten Leuchten reagieren auf den Bremsdruck der Simulation. Der Geist erzeugt kein zusätzliches Licht.
+
+Als optische Referenz dient die [asymmetrische Abblendlichtverteilung für Rechtsverkehr von HELLA, Seite 4](https://www.hella.com/resources-soe/assets/documents_global/2170_KI_LED_combination_headlamp_C240_HELLA_EN.pdf#page=4). Die Projektionsmaske ist eine eigene prozedurale Arbeit des Rallye-3D-Projekts unter den Lizenzbedingungen des Projektcodes. Der [Generator](../tools/godot/bake_headlight.gd) kombiniert einen hellen Kern unterhalb der Horizontlinie mit breiterem Nahlicht und hebt die Lichtgrenze zum rechten Bankett an. Die Reichweitengrenze von 85 Metern, die Intensitäten und die Streuung sind für das Spiel abgestimmt. Es liegen keine photometrischen Messdaten der Fahrzeuge zugrunde.
+
+[Godots Lichtprojektoren](https://docs.godotengine.org/en/stable/classes/class_light3d.html#class-light3d-property-light-projector) benötigen Schatten und stehen in Compatibility nicht zur Verfügung. Dort leuchten zwei schmalere, nach unten geneigte Strahler mit Schatten. In Forward+ streut bei hohen Lichteffekten [volumetrischer Nebel](https://docs.godotengine.org/en/stable/tutorials/3d/volumetric_fog.html) das Licht. Eine geringere zeitliche Gewichtung begrenzt das Nachziehen bei schnellen Richtungswechseln.
+
+Auf einem Apple M5 Pro mit Metal und Forward+ bei 1280 × 720 stieg die mediane Bildzeit im Profil Hoch von 14,67 ms am Tag auf 16,85 ms bei Dämmerung. Im Profil Leistung waren es 4,87 und 5,85 ms. Die Werte stammen aus je einer automatisierten Fahrt mit 70 Bildern zum Aufwärmen und 260 gemessenen Bildern. Zum Wiederholen beim [Grafikbenchmark](../tools/godot/benchmark_graphics.gd) nach dem Profil optional `--daemmerung` angeben.
+
+Der erste Test prüft Auswahl, Spielstand, Fahrzeugwechsel und die Rückkehr zum Tag. Der zweite vergleicht Helligkeiten auf einer Messwand und auf der Straße mit und ohne Pfosten. Er braucht ein Grafikfenster. Der letzte Befehl erzeugt die bereits mitgelieferte Maske bei Bedarf neu.
+
+```sh
+godot --headless --path godot --script ../tools/godot/check_twilight.gd
+godot --path godot --script ../tools/godot/check_headlights.gd
+godot --path godot --rendering-method gl_compatibility --script ../tools/godot/check_headlights.gd
+godot --headless --path godot --script ../tools/godot/bake_headlight.gd
+```
+
 ### Wald und Fernansichten
 
 Fichten bilden lange, tief ansetzende Astquirle. Kiefern tragen eine höhere, offene Krone und an den Birken hängen feine Reiser herab. Der [Baumgenerator](../godot/landscape/canopy.gd) baut Stamm, Äste und Zweige aus einem festen Startwert. Die Normalen folgen der Wölbung der Zweigbüschel. Innen liegende Blätter sind dunkler, von hinten beleuchtete Ränder lassen Licht durch. Das orientiert sich an [SpeedTree zur Beleuchtung von Laub](https://docs.unity.com/en-us/speedtree-modeler/10/lighting-leaves-and-fronds).
