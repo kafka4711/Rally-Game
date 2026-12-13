@@ -2,6 +2,7 @@ extends Node3D
 ## Staub und Spuren teilen die vier Bodenkontakte. Die Wolken bewegen sich auf der GPU.
 const DUST_LIMIT = 640
 const MAX_LIFE = 5.4
+var wake = preload("res://scripts/dust_wake.gd").new()
 var tracks = preload("res://scripts/tire_trail.gd").new()
 var project_ground: Callable
 var clouds: MultiMesh
@@ -36,6 +37,8 @@ func make_clouds(geometry):
 func _ready():
 	linear_color = RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	add_child(tracks)
+	add_child(wake)
+	dust.render_priority = 38
 	dust.shader = preload("res://scripts/dust.gdshader")
 	dust.set_shader_parameter("volume_atlas",preload("res://landscape/staubvolumen.png"))
 	# Ein Achteck spart transparente Eckpixel bei dicht überlappenden Wolken.
@@ -52,12 +55,14 @@ func bind_ground(original):
 	tracks.material.set_shader_parameter("aggregate",original.get_node("Teil8").mesh.surface_get_material(0).albedo_texture)
 
 func set_sun(sun: DirectionalLight3D):
+	wake.set_sun(sun)
 	dust.set_shader_parameter("sun_direction",sun.global_basis.z.normalized())
 	dust.set_shader_parameter("sunlight",sun.light_color)
 	dust.set_shader_parameter("sun_energy",sun.light_energy)
 
 func clear():
 	tracks.clear()
+	wake.clear()
 	active = 0
 	next = 0
 	clock = 0.0
@@ -82,6 +87,9 @@ func update(dt, car):
 		prior.fill(Vector3.INF)
 	var front = Vector2.from_angle(car.heading)
 	var right = Vector2(-front.y,front.x)
+	var source = Vector3.ZERO
+	var source_color = Color(0,0,0,0)
+	var loose_weight = 0.0
 	for i in 4:
 		var surface = car.wheel_surface[i]
 		if car.airborne or car.wheel_load[i] <= 0 or surface == null:
@@ -124,7 +132,11 @@ func update(dt, car):
 			var pressure = clampf(sqrt(loaded)*(0.18+0.82*scrub),0.0,1.0)
 			tracks.stamp(i,pos,side,pressure,2 if surface.name=="Wiese" else (1 if loose else 0))
 		else: tracks.interrupt(i)
-		var emitted = carry[i]+dt*strength*(31.0 if loose else 17.0)
+		if loose and strength>0.0:
+			loose_weight += strength
+			source += pos*strength
+			source_color += Color(surface.dust)*strength
+		var emitted = carry[i]+dt*strength*(21.0 if loose else 17.0)
 		for j in floori(emitted):
 			var t = (1.0-carry[i]+j)/maxf(0.00001,emitted-carry[i])
 			var origin = prior[i].lerp(pos,clampf(t,0,1)) if connected else pos
@@ -135,25 +147,31 @@ func update(dt, car):
 			var out = right*signf(car.wheel_y[i])*(0.6+rng.randf()*1.3)
 			var kick = Vector2.from_angle(car.heading+car.steer_wheel[i])*(1.1+minf(slide,24.0)*0.24)*signf(car.wheel_omega[i])
 			var launch = Vector2(car.vx,car.vy)/car.SCALE*0.19+out-kick
-			emit_puff(origin,launch,tint,strength,0 if coarse else (1 if loose else 2))
+			emit_puff(origin,launch,tint,strength,0 if coarse else (1 if loose else 2),car.road_slope[i])
 		carry[i] = fposmod(emitted,1.0)
 		prior[i] = pos
 		prior_surface[i] = surface.name
+	var pigment = (source_color/maxf(loose_weight,0.001)).lerp(Color("#aca9a7"),0.71)
+	wake.feed(dt,clock,source/maxf(loose_weight,0.001),Vector2(car.vx,car.vy)/car.SCALE,loose_weight*0.25,pigment)
 	update_clock(clock)
 
 func update_clock(seconds: float):
+	wake.clock = seconds
 	dust.set_shader_parameter("plume_clock",fposmod(seconds,16.0))
 
-func emit_puff(pos: Vector3, launch: Vector2, tint: Color, strength: float, layer: int):
+func emit_puff(pos: Vector3, launch: Vector2, tint: Color, strength: float, layer: int, slope: Vector2 = Vector2.ZERO):
 	var life = rng.randf_range(0.52,0.90) if layer == 0 else rng.randf_range(3.4,MAX_LIFE)
 	if layer == 2: life = rng.randf_range(1.75,3.4)
 	var slot = next
 	next = (next+1)%DUST_LIMIT
 	active = mini(active+1,DUST_LIMIT)
 	births[slot] = clock
-	clouds.set_instance_transform(slot,Transform3D(Basis(Vector3.UP,-launch.angle()),pos))
+	var basis = Basis(Vector3.UP,-launch.angle())
+	basis.x.y = slope.dot(Vector2(basis.x.x,basis.x.z))
+	basis.z.y = slope.dot(Vector2(basis.z.x,basis.z.z))
+	clouds.set_instance_transform(slot,Transform3D(basis,pos))
 	var pigment = tint.srgb_to_linear() if linear_color else tint
-	pigment.a = (0.20+0.46*strength)*0.62 if layer == 2 else 0.32+0.58*strength
+	pigment.a = (0.20+0.46*strength)*0.62 if layer == 2 else (0.24+0.48*strength)*(1.0 if layer==0 else 0.69)
 	clouds.set_instance_color(slot,pigment)
 	clouds.set_instance_custom_data(slot,Color(fposmod(clock,16.0),layer+rng.randf_range(0.001,0.999),life,launch.length()))
 	clouds.visible_instance_count = maxi(clouds.visible_instance_count,slot+1)

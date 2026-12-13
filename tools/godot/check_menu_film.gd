@@ -18,23 +18,28 @@ func run():
 	game.save_path = path
 	root.add_child(game)
 	var film = game.menu_film
-	check(root.get_camera_3d() == film.lens and film.hero.scene_file_path == "res://assets/groupB.scn"
-		and game.car.spec.id == "compact","Filmkamera zeigt Gruppe B bei gewähltem Kompaktwagen")
+	check(root.get_camera_3d() == film.lens and film.hero.scene_file_path == "res://assets/compact.scn"
+		and game.car.spec.id == "compact","Filmkamera übernimmt den gespeicherten Kompaktwagen")
 	game._process(1.0/60)
 	check(not game.get_node("Sound").playing and not game.get_node("Sound").turbo.playing,
 		"Der Menüfilm läuft ohne Motor- und Turbogeräusche")
 	var initial_clock = film.clock
-	var initial_position = film.hero.position
+	var initial_position = film.rig.position
 	var initial_world_time = Engine.time_scale
 	for i in 60: film.advance(1.0/60)
 	check(is_equal_approx(film.clock-initial_clock,film.SLOW_MOTION) and initial_world_time == Engine.time_scale
-		and initial_position.distance_to(film.hero.position) > 20,"Zeitlupe bewegt nur den Menüwagen")
+		and initial_position.distance_to(film.rig.position) > 20,"Zeitlupe bewegt nur den Menüwagen")
+	await game.menu_action("garage")
+	game.switch_car(-1)
+	await game.menu_action("main")
 	var driver = film.driver
+	check(driver.car.spec.id=="groupB" and film.hero.scene_file_path.ends_with("/groupB.scn"),"Garage wechselt Modell und Fahrphysik des Menüwagens")
+	for i in 60: film.advance(1.0/60)
 	check(absf(driver.slip_angle) > deg_to_rad(15) and film.trail.active > 10,
 		"Die erste Kehre zeigt Reifenschlupf und Staub")
-	var pose = film.hero.position
+	var pose = film.rig.position
 	film.advance(1.0/144)
-	check(film.hero.position.distance_to(pose) > 0.01,"Flüssige Bewegung auch zwischen zwei Physikschritten")
+	check(film.rig.position.distance_to(pose) > 0.01,"Flüssige Bewegung auch zwischen zwei Physikschritten")
 	check_pan(film)
 	check_laps(film)
 	for action in ["settings","garage","tracks"]:
@@ -42,12 +47,26 @@ func run():
 		check(not film.visible and root.get_camera_3d() == game.camera,"Spielkamera aktiv · "+action)
 		await game.menu_action("main")
 		check(film.visible and root.get_camera_3d() == film.lens,"Zurück zur Filmkamera · "+action)
+	for id in ["compact","wrc","wrc27","groupB"]:
+		await game.menu_action("garage")
+		game.switch_car(1)
+		await game.menu_action("main")
+		check(film.hero.scene_file_path==game.MODELS[id].resource_path and film.driver.car.spec==game.car.spec,
+			"Modell und Abstimmung aus der Garage · "+id)
+		if id!="groupB": check_laps(film)
+		if game.car.spec.has("liveries"):
+			var same_driver = film.driver
+			await game.menu_action("garage")
+			game.next_livery()
+			await game.menu_action("main")
+			check(same_driver==film.driver and film.paint_index==game.livery_index()
+				and matching_paint(game,film.hero),"Folien und Lackfarbe folgen der Auswahl · "+id)
 	await game.menu_action("drive")
 	var stopped = film.clock
 	game.get_node("Sound").muted = true
 	game._process(0.016)
 	check(not film.visible and stopped == film.clock and game.state == "countdown"
-		and game.elapsed == 0 and game.car.spec.id == "compact","Rennstart mit gewähltem Fahrzeug und angehaltenem Film")
+		and game.elapsed == 0 and game.car.spec.id == "groupB","Rennstart mit gewähltem Fahrzeug und angehaltenem Film")
 	game.queue_free()
 	await process_frame
 	await process_frame
@@ -100,3 +119,17 @@ func check_pan(film):
 		var x = film.lens.unproject_position(film.hero.global_position).x/root.get_visible_rect().size.x
 		composed = composed and x>0.60 and x<0.73
 	check(composed and max_speed<15 and max_accel<45,"Wagen im rechten Bilddrittel · Schwenk %.1f°/s, Beschleunigung %.1f°/s²" % [max_speed,max_accel])
+
+func matching_paint(game, hero):
+	var scheme = game.car.spec.liveries[game.livery_index()]
+	var painted = 0
+	for node in hero.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var base = node.mesh.surface_get_material(i)
+			if not base or not scheme.colors.has(base.resource_name): continue
+			var mat = node.get_active_material(i)
+			var color = Color.hex((int(scheme.colors[base.resource_name])<<8)|0xff)
+			color.a = base.albedo_color.a
+			if not mat.albedo_color.is_equal_approx(color) or mat.albedo_texture!=(base.albedo_texture if scheme.get("texture",true) else null): return false
+			painted += 1
+	return painted>0

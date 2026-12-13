@@ -58,10 +58,10 @@ func run():
 	car.wheel_slide_speed.fill(0)
 	car.vx=19.0*car.SCALE
 	for tick in 90: fx.update(1.0/60,car)
-	check(fx.active==0 and fx.tracks.cursor==0,"Frei rollender Reifen auf Asphalt bleibt sauber")
+	check(fx.active==0 and fx.tracks.cursor==0 and fx.wake.next==0,"Frei rollender Reifen auf Asphalt bleibt sauber")
 	car.wheel_surface.fill(mats.road)
 	for tick in 90: fx.update(1.0/60,car)
-	check(fx.active>=12 and fx.tracks.cursor==0,"Rollstaub auf Schotter ohne Bremsspur")
+	check(fx.active>=12 and fx.tracks.cursor==0 and fx.wake.next>0,"Rollstaub und räumliche Wolken auf Schotter ohne Bremsspur")
 	for tick in 50:
 		car.x+=2.9
 		fx.update(1.0/60,car)
@@ -70,8 +70,11 @@ func run():
 	car.x+=1000
 	fx.update(1.0/60,car)
 	check(fx.tracks.cursor==count,"Nach Versetzen des Autos entsteht keine Verbindung durch das Gelände")
+	var wake_count = fx.wake.next
 	car.airborne=true
 	for tick in 1050: fx.update(1.0/60,car)
 	check(fx.active==0 and fx.clouds.visible_instance_count==0,"Alte Partikel verschwinden auch beim Uhrenumlauf")
+	fx.wake._process(0)
+	check(fx.wake.next==wake_count and fx.wake.living.is_empty(),"Nach dem Abheben versiegt der Nachlauf und die alten Wolken lösen sich auf")
 	fx.free()
 	quit(1 if failed else 0)
