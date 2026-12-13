@@ -79,6 +79,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 		wheels.append(hero.find_child("Wheel%d" % i))
 		pivots.append(hero.find_child("Pivot%d" % i))
 	driver = Driver.new(road,spec,surfaces)
+	trail.wake.ground_at = driver.ground_at
 	paint_index = -1
 	wheel_angles.fill(0.0)
 	arm_velocity = Vector3.ZERO

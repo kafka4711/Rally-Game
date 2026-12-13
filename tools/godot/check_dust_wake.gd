@@ -42,6 +42,9 @@ func run():
 	var unshadowed = await capture()
 	wake.bodies[0].material_override.set_shader_parameter("shadow_strength",1.0)
 	wake.spawn(0.0,Vector3(5.3,0,0),Vector2.ZERO,1.0,pigment)
+	# Nur den Empfänger abbilden, damit die breitere Silhouette des Werfers keine Pixel verdeckt.
+	wake.bodies[1].layers = 2
+	camera.cull_mask = 1
 	var pair = await capture()
 	wake.source[1].x -= 10.6
 	wake.last_draw = -INF
@@ -65,5 +68,47 @@ func run():
 			if alone-pair.get_pixel(x,y).get_luminance()>0.012: mutual+=1
 	wake.clock = Wake.LIFE+0.5
 	await capture()
-	print("Beleuchtete Proben %d · im Eigenschatten %d · zusätzlich durch Nachbarwolke verdunkelt %d" % [sampled,internal,mutual])
-	quit(0 if sampled>400 and internal>sampled*0.5 and mutual>150 and false_shadows<sampled*0.02 and wake.living.is_empty() else 1)
+	print("Beleuchtete Proben %d · im Eigenschatten %d · zusätzlich durch Nachbarwolke verdunkelt %d · auf der Gegenseite %d" % [sampled,internal,mutual,false_shadows])
+	var expired = wake.living.is_empty()
+	var peak = await camera_retreat()
+	print("Größte mediane Helligkeitsänderung im Kern bei der Kamerarückfahrt: %.5f" % peak)
+	quit(0 if peak<0.007 and sampled>400 and internal>sampled*0.5 and mutual>150 and false_shadows<sampled*0.02 and expired else 1)
+
+## Eine eingefrorene Fahne trennt Sprünge bei der Kamerabewegung von der Entwicklung der Wolke.
+func camera_retreat():
+	wake.clear()
+	wake.bodies[1].layers = 1
+	wake.rng.seed = 743
+	camera.environment.background_color = Color("#555762")
+	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+	sun.look_at_from_position(Vector3(4,4,0.2)*10,Vector3.ZERO)
+	wake.set_sun(sun)
+	for i in 12:
+		var offset = Vector3((i%4)*1.15-1.6,0,floori(i/4.0)*1.1-1.0)
+		wake.spawn(0.06*i,offset,Vector2.ZERO,1.0,Color("#a69785"))
+	wake.clock = 2.7
+	var previous = PackedFloat32Array()
+	var peak = 0.0
+	var target = Vector3(2,1.1,1)*Wake.S
+	for frame in 201:
+		var t = frame/200.0
+		var angle = (t-0.5)*1.4
+		var arm = Vector3(sin(angle),0.20,cos(angle))*(10+t*16)*Wake.S
+		camera.look_at_from_position(target+arm,target)
+		if frame==0: await capture()
+		await process_frame
+		await RenderingServer.frame_post_draw
+		var image = root.get_texture().get_image()
+		image.resize(128,72,Image.INTERPOLATE_BILINEAR)
+		var values = PackedFloat32Array()
+		var differences = PackedFloat32Array()
+		for y in range(32,40):
+			for x in range(58,70):
+				var value = image.get_pixel(x,y).get_luminance()
+				if not previous.is_empty(): differences.append(absf(value-previous[values.size()]))
+				values.append(value)
+		if not differences.is_empty():
+			differences.sort()
+			peak = maxf(peak,differences[differences.size()>>1])
+		previous = values
+	return peak

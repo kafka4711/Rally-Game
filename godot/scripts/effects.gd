@@ -38,6 +38,7 @@ func _ready():
 	linear_color = RenderingServer.get_current_rendering_method() != "gl_compatibility"
 	add_child(tracks)
 	add_child(wake)
+	dust.render_priority = 38
 	dust.shader = preload("res://scripts/dust.gdshader")
 	dust.set_shader_parameter("volume_atlas",preload("res://landscape/staubvolumen.png"))
 	# Ein Achteck spart transparente Eckpixel bei dicht überlappenden Wolken.
@@ -146,7 +147,7 @@ func update(dt, car):
 			var out = right*signf(car.wheel_y[i])*(0.6+rng.randf()*1.3)
 			var kick = Vector2.from_angle(car.heading+car.steer_wheel[i])*(1.1+minf(slide,24.0)*0.24)*signf(car.wheel_omega[i])
 			var launch = Vector2(car.vx,car.vy)/car.SCALE*0.19+out-kick
-			emit_puff(origin,launch,tint,strength,0 if coarse else (1 if loose else 2))
+			emit_puff(origin,launch,tint,strength,0 if coarse else (1 if loose else 2),car.road_slope[i])
 		carry[i] = fposmod(emitted,1.0)
 		prior[i] = pos
 		prior_surface[i] = surface.name
@@ -158,14 +159,17 @@ func update_clock(seconds: float):
 	wake.clock = seconds
 	dust.set_shader_parameter("plume_clock",fposmod(seconds,16.0))
 
-func emit_puff(pos: Vector3, launch: Vector2, tint: Color, strength: float, layer: int):
+func emit_puff(pos: Vector3, launch: Vector2, tint: Color, strength: float, layer: int, slope: Vector2 = Vector2.ZERO):
 	var life = rng.randf_range(0.52,0.90) if layer == 0 else rng.randf_range(3.4,MAX_LIFE)
 	if layer == 2: life = rng.randf_range(1.75,3.4)
 	var slot = next
 	next = (next+1)%DUST_LIMIT
 	active = mini(active+1,DUST_LIMIT)
 	births[slot] = clock
-	clouds.set_instance_transform(slot,Transform3D(Basis(Vector3.UP,-launch.angle()),pos))
+	var basis = Basis(Vector3.UP,-launch.angle())
+	basis.x.y = slope.dot(Vector2(basis.x.x,basis.x.z))
+	basis.z.y = slope.dot(Vector2(basis.z.x,basis.z.z))
+	clouds.set_instance_transform(slot,Transform3D(basis,pos))
 	var pigment = tint.srgb_to_linear() if linear_color else tint
 	pigment.a = (0.20+0.46*strength)*0.62 if layer == 2 else (0.24+0.48*strength)*(1.0 if layer==0 else 0.69)
 	clouds.set_instance_color(slot,pigment)
