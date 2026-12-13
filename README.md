@@ -35,11 +35,13 @@ Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen 
 
 ## Publikum am Streckenrand
 
-Auf der Schotterpiste stehen 457 Zuschauer. Einzelne wagen sich bis auf die Fahrbahn. Je schneller du näher kommst, desto früher springen sie zurück. Gerätst du neben die Strecke, weichen auch die Zuschauer am Rand aus. Wenn du wieder weit genug weg bist, kehren sie zu ihren Plätzen zurück. In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
+Auf der Schotterpiste stehen 457 Zuschauer. Einzelne wagen sich bis auf die Fahrbahn. Im Normalfall laufen sie zur Seite und springen bei Bedarf über das Absperrband. Bleiben bei einer plötzlichen Annäherung weniger als 0,77 Sekunden, können sie sich mit einem Hechtsprung aus deiner Fahrlinie retten. Sie fangen sich mit den Händen ab und kommen über die Knie wieder auf die Beine. Auch am Streckenrand reagieren sie auf einen ausschwenkenden Wagen. Wenn du wieder weit genug weg bist, kehren sie zu ihren Plätzen zurück. In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 
 | Am Streckenrand | Die Fahrbahn wird frei |
 | --- | --- |
-| [![Eine Gruppe in bunten Rallyejacken winkt vor einem gelben Pavillon.](docs/spielbilder/zuschauer.jpg)](docs/spielbilder/zuschauer.jpg) | [![Zwei Zuschauer springen vom Schotter ins Gras.](docs/spielbilder/seitensprung.jpg)](docs/spielbilder/seitensprung.jpg) |
+| [![Eine Gruppe in bunten Rallyejacken winkt vor einem gelben Pavillon.](docs/spielbilder/zuschauer.jpg)](docs/spielbilder/zuschauer.jpg) | [![Ein Zuschauer hechtet vor dem Gruppe-B-Wagen ins Gras.](docs/spielbilder/seitensprung.jpg)](docs/spielbilder/hechtsprung.webp) |
+
+[Hechtsprung und Aufstehen in halber Geschwindigkeit ansehen](docs/spielbilder/hechtsprung.webp)
 
 ## Fahren bei Dämmerung
 
@@ -119,7 +121,7 @@ Im Wald säumen Gräser und Unterholz die Piste. Auf den Maryhill Loops dominier
 
 Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Die [Zweige](tools/godot/bake_sprays.gd) und [Baumansichten](tools/godot/bake_forest_lod.gd) lassen sich [direkt in Godot erzeugen](docs/technik.md#wald-und-fernansichten).
 
-Die fünf Zuschauermodelle samt Kleidung und Zubehör sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Der [Godot-Generator](tools/godot/bake_spectators.gd) erzeugt für jede Figur eine Nah- und eine Fernansicht. Der [Shader](godot/landscape/spectator.gdshader) animiert Kopf, Rumpf, Arme und Beine. Mit `godot --headless --path godot --script ../tools/godot/bake_spectators.gd` lassen sich die Modelle neu erzeugen.
+Die fünf Zuschauermodelle samt Kleidung und Zubehör sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Der [Godot-Generator](tools/godot/bake_spectators.gd) erzeugt für jede Figur eine Nah- und eine Fernansicht. Das gemeinsame [Godot-Skelett](tools/godot/spectator_rig.gd) hat 15 Knochen. Der Generator speichert neun Bewegungsabläufe mit je 97 Posen in `fan_poses.res`. Der [Shader](godot/landscape/spectator.gdshader) interpoliert die Posen und gewichtet an den Gelenken jeweils zwei Knochen. Die Schritte richten sich nach dem zurückgelegten Weg. Mit `godot --headless --path godot --script ../tools/godot/bake_spectators.gd` lassen sich die Modelle neu erzeugen.
 
 Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
@@ -149,7 +151,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - 3D-Grafik mit Echtzeit-Schatten, Nebel und Bergpanorama
 - Hügeliges Gelände mit Kuppen, über die das Auto springt
 - Leitpfosten, die beim Anfahren umfliegen
-- Auf der Schotterpiste jubeln die Zuschauer an Start, Checkpoints und engen Kurven. Wer in deiner Fahrlinie steht, springt zur Seite. Richtungstafeln, Strohballen und Pavillons markieren die Zuschauerplätze.
+- Auf der Schotterpiste jubeln die Zuschauer an Start, Checkpoints und engen Kurven. Wer in deiner Fahrlinie steht, weicht aus. Richtungstafeln, Strohballen und Pavillons markieren die Zuschauerplätze.
 - Rallyeauto mit lenkenden, drehenden Rädern, das in Kurven wankt und beim Bremsen nickt
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
 - Auskuppeln beim Bremsen (Einstellungen, Gameplay): An (Standard) wie bisher, blockierende Räder lassen den Motor in den Leerlauf fallen. Aus: Bei Bremse oder Handbremse bleibt die Drehzahl beim Tempo des Wagens, mit Gas dreht der Motor bis zur Schaltdrehzahl hoch und schiebt über die schleifende Kupplung mit (`Car.holding_revs`)

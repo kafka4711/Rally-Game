@@ -1,10 +1,15 @@
 extends RefCounted
 ## Lokale Koordinaten der Strecke bzw. Schieferkehre. Nur die Figuren selbst sind in Metern modelliert.
 const S = 10.5
+const Clips = preload("res://landscape/spectator_clips.gd")
+const POSES = preload("res://assets/fan_poses.res")
 const MODELS = [preload("res://assets/fan0.res"), preload("res://assets/fan1.res"),
 	preload("res://assets/fan2.res"), preload("res://assets/fan3.res"), preload("res://assets/fan4.res")]
 const CLOTHES = preload("res://landscape/spectator.gdshader")
 const CHEER_RANGE = 43.0*S
+const DIVE_WINDOW = .77
+const DIVE_RANGE = 3.35*S
+const GESTURES = [Clips.LEFT,Clips.RIGHT,Clips.BOTH,Clips.APPLAUSE]
 var people: Array
 var elapsed = 0.0
 var height_at: Callable
@@ -25,6 +30,7 @@ func _init(parent, positions: Array, ground: Callable, menu = false):
 	if not film: reserve_landings()
 	var material = ShaderMaterial.new()
 	material.shader = CLOTHES
+	material.set_shader_parameter("poses",ImageTexture.create_from_image(POSES))
 	material.set_shader_parameter("jackets",palette(["c93e35","e2a537","2a6893","1b323e","c9d4df","30785b",
 		"763a4a","528292","343d51","d25a34","d7b857","666486"]))
 	material.set_shader_parameter("denim",palette(["2a303d","344662","4d5966","303532","625442"]))
@@ -100,68 +106,106 @@ func reset():
 		p.rot = p.view
 		p.pos = p.start
 		set_ground(p)
-		pose(p,0.0,0.0)
+		standing(p)
 
 func set_ground(p):
 	p.x = p.pos.x
 	p.y = p.pos.y
 	p.ground = height_at.call(p.x,p.y)
 
-func pose(p, lift, stride):
-	var basis = Basis(Vector3.UP,-p.rot).scaled_local(Vector3(p.build,1,p.build)*p.height*S)
+func pose(p, lift, frame, second = 0.0, blend = 0.0, slope = 0.0):
+	var basis = Basis(Vector3.UP,-p.rot)*Basis(Vector3.BACK,slope)
+	basis = basis.scaled_local(Vector3(p.build,1,p.build)*p.height*S)
 	p.lift = lift
-	var position = Vector3(p.x,p.ground+p.lift,p.y)
+	p.frame = second if blend>.5 else frame
+	var position = Vector3(p.x,p.ground+lift,p.y)
 	p.mesh.set_instance_transform(p.index,Transform3D(basis,position))
-	p.mesh.set_instance_custom_data(p.index,Color(fposmod(elapsed*p.rate+p.phase,TAU*10),p.cheer,stride,p.outfit))
+	p.mesh.set_instance_custom_data(p.index,Color(frame,second,blend,p.outfit))
 
-func move(p, target, fleeing):
+func standing(p):
+	var phase = (elapsed*p.rate+p.phase)/TAU
+	var idle = Clips.frame(Clips.IDLE,fposmod(.43*phase,1.0))
+	var clip = GESTURES[p.outfit%GESTURES.size()]
+	var intensity = p.cheer*.5*(1+smoothstep(-.8,.15,sin(phase*1.8+p.phase)))
+	if p.outfit%7==0: intensity *= .25
+	pose(p,0.0,idle,Clips.frame(clip,fposmod(phase,1.0)),intensity)
+
+func move(p, target, fleeing, dive = false):
 	p.origin = p.pos
 	p.target = target
 	p.t = 0.0
 	p.idle = 0.0
-	p.state = "flee" if fleeing else "return"
-	var distance = p.pos.distance_to(target)/S
+	p.state = "dive" if dive else ("flee" if fleeing else "return")
+	p.distance = p.pos.distance_to(target)/S
 	p.crossing = not film and p.has("road") and (target if fleeing else p.pos)==p.retreat
-	p.duration = maxf(0.43,distance/6.2) if fleeing else maxf(0.4,distance/1.65)
-	if p.crossing:
-		# Auf den letzten zwei Metern abbremsen, beim Rückweg zuerst über das Band.
-		p.air_span = 1.0 if distance<=2.0 else 2.0/distance
-		p.duration = 0.61+maxf(0.0,distance-2.0)/(6.2 if fleeing else 1.65)
 	p.cheer = 0.0
+	p.start_rot = p.rot
+	p.start_frame = p.frame
+	if dive:
+		p.duration = Clips.DIVE_SECONDS
+		return
+	p.span = minf(p.distance,2.0) if p.crossing else 0.0
+	p.air = .61 if p.crossing else 0.0
+	p.gait = Clips.RUN if fleeing else Clips.WALK
+	p.cycle = (Clips.RUN_CYCLE if fleeing else Clips.WALK_CYCLE)*p.height*p.build
+	# Beim Abdrücken und Abbremsen nur die halbe Geschwindigkeit im Mittel.
+	p.run_time = (p.distance-p.span)/(5.4 if fleeing else 1.62)
+	p.ramp = minf(.16,p.run_time*.5)
+	p.duration = p.run_time+p.ramp+p.air
+
+func dive_pose(p):
+	var t = p.t
+	# Erst Gewicht verlagern, dann gleichmäßig fliegen und beim Bodenkontakt ausgleiten.
+	var d = .07*pow(t/.14,2) if t<.14 else .07+minf(t-.14,.47)*1.59
+	if t>.61: d += .1827*(1.0-pow(1.0-minf(1,(t-.61)/.25),2))
+	p.pos = p.origin.lerp(p.target,d)
+	p.rot = lerp_angle(p.start_rot,(p.target-p.origin).angle(),smoothstep(0,.19,t))
+	set_ground(p)
+	# Beim Abfangen liegen Hände und Knie auch an Böschungen auf derselben Schräge.
+	var reach = Vector2.from_angle(p.rot)*S*.78
+	var rise = height_at.call(p.x+reach.x,p.y+reach.y)-height_at.call(p.x-reach.x,p.y-reach.y)
+	var tilt = clampf(atan2(rise,2*reach.length()),-.48,.48)
+	tilt *= smoothstep(.34,.60,t)*(1-smoothstep(1.15,1.68,t))
+	pose(p,0,Clips.frame(Clips.DIVE,t/p.duration),p.start_frame,1-smoothstep(0,.10,t),tilt)
+
+func steps(p):
+	var fleeing = p.state=="flee"
+	var t = p.t if fleeing else p.duration-p.t
+	var on_band = p.air>0 and t>=p.duration-p.air
+	var distance = 0.0
+	var lift = 0.0
+	var frame = 0.0
+	var blend = 0.0
+	if on_band:
+		var u = (t-p.duration+p.air)/p.air
+		distance = p.distance-p.span*(1-u)
+		lift = 4*u*(1-u)*.74*S
+		frame = Clips.frame(Clips.VAULT,u if fleeing else 1-u)
+	else:
+		var travel = t-p.ramp*.5
+		if t<p.ramp: travel = .5*t*t/p.ramp
+		elif t>p.run_time: travel = p.run_time-.5*pow(p.duration-p.air-t,2)/p.ramp
+		distance = (p.distance-p.span)*travel/maxf(p.run_time,.001)
+		var path = distance if fleeing else p.distance-distance
+		frame = Clips.frame(p.gait,fposmod(path/p.cycle,1.0))
+		blend = 1-smoothstep(0,.12,minf(t,p.duration-p.air-t))
+	var f = clampf(distance/maxf(.001,p.distance),0,1)
+	p.pos = p.origin.lerp(p.target,f if fleeing else 1-f)
+	p.rot = lerp_angle(p.start_rot,(p.target-p.origin).angle(),smoothstep(0,.24,p.t))
+	set_ground(p)
+	pose(p,lift,frame,p.start_frame if p.t<.12 else 0,blend)
 
 func advance(p,dt):
-	p.t += dt
-	var f = minf(1,p.t/p.duration)
-	var fleeing = p.state=="flee"
-	var travel = f
-	if p.crossing:
-		var from_band = maxf(0,p.duration-p.t) if fleeing else p.t
-		var progress = minf(1,from_band/0.61)*p.air_span
-		if p.duration>0.61:
-			progress += clampf((from_band-0.61)/(p.duration-0.61),0,1)*(1-p.air_span)
-		travel = 1-progress if fleeing else progress
-	p.pos = p.target if f>=1 else p.origin.lerp(p.target,travel)
-	set_ground(p)
-	var dir = (p.target-p.origin).angle()
-	p.rot = lerp_angle(p.rot,dir,1.0-exp(-dt*17.0))
-	# Auf langen Wegen erst anlaufen und dann über das Band springen.
-	var crossing = p.crossing
-	var air = minf(p.duration,0.61 if crossing else 0.46)
-	var takeoff = (1.0-air/p.duration) if fleeing else 0.0
-	var jump = clampf((f-takeoff)*p.duration/air,0,1)
-	var first = fleeing and p.duration-air>0.36 and p.t<0.36
-	if first: jump = p.t/0.36
-	var stride = -(p.t*(16.0 if fleeing else 8.0)+0.01)
-	var lift = absf(sin(stride))*0.048*S
-	if (fleeing or crossing) and jump>0 and jump<1:
-		stride = jump
-		var apex = 0.28 if first else (0.92 if crossing else 0.38)
-		lift = 4.0*jump*(1.0-jump)*S*apex
-	if f>=1:
-		p.state = "crowd" if fleeing else ("road" if p.has("road") else "watch")
-		stride = 0.0
-		lift = 0.0
-	pose(p,lift,stride)
+	p.t = minf(p.duration,p.t+dt)
+	if p.t>=p.duration:
+		p.pos = p.target
+		p.state = ("road" if p.has("road") else "watch") if p.state=="return" else "crowd"
+		set_ground(p)
+		standing(p)
+	elif p.state=="dive":
+		dive_pose(p)
+	else:
+		steps(p)
 
 func update(dt, car):
 	if dt<=0: return
@@ -170,6 +214,12 @@ func update(dt, car):
 	var velocity = Vector2(car.vx,car.vy)
 	var speed = velocity.length()
 	var direction = velocity.normalized()
+	# Bei einem Drift zählt auch die seitlich ausschwenkende Karosserie.
+	var facing_car = Vector2.from_angle(car.heading) if "heading" in car else direction
+	var along = absf(facing_car.dot(direction))
+	var across = absf(facing_car.cross(direction))
+	var front = .5*(along*car.spec.length+across*car.spec.width)
+	var flank = .5*(along*car.spec.width+across*car.spec.length)
 	var range_limit = maxf(CHEER_RANGE,speed*1.65+6*S)
 	var limit_squared = pow(range_limit+36*S,2)
 	for cell in cells:
@@ -183,23 +233,30 @@ func update(dt, car):
 			var forward = delta.dot(direction)
 			var lateral = direction.cross(delta)
 			var lead = (0.74 if film else 1.35)+p.delay
-			var approaching = speed>S and forward>0 and forward<speed*lead+car.spec.length*0.5
+			var approaching = speed>S and forward>0 and forward<speed*lead+front
 			# In der engen Menükehre schneidet die Tangente durch das Geländer.
 			# Dort räumt nur die vorderste Reihe den Seitenstreifen.
-			var danger = not film and approaching and absf(lateral)<car.spec.width*0.5+1.6*S
+			var danger = not film and approaching and absf(lateral)<flank+1.6*S
 			var clearance = speed*lead+3*S if film else speed*1.65+6*S
 			var clearing = p.has("road") and (distance<5.4*S or (approaching and distance<clearance))
-			var pursued = p.state=="crowd" and danger and forward<speed*0.68+3*S
-			if pursued or ((watching or p.state=="return") and (clearing or danger or distance<3.2*S)):
+			var pursued = p.state=="crowd" and danger and forward<speed*DIVE_WINDOW+front
+			# Bis die Front den Standort erreicht, muss auch das hintere Bein frei sein.
+			var time_left = (forward-front)/maxf(speed,1.0)
+			var urgent = danger and speed>3*S and absf(lateral)<flank+.65*S and time_left<DIVE_WINDOW
+			var away = Vector2(-direction.y,direction.x)*(1 if lateral>=0 else -1)
+			if speed<S: away = delta.normalized() if distance>0.01 else -Vector2.from_angle(p.view)
+			var escaping = p.state=="flee" and (p.target-p.pos).dot(away)<.45*S
+			if urgent and (watching or pursued or p.state=="return" or escaping):
+				move(p,p.pos+away*DIVE_RANGE,true,true)
+			elif pursued or ((watching or p.state=="return") and (clearing or danger or distance<3.2*S)):
 				# Bei einem Quersteher kann der übliche Rückzugsort selbst in der Fahrlinie liegen.
-				var blocked = danger and absf(direction.cross(p.retreat-center))<car.spec.width*0.5+1.6*S
+				var escape_side = (p.retreat-center).dot(away)
+				var blocked = danger and (absf(escape_side)<flank+1.6*S or (absf(lateral)>.5*S and escape_side<0))
 				if p.has("road") and not pursued and not blocked and p.pos.distance_to(p.retreat)>0.5*S:
 					move(p,p.retreat,true)
 				else:
-					var away = Vector2(-direction.y,direction.x)*(1 if lateral>=0 else -1)
-					if speed<S: away = delta.normalized() if distance>0.01 else -Vector2.from_angle(p.view)
 					move(p,p.pos+away*S*2.85,true)
-			if p.state=="flee" or p.state=="return":
+			if p.state=="flee" or p.state=="return" or p.state=="dive":
 				advance(p,dt)
 				cell.moving = true
 				continue
@@ -217,6 +274,5 @@ func update(dt, car):
 			if not near and p.cheer<0.002:
 				p.cheer = 0.0
 				p.rot = facing
-			var wave = maxf(0,sin(elapsed*p.rate+p.phase))
-			pose(p,p.cheer*wave*wave*(1.37 if p.outfit%3==0 else 0.18),0.0)
+			standing(p)
 			if p.cheer>0.0: cell.moving = true

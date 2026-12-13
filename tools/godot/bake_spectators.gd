@@ -1,6 +1,6 @@
 extends SceneTree
-## Eigene Figuren in Metern. Die zwei UV-Kanäle speichern Gelenk, Körperseite, Stoff und Rauheit.
-enum { HIP, COAT, HEAD, SLEEVE, WRIST, THIGH, SHIN }
+## Eigene Figuren in Metern. Die zwei UV-Kanäle speichern Knochen, Elternknochen, Stoff und Rauheit.
+const Rig = preload("./spectator_rig.gd")
 enum { FIXED, JACKET, JEANS, SKIN }
 var vertices = PackedVector3Array()
 var normals = PackedVector3Array()
@@ -15,6 +15,12 @@ const DARK = "242935"
 const PALE = "ece9da"
 
 func _initialize():
+	call_deferred("run")
+
+func run():
+	if Rig.new().bake(root)!=OK:
+		quit(1)
+		return
 	for style in 5:
 		far_view = false
 		person(style)
@@ -32,7 +38,7 @@ func _initialize():
 		data[Mesh.ARRAY_INDEX] = close
 		var mesh = ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data,[],{0.044:indices})
-		mesh.custom_aabb = AABB(Vector3(-0.94,-0.1,-0.95),Vector3(1.88,2.52,1.9))
+		mesh.custom_aabb = AABB(Vector3(-1.1,-0.15,-0.95),Vector3(2.56,2.58,1.9))
 		print("Figur ",style," · Dreiecke nah ",close.size()/3," · fern ",indices.size()/3)
 		if ResourceSaver.save(mesh,"res://assets/fan%d.res"%style,ResourceSaver.FLAG_COMPRESS)!=OK:
 			quit(1)
@@ -62,8 +68,8 @@ func rings(x,z,rows,color,fabric=FIXED,n=12,roughness=0.86):
 			# Unregelmäßige Stofffalten zwischen Bündchen und Nähten.
 			if fabric in [JACKET,JEANS] and not far_view:
 				shade *= 0.96+0.039*cos(5.0*a+r[0]*12.0)+0.02*sin(3.0*a+r[0]*15.0)
-			colors.append(Color(dye.r*shade,dye.g*shade,dye.b*shade))
-			joints.append(Vector2(joint,side))
+			colors.append(Color(dye.r*shade,dye.g*shade,dye.b*shade,Rig.weight(joint,v.y)))
+			joints.append(Vector2(Rig.bone(joint,side),Rig.bone(maxi(0,Rig.PARENT[joint]),side)))
 			cloth.append(Vector2(fabric,roughness))
 			if i==0: continue
 			var k = start+(i-1)*n+j
@@ -87,35 +93,38 @@ func seam(a,b,r,color):
 	for j in range(first,vertices.size()):
 		vertices[j] = (a+b)*0.5+rot*vertices[j]
 		normals[j] = rot*normals[j]
+		colors[j].a = Rig.weight(joint,vertices[j].y)
 
 func person(style):
 	for sign_ in [-1,1]:
 		side = sign_
 		var z = 0.109*side
-		joint = SHIN
+		joint = Rig.FOOT
 		rings(0,z,[[0.01,0.141,0.058,0.044,0.53],[0.038,0.15,0.065,0.044],[0.047,0.148,0.064,0.044]],"b7b7b3")
 		rings(0,z,[[0.04,0.148,0.065,0.044],[0.093,0.14,0.063,0.041],[0.139,0.099,0.057,0.005],[0.18,0.071,0.052,-0.014]],"252934")
+		joint = Rig.SHIN
 		rings(0,z,[[0.118,0.084,0.08,-0.013,0.68],[0.16,0.09,0.079,-0.012],[0.22,0.076,0.071,-0.01,0.83],
 			[0.35,0.09,0.082,-0.008],[0.459,0.077,0.072,0.016,0.82],[0.515,0.084,0.079,0.016]],"eeeef4",JEANS)
+		joint = Rig.FOOT
 		if not far_view:
 			for i in 3: seam(Vector3(.066+i*.022,.118-i*.007,z-.034),Vector3(.066+i*.022,.118-i*.007,z+.034),.004,PALE)
-		joint = THIGH
+		joint = Rig.THIGH
 		rings(0,z,[[0.455,0.077,0.074,0.017],[0.495,0.089,0.082,0.02],[0.54,0.08,0.076,0.012,0.78],
 			[0.733,0.11,0.098,0],[0.879,0.132,0.11,-0.014,0.83],[0.977,0.111,0.092,0,0.68]],"ffffff",JEANS)
 		if not far_view:
 			if style in [0,2]: oval(-.008,.722,z+side*.09,.061,.071,.013,"d9dce4",JEANS)
 		arm(style)
 	side = 0
-	joint = HIP
+	joint = Rig.HIP
 	oval(-.025,.915,0,.135,.115,.203,"b7bac2",JEANS)
-	joint = COAT
+	joint = Rig.COAT
 	coat(style)
-	joint = HEAD
+	joint = Rig.HEAD
 	head(style)
 
 func arm(style):
 	var z = side*.218
-	joint = SLEEVE
+	joint = Rig.SLEEVE
 	var sleeve_color = DARK if style==1 else ("cecfd2" if style==4 else "ffffff")
 	var sleeve_type = FIXED if style==1 else JACKET
 	rings(0,z,[[1.058,.048,.048,0,.65],[1.106,.084,.077,-.004],[1.15,.082,.075,0,.8],[1.26,.092,.084,0],
@@ -124,12 +133,14 @@ func arm(style):
 		rings(0,z,[[1.294,.096,.088,0],[1.312,.097,.088,0]],PALE)
 		rings(0,z,[[1.321,.097,.088,0],[1.381,.099,.09,0]],DARK if style%2 else "c3c5bf")
 		oval(0,1.35,z+side*.089,.024,.021,.005,"de4e28")
-	joint = WRIST
+	joint = Rig.WRIST
 	rings(0,z,[[.821,.046,.048,0],[.874,.068,.066,0],[.914,.061,.061,0,.75],[1.024,.084,.075,0],
 		[1.09,.075,.075,0,.8],[1.146,.058,.056,0]],sleeve_color,sleeve_type)
 	if not far_view:
 		rings(0,z,[[.812,.052,.049,0],[.852,.056,.056,0]],DARK)
+		joint = Rig.HAND
 		oval(.036,.774,z-side*.021,.021,.044,.022,"f6ebdf",SKIN)
+	joint = Rig.HAND
 	oval(0,.772,z,.045,.059,.034,"fcefe5",SKIN)
 	if not far_view:
 		for i in 4:
