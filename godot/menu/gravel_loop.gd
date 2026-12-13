@@ -118,6 +118,13 @@ func plant_verges(original):
 				if route.get_closest_point(p).distance_to(p) < VERGE_EDGE+0.9: continue
 				var slope = Vector3(elevation(p.x+0.5,p.z)-elevation(p.x-0.5,p.z),0,elevation(p.x,p.z+0.5)-elevation(p.x,p.z-0.5))
 				plants.part("blades",vertex_at(p.x,p.z),Vector3.ONE,Habitat.Woods.Grass.slope_basis(slope,grass_rng.randf()*TAU))
+	# Versetzt auslaufender Bewuchs zwischen der Kehre und den Baumgruppen.
+	for i in 740:
+		var s = grass_rng.randf()*length
+		var p = center(s)+direction(s).cross(Vector3.UP)*grass_rng.randf_range(15.0,42.0)*(-1 if i%2 else 1)
+		if route.get_closest_point(p).distance_to(p)<14.0: continue
+		var slope = Vector3(elevation(p.x+0.5,p.z)-elevation(p.x-0.5,p.z),0,elevation(p.x,p.z+0.5)-elevation(p.x,p.z-0.5))
+		plants.part("meadow",vertex_at(p.x,p.z),Vector3(1.65,0.97,1.65),Habitat.Woods.Grass.slope_basis(slope,grass_rng.randf()*TAU))
 	# Bewaldete Rücken stehen in Gruppen hinter der helleren Schotterlichtung.
 	for grove in 88:
 		var az = rng.randf()*TAU

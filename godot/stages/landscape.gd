@@ -7,6 +7,8 @@ var course
 var meshes = {}
 var batches = {}
 var blade_material: ShaderMaterial
+var meadow_material: ShaderMaterial
+var outer_material: ShaderMaterial
 var tree_batches = []
 var rng = RandomNumberGenerator.new()
 
@@ -88,7 +90,7 @@ func ground(original):
 func part(key, pos, dimensions, rot = Basis.IDENTITY):
 	# Räumlich gebündelt, damit entfernte Baumgruppen ausgeblendet werden können.
 	var cell_width = 160*S
-	if key == "blades": cell_width = Woods.Grass.CELL*S
+	if key in ["blades","meadow"]: cell_width = Woods.Grass.CELL*S
 	elif key in Woods.Canopy.FORMS: cell_width = Woods.CELL*S
 	elif key in ["grass","herbs","shrub"]: cell_width = 56*S
 	var cell = Vector2i(floori(pos.x/cell_width),floori(pos.z/cell_width))
@@ -124,17 +126,17 @@ func flush():
 				far_node.visibility_range_end = Woods.FAR_END*S
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(far_node)
-			elif key == "blades":
-				node.material_override = blade_material
-				node.add_to_group("meadow_grass")
-				node.visible = get_tree().get_meta("meadow_grass",true)
-				# Ganze Zellen erst nach dem Ausblenden ihres äußersten Halmes abschalten.
-				node.visibility_range_end = (Woods.Grass.FADE_END + Woods.Grass.CELL*0.8 + 2.4)*S
-				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+			elif key in ["blades","meadow"]:
+				# Die zweite Stufe teilt sich die Platzierungen mit den Nahhalmen.
+				if key=="blades":
+					var distant = instance_batch(meshes.meadow,pieces)
+					configure_grass(distant,meadow_material)
+					add_child(distant)
+				configure_grass(node,outer_material if key=="meadow" else blade_material)
 			elif key in ["grass","herbs"]:
-				node.visibility_range_end = 110*S
+				node.visibility_range_end = 138*S+node.multimesh.get_aabb().size.length()*0.5
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			elif key == "shrub": node.visibility_range_end = 210*S
+			elif key == "shrub": node.visibility_range_end = 210*S+node.multimesh.get_aabb().size.length()*0.5
 			elif key.ends_with("_fern"):
 				node.visibility_range_end = 1150*S
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -144,6 +146,21 @@ func flush():
 	if not tree_batches.is_empty():
 		add_to_group("tree_lod")
 		update_tree_ranges()
+
+func configure_grass(node, grass: ShaderMaterial):
+	var sparse = grass!=blade_material
+	node.material_override = grass
+	node.add_to_group("meadow_grass")
+	node.visible = get_tree().get_meta("meadow_grass",true)
+	var reach = Woods.Grass.DISTANT_END if sparse else Woods.Grass.FADE_END
+	# Der Abstand zur Zellmitte berücksichtigt auch die Höhendifferenz am Hang.
+	var radius = node.multimesh.get_aabb().size.length()*0.5
+	node.visibility_range_end = reach*S+radius
+	if sparse:
+		if grass==meadow_material: node.visibility_range_begin = maxf(0,25*S-radius)
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 
 func update_tree_ranges():
 	var band = Woods.fade_range()
@@ -190,7 +207,11 @@ func populate():
 
 func make_habitat_meshes(original):
 	meshes.merge(Woods.shapes(original))
-	blade_material = Woods.Grass.material(course != null and course.open_stage and course.meta.biome == "steppe")
+	var dry = course != null and course.open_stage and course.meta.biome == "steppe"
+	blade_material = Woods.Grass.material(dry)
+	meadow_material = Woods.Grass.material(dry,true)
+	outer_material = meadow_material.duplicate()
+	outer_material.set_shader_parameter("outer_meadow",true)
 	var flora = preload("res://landscape/flora.gd")
 	var shapes = RandomNumberGenerator.new()
 	shapes.seed = 1328
@@ -203,7 +224,9 @@ func make_habitat_meshes(original):
 	leaves.set_shader_parameter("sprays",preload("res://landscape/bewuchs.png"))
 	meshes.grass = flora.plant(0,leaves)
 	meshes.herbs = flora.plant(1,leaves)
-	meshes.shrub = flora.plant(2,leaves)
+	var shrubs = leaves.duplicate()
+	shrubs.set_shader_parameter("fade_end",210.0)
+	meshes.shrub = flora.plant(2,shrubs)
 
 func dress_circuit(track, feedback = Callable()):
 	loading_feedback = feedback

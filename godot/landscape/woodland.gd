@@ -48,21 +48,23 @@ static func shapes(original):
 			tree.surface_set_material(j,lod_material(tree.surface_get_material(j),false))
 		library[kind] = tree
 		var quad = QuadMesh.new()
-		quad.size = Vector2(1.24*416.0/512,1.24)
-		quad.center_offset = Vector3.UP*0.47
+		quad.size = Vector2.ONE*Canopy.FRAME
+		quad.center_offset = Vector3.UP*Canopy.MID_HEIGHT
 		var m = StandardMaterial3D.new()
 		m.albedo_texture = CARDS[i]
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
-		m.billboard_keep_scale = true
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.alpha_scissor_threshold = 0.26
-		m.roughness = 1.0
-		quad.material = m
-		library[kind+"_fern"] = quad
-		var paired_card = quad.duplicate()
-		paired_card.material = lod_material(m,true)
-		library[kind+"_lod"] = paired_card
+		m.alpha_scissor_threshold = 0.32
+		m.roughness = 0.93
+		m.metallic_specular = 0.10
+		quad.material = lod_material(m,true)
+		library[kind+"_lod"] = quad
+		if kind=="fichte":
+			var ridge = quad.duplicate()
+			ridge.material = lod_material(m,true)
+			ridge.material.set_shader_parameter("distant_only",true)
+			library[kind+"_fern"] = ridge
 	library.blades = Grass.mesh()
+	library.meadow = Grass.mesh(true)
 	return library
 
 static func plant(habitat, kind, pos, dimensions, yaw, solid = true):
@@ -115,6 +117,9 @@ static func meadow(habitat):
 	var distance = 0.0
 	var alpine = course.open_stage and course.meta.biome == "alpine"
 	var segments = course.points.size()-1 if course.open_stage else course.points.size()
+	var step_count = 0
+	var outer_rng = RandomNumberGenerator.new()
+	outer_rng.seed = rng.seed+314
 	for i in segments:
 		var start = course.points[i]
 		var span = course.points[(i+1)%course.points.size()]-start
@@ -125,8 +130,21 @@ static func meadow(habitat):
 		while distance < length:
 			var center = start+span*(distance/length)
 			distance += 2.0
+			step_count += 1
 			if alpine and course.height_at(center.x,center.y)/S > 3540: continue
 			for sign_side in [-1,1]:
+				# Ein aufgelockerter Wiesensaum setzt den Bewuchs seitlich über die dichte Zone hinaus fort.
+				if step_count%2==0:
+					for strip in 8:
+						var offset = 18.0+strip*4.2+outer_rng.randf_range(-1.6,1.6)
+						if outer_rng.randf()<smoothstep(27.0,55.0,offset): continue
+						var foot = center+side*sign_side*(course.data.roadWidth*0.5+offset*S)
+						if course.nearest(foot.x,foot.y).y<course.data.roadWidth*0.5+3.4*S: continue
+						var surface = course.ground_at(foot.x,foot.y)
+						if Vector2(surface.x,surface.z).length()>0.69: continue
+						if alpine and outer_rng.randf()<smoothstep(3280,3540,surface.y/S): continue
+						var rotation = Grass.slope_basis(surface,outer_rng.randf()*TAU)
+						habitat.part("meadow",Vector3(foot.x,surface.y,foot.y),Vector3(1.65,0.97,1.65),rotation)
 				for band in 12:
 					var d = course.data.roadWidth/(2*S)+1.65+band*2.05+rng.randf_range(-0.25,0.25)
 					var pos = center+side*sign_side*d*S

@@ -54,4 +54,16 @@ func run():
 	var recovered = await upper_blades(3.0)
 	var ok = standing > 100 and flattened < standing*0.40 and recovered > standing*0.65
 	print("Halmsilhouette über 32 cm · frei %d, unter dem Wagen %d, wieder frei %d" % [standing,flattened,recovered])
+	# Die gleiche Kameraprojektion misst die Bedeckung vor und hinter der früheren Sichtgrenze.
+	habitat.meadow_material = Grass.material(false,true)
+	habitat.meshes = {"blades":node.multimesh.mesh,"meadow":Grass.mesh(true)}
+	node.free()
+	habitat.part("blades",Vector3.ZERO,Vector3(1,1,0.3))
+	habitat.flush()
+	for meters in [35,50,63,75,105,145,215]:
+		camera.position.z = meters*S
+		var coverage = await upper_blades(3.0)
+		print("Halmfläche bei %d m · %d Proben" % [meters,coverage])
+		if meters<150: ok = ok and coverage>standing*0.16
+		else: ok = ok and coverage==0
 	quit(0 if ok else 1)

@@ -72,6 +72,15 @@ void countryside(vec2 loc,vec2 road_uv,vec2 road_info,out vec3 albedo,out vec3 d
 	} else {
 		col*=mix(vec3(0.74,0.82,0.69),vec3(1.05,1.03,0.95),field);
 	}
+	// Unter den Halmen setzt sich die Wiese bis in die Ferne fort. Die gleiche Neigung und
+	// Höhenlage wie beim Aussäen lassen Geröll und Hochgebirge offen.
+	float cover = (1.0-smoothstep(0.10,0.24,steep))*(alpine ? 1.0-smoothstep(3280.0,3540.0,meters.y) : 1.0);
+	float grain = texture(relief_tile,loc*0.68).g;
+	vec3 carpet = (woodland || alpine)
+		? mix(vec3(0.042,0.067,0.017),vec3(0.118,0.163,0.040),field)
+		: mix(vec3(0.109,0.081,0.026),vec3(0.30,0.224,0.087),field);
+	carpet *= 0.46+0.52*patch+0.58*grain;
+	col = mix(col,carpet,cover*(0.62+0.21*coarse.g));
 	float gravel_weight = 0.0;
 	vec3 shoulder = vec3(0.4,0.91,1.0);
 	float edge = (roadbed ? road_info.x : abs(road_uv.x))-half_width;
