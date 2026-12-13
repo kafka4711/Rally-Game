@@ -43,7 +43,7 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 - Tastatur und Touch sich wie bisher verhalten.
 **Hinweise:** Die Trigger landen in `godot/scripts/controls.gd` (`gas_pedal`, `brake_pedal`, Totzone `pedal_zone`), das Bremsmoment in `car.gd` (`brake_level`, `BRAKE_RAMP`, `brakeTorque`). Denkbar sind eine progressive Kennlinie für den Trigger oder eine einstellbare Bremskraft am Controller. Ein ABS wäre für Rallyeautos nicht passend.
 
-### [ ] 🟡 Rauch und Reifenspuren an allen angetriebenen Rädern
+### [x] 🟡 Rauch und Reifenspuren an allen angetriebenen Rädern
 > „Rauch und Spuren nur bei Hinterreifen trotz Allrad, Frontantrieb.“
 
 **Warum:** Bisher erzeugen nur die Hinterräder Staub, Rauch und Spuren. Beim Allradler und beim Fronttriebler (Kompakt 16V) fehlen sie vorne, etwa wenn die Vorderräder beim Anfahren durchdrehen.

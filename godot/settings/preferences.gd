@@ -4,7 +4,7 @@ const Controls = preload("res://scripts/controls.gd")
 const TABS = ["Gameplay","Grafik","Sound","Eingabe"]
 const PAGES = [
 	["assist","ghost","manual","declutch","damage","codriver","shake"],
-	["tree_detail_m","resolution","antialiasing","frame_limit"],
+	["contact_shadows","dust_shadows","meadow_grass","tree_detail_m","resolution","antialiasing","frame_limit"],
 	["muted","master_volume","motor_volume","turbo_volume","listen"],
 	["stick_zone","pedal_zone","key_gas","key_brake","key_left","key_right","key_handbrake","reset_keys"]
 ]
@@ -19,6 +19,9 @@ const OPTIONS = {
 	"damage":["Schadensmodell","Aus: Zusammenstöße und harte Landungen hinterlassen keinen Schaden an Karosserie, Fahrwerk und Motor.",SWITCH,true,""],
 	"codriver":["Beifahrer","Sagt Kurven (1 eng bis 6 schnell), Kuppen und Sprünge an. Die Stimme kommt aus der Sprachausgabe des Systems.",["Stimme und Text","Nur Text","Aus"],"Stimme und Text",""],
 	"shake":["Kamerabewegung","Stärke der Erschütterungen durch Fahrbahn und Landungen.",LEVELS,100," %"],
+	"contact_shadows":["Screen-Space-Schatten","Zusätzliche Kontaktschatten für Halme, Geröll und Fahrzeuge in Forward+.",SWITCH,true,""],
+	"dust_shadows":["Staubschatten","Die Staubfahne wirft einen weichen Schatten auf Fahrbahn, Gelände und Fahrzeuge.",SWITCH,true,""],
+	"meadow_grass":["Dichtes 3D-Gras","Animierte Grashalme und ihr Schattenwurf am Streckenrand.",SWITCH,true,""],
 	"tree_detail_m":["Baumdetails bis","Reichweite der detaillierten Bäume. Danach beginnt die weiche Überblendung.",[],Woods.DEFAULT_DETAIL," m"],
 	"window_mode":["Fenstermodus","Randloses Vollbild nutzt die Auflösung des aktuellen Bildschirms.",[false,true],false,""],
 	"window_size":["Fensterauflösung","Größe der Spielfläche in Pixeln. Du kannst auch den Fensterrahmen ziehen.",[],Vector2i.ZERO,""],
@@ -48,8 +51,11 @@ func _init(owner_game):
 	game = owner_game
 
 func page(tab):
-	if tab == 1 and (game.display.available or game.display.embedded or game.display.browser_fullscreen): return ["window_mode","window_size"]+PAGES[tab]
-	return PAGES[tab]
+	if tab != 1: return PAGES[tab]
+	var items = PAGES[tab].duplicate()
+	if RenderingServer.get_current_rendering_method() != "forward_plus": items.erase("contact_shadows")
+	if game.display.available or game.display.embedded or game.display.browser_fullscreen: items = ["window_mode","window_size"]+items
+	return items
 
 func choices(id):
 	if id == "window_size": return game.display.resolutions()
@@ -82,7 +88,7 @@ func title_for(id):
 func load_saved():
 	Woods.set_detail(game.save_data.get_value("settings","tree_detail_m",Woods.DEFAULT_DETAIL))
 	game.controls.load_keys(game.save_data.get_value("settings","drive_keys",{}))
-	for id in ["shake","resolution","antialiasing","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone"]:
+	for id in ["contact_shadows","dust_shadows","meadow_grass","shake","resolution","antialiasing","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone"]:
 		apply(id,value(id))
 
 func change(id, new_value):
@@ -92,6 +98,9 @@ func change(id, new_value):
 
 func apply(id, v):
 	match id:
+		"contact_shadows","dust_shadows","meadow_grass":
+			game.get_tree().set_group(id,"world_shadows" if id == "dust_shadows" else "visible",v)
+			game.get_tree().set_meta(id,v)
 		"assist": game.car.steer_assist = v
 		"ghost": game.ghost.set_enabled(v)
 		"manual": game.car.manual = v

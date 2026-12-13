@@ -38,6 +38,7 @@ var course = circuit
 var catalog
 var preview = Preview.new()
 var landscape
+var forest_cover
 var stage_environment: Environment
 var car
 var scenery
@@ -113,6 +114,7 @@ func _exit_tree():
 
 func prepare_landscape(feedback = Callable()):
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		preload("res://rendering/contact_shadows.gd").attach($Sun,$WorldEnvironment)
 		var daylight = $WorldEnvironment.environment
 		daylight.ssao_enabled = true
 		daylight.ssr_enabled = true
@@ -120,14 +122,19 @@ func prepare_landscape(feedback = Callable()):
 		daylight.volumetric_fog_enabled = true
 		daylight.ambient_light_energy = 0.88
 		$Sun.light_energy = 1.48
+	$Effects.set_sun($Sun)
+	$Effects.bind_ground($Track)
+	$Effects.project_ground = circuit.rendered_ground
+	$Effects.wake.ground_at = circuit.rendered_ground
 	if not display:
 		save_data.load(save_path)
 		display = WindowDisplay.new(get_window(),save_data,save_path)
 	options = Preferences.new(self)
 	options.load_saved()
+	preload("res://landscape/terrain_material.gd").dress_circuit($Track,course)
 	var forest_floor = preload("res://landscape/terrain_material.gd").create()
-	for i in range(2,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
-	var forest_cover = Landscape.new()
+	for i in range(3,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
+	forest_cover = Landscape.new()
 	$Track.add_child(forest_cover)
 	await forest_cover.dress_circuit(course,feedback)
 	scenery = Scenery.new(course,$Track)
@@ -181,13 +188,13 @@ func select_car(id):
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
 ## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
 ## nur deren Lackfarbe gesetzt. texture: false blendet eine Folie (Textur des Lacks) aus.
-func apply_livery():
+func apply_livery(target = model):
 	var schemes = car.spec.get("liveries",[])
 	if schemes.is_empty(): return
 	var scheme = schemes[livery_index() % schemes.size()]
 	var colors = scheme.colors
 	var foil = scheme.get("texture",true)
-	for node in model.find_children("*","MeshInstance3D",true,false):
+	for node in target.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
 			if not mat or not colors.has(mat.resource_name): continue
@@ -245,6 +252,8 @@ func select_course(track_id, feedback = Callable()):
 		stage_environment = $WorldEnvironment.environment.duplicate()
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
+	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
+	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
 	show_course()
 	ghost.setup(course,save_path)
@@ -314,7 +323,11 @@ func main_menu(selected = 0):
 		menu_film = MenuFilm.instantiate()
 		menu_film.position = Vector3(-26000,0,-26000)
 		add_child(menu_film)
-		menu_film.build($Track,Car.VEHICLES.data.groupB,course.data.surfaces,$WorldEnvironment.environment)
+		menu_film.build($Track,$WorldEnvironment.environment)
+	menu_film.select_vehicle(MODELS[car.spec.id],car.spec,course.data.surfaces)
+	if menu_film.paint_index != livery_index():
+		apply_livery(menu_film.hero)
+		menu_film.paint_index = livery_index()
 	menu_film.show()
 	$Sun.hide()
 	menu_film.lens.make_current()
@@ -580,7 +593,7 @@ func _physics_process(dt):
 	if not course.open_stage:
 		scenery.update_posts(dt,car)
 		scenery.update_people(dt,car)
-	$Effects.update(dt,car,inputs.handbrake)
+	$Effects.update(dt,car)
 	pose(dt)
 	if racing:
 		ghost.record(elapsed-lap_start,car)
@@ -691,6 +704,8 @@ func _process(dt):
 	if state in ["countdown","racing","finished"]:
 		if not iris.busy:
 			motion.draw(self,1.0 if state == "finished" else Engine.get_physics_interpolation_fraction())
+		var habitat = landscape if course.open_stage else forest_cover
+		habitat.bend_grass(model.global_position,car.heading,Vector2(car.vx,car.vy).length()/Car.SCALE)
 		ghost_time = maxf(0,ghost_time-(1.0-motion.fraction)*motion.tick_seconds)
 	ghost.show_at(ghost_time,state in ["countdown","racing"],car,dt)
 	if state in ["menu","updates"]:

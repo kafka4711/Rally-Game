@@ -9,7 +9,10 @@ uniform vec2 extent = vec2(1.0);
 uniform bool with_map = false;
 uniform bool alpine = false;
 uniform bool verge = false;
-uniform float half_width = 4.0;
+#include "res://landscape/road_surface.gdshaderinc"
+uniform bool roadbed = false;
+uniform bool markings = false;
+uniform bool paved_verge = false;
 uniform bool woodland = false;
 varying vec3 meters;
 varying vec3 face;
@@ -34,8 +37,7 @@ float patch_noise(vec2 p) {
 	return mix(mix(hash(cell),hash(cell+vec2(1,0)),f.x),mix(hash(cell+vec2(0,1)),hash(cell+vec2(1)),f.x),f.y);
 }
 
-void fragment() {
-	vec2 loc = meters.xz;
+void countryside(vec2 loc,vec2 road_uv,vec2 road_info,out vec3 albedo,out vec3 data,out float bump) {
 	vec2 uv = loc * 0.31;
 	vec3 aerial = texture(regional_color,loc/extent).rgb;
 	vec3 coarse = texture(relief_tile,loc*0.009).rgb;
@@ -70,18 +72,47 @@ void fragment() {
 	} else {
 		col*=mix(vec3(0.74,0.82,0.69),vec3(1.05,1.03,0.95),field);
 	}
-	if (verge) {
-		float transition = smoothstep(0.05,1.08,abs(UV.x)-half_width+(coarse.r-0.5)*0.46);
-		vec3 grit = rock*vec3(0.83,0.79,0.74);
-		col=mix(grit,col,transition);
+	float gravel_weight = 0.0;
+	vec3 shoulder = vec3(0.4,0.91,1.0);
+	float edge = (roadbed ? road_info.x : abs(road_uv.x))-half_width;
+	if (verge || (roadbed && edge<2.0)) {
+		edge += edge_offset(loc)*(1.0-smoothstep(0.6,1.22,edge));
+		gravel_weight = 1.0-smoothstep(0.0,1.22,edge);
+		shoulder = texture(shoulder_relief,loc*0.16).rgb;
+		vec3 bed_color = bank_color(loc,shoulder);
+		if (edge<0.0) {
+			float paved = roadbed ? clamp(road_info.y,0.0,1.0) : float(paved_verge);
+			road_sample(loc,road_uv,edge,paved,markings,bed_color,shoulder);
+		}
+		col = mix(col,bed_color/0.86,gravel_weight);
 	}
 	float height = dot(texture(relief_tile,uv).rgb,weights);
+	// Die größere Filterstufe liefert das lokale Umfeld jeder kleinen Vertiefung.
+	float mean_height = dot(texture(relief_tile,uv,2.0).rgb,weights);
+	data.b = mix(1.0-clamp((mean_height-height)*1.25,0.0,0.32),shoulder.b,gravel_weight);
+	height = mix(height,shoulder.r,gravel_weight);
+	bump = mix(0.15,0.41,exposed)*(1.0-smoothstep(0.12,0.8,length(fwidth(uv))));
+	albedo = col*0.86;
+	data.r = height;
+	data.g = mix(0.91,shoulder.g,gravel_weight);
+}
+
+void fragment() {
+	vec3 color, data;
+	float bump;
+	float edge = UV2.x-half_width;
+	if (roadbed && edge < -1.55) {
+		road_sample(meters.xz,UV,edge,clamp(UV2.y,0.0,1.0),markings,color,data);
+		bump = mix(0.18,0.045,clamp(UV2.y,0.0,1.0));
+	} else {
+		countryside(meters.xz,UV,UV2,color,data,bump);
+	}
 	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 	vec3 r1 = cross(dy,NORMAL), r2 = cross(NORMAL,dx);
 	float det = dot(dx,r1);
-	float bump = mix(0.15,0.41,exposed)*(1.0-smoothstep(0.12,0.8,length(fwidth(uv))));
-	NORMAL = normalize(abs(det)*NORMAL-sign(det)*bump*(dFdx(height)*r1+dFdy(height)*r2));
-	ALBEDO = col*0.86;
-	ROUGHNESS = 0.91;
+	NORMAL = normalize(max(abs(det),1e-8)*NORMAL-sign(det)*bump*(dFdx(data.r)*r1+dFdy(data.r)*r2));
+	ALBEDO = color;
+	ROUGHNESS = data.g;
+	AO = data.b;
 	SPECULAR = 0.19;
 }
