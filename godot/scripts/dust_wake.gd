@@ -91,7 +91,7 @@ func clear():
 	for body in bodies: body.hide()
 	last_draw = -INF
 
-func set_sun(sun: DirectionalLight3D):
+func set_sun(sun: DirectionalLight3D, dusk = false):
 	sunlight = sun.global_basis.z.normalized()
 	shadow_material.set_shader_parameter("sun_direction",sunlight)
 	for body in bodies:
@@ -99,6 +99,7 @@ func set_sun(sun: DirectionalLight3D):
 		mat.set_shader_parameter("sun_direction",sunlight)
 		mat.set_shader_parameter("sunlight",sun.light_color)
 		mat.set_shader_parameter("sun_energy",sun.light_energy)
+		mat.set_shader_parameter("sky_energy",0.24 if dusk else 1.0)
 	last_draw = -INF
 
 func feed(dt: float, now: float, origin: Vector3, velocity: Vector2, strength: float, pigment: Color):

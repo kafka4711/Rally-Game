@@ -33,6 +33,16 @@ Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft
 
 Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
 
+## Fahren bei Dämmerung
+
+Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend eine Strecke oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle drei Strecken und bleibt nach dem Neustart gespeichert.
+
+| Tageszeit auswählen | WRC 2017 in der Schieferkehre |
+| --- | --- |
+| [![Zeile Tageszeit mit gewählter Dämmerung und beleuchteter Startgerade](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Der WRC 2017 fährt mit eingeschalteten Scheinwerfern vor einer orange beleuchteten Staubfahne.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
+
+Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
+
 ## Steuerung
 
 | Taste            | Aktion                          |

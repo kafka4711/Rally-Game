@@ -58,6 +58,9 @@ var steering: Node3D
 var views = {}
 var save_data = ConfigFile.new()
 var menu_film
+var twilight
+var lights
+var dusk = false
 var updater = preload("res://release/desktop_update.gd").new()
 var state = "menu":
 	set(value):
@@ -113,6 +116,7 @@ func _exit_tree():
 	if state == "settings": get_viewport().disable_3d = previous_disable_3d
 
 func prepare_landscape(feedback = Callable()):
+	$WorldEnvironment.environment = $WorldEnvironment.environment.duplicate()
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		preload("res://rendering/contact_shadows.gd").attach($Sun,$WorldEnvironment)
 		var daylight = $WorldEnvironment.environment
@@ -127,6 +131,7 @@ func prepare_landscape(feedback = Callable()):
 		display = WindowDisplay.new(get_window(),save_data,save_path)
 	options = Preferences.new(self)
 	options.load_saved()
+	twilight = preload("res://rendering/twilight.gd").new($WorldEnvironment.environment,$Sun,$Effects)
 	preload("res://landscape/terrain_material.gd").dress_circuit($Track,course)
 	var forest_floor = preload("res://landscape/terrain_material.gd").create()
 	for i in range(3,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
@@ -156,7 +161,16 @@ func prepare_menu(feedback = Callable()):
 	ui.selection_changed.connect(preview_track)
 	var track_id = save_data.get_value("rennen","strecke","circuit")
 	if catalog.entries.has(track_id): await select_course(track_id,feedback)
+	dusk = save_data.get_value("rennen","daemmerung",false) == true
 	main_menu()
+	if dusk: set_dusk(true)
+
+func set_dusk(on: bool):
+	dusk = on
+	twilight.apply(on,stage_environment)
+	menu_film.twilight.apply(on)
+	menu_film.lights.set_active(on)
+	lights.set_active(on and state not in ["menu","updates","garage"])
 
 func select_car(id):
 	if model:
@@ -180,6 +194,8 @@ func select_car(id):
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])
 	apply_livery()
+	lights = preload("res://rendering/vehicle_lights.gd").new(model,id)
+	lights.set_active(dusk and state not in ["menu","updates","garage"])
 
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
 ## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
@@ -262,11 +278,16 @@ func show_course():
 	camera.environment = stage_environment
 	camera.far = 170000 if course.open_stage else 9000
 
+func time_label():
+	return "Tageszeit     ‹  %s  ›" % ("Dämmerung" if dusk else "Tag")
+
 func track_menu():
 	state = "tracks"
+	lights.set_active(dusk)
 	var entries = []
 	for track_id in catalog.entries:
 		entries.append(["stage/"+track_id,catalog.entries[track_id].title])
+	entries.append(["daytime",time_label()])
 	entries.append(["main","Zurück"])
 	ui.menu("STRECKENAUSWAHL","Prüfung wählen und starten",entries,"",catalog.entries.keys().find(course.id))
 
@@ -315,12 +336,14 @@ func main_menu(selected = 0):
 	preview.hide()
 	leave_workshop()
 	state = "menu"
+	lights.set_active(false)
 	if not menu_film:
 		menu_film = MenuFilm.instantiate()
 		menu_film.position = Vector3(-26000,0,-26000)
 		add_child(menu_film)
 		menu_film.build($Track,$WorldEnvironment.environment)
 	menu_film.select_vehicle(MODELS[car.spec.id],car.spec,course.data.surfaces)
+	menu_film.lights.set_active(dusk)
 	if menu_film.paint_index != livery_index():
 		apply_livery(menu_film.hero)
 		menu_film.paint_index = livery_index()
@@ -330,6 +353,7 @@ func main_menu(selected = 0):
 	reset_race()
 	ui.set_hud(false)
 	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
+	if dusk: title += " · Dämmerung"
 	var entries = MAIN.duplicate()
 	if updater.available(): entries.insert(4,["update","Nach Updates suchen"])
 	ui.menu("RALLYE 3D",title,entries,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
@@ -340,6 +364,7 @@ func start_race():
 	leave_workshop()
 	reset_race()
 	state = "countdown"
+	lights.set_active(dusk)
 	ui.panel.hide()
 	ui.set_hud(true)
 	ui.race_hud(self)
@@ -376,6 +401,7 @@ func garage_progress(status, fraction):
 
 func show_garage():
 	state = "garage"
+	lights.set_active(false)
 	workshop.show()
 	$Track.hide()
 	if landscape: landscape.hide()
@@ -421,6 +447,12 @@ func menu_action(id):
 		"main":
 			var selected = 1 if state == "garage" else (3 if state == "tracks" else 0)
 			await iris.travel(main_menu.bind(selected))
+		"daytime":
+			if state != "tracks": return
+			set_dusk(not dusk)
+			save_data.set_value("rennen","daemmerung",dusk)
+			persist()
+			ui.buttons[catalog.entries.size()].text = time_label()
 		"tracks":
 			if state == "menu": await iris.travel(track_menu)
 			else: track_menu()
@@ -545,6 +577,8 @@ func handle_key(key):
 		else:
 			paused_from = state
 			pause_menu()
+	elif state == "tracks" and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
+		if ui.buttons[ui.selected].get_meta("action") == "daytime": menu_action("daytime")
 	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
 	elif state == "updates" and key == KEY_ESCAPE: updater.back()
 	elif state in ["menu","paused","finished","tracks","updates"]:
@@ -682,6 +716,7 @@ func finish():
 func pose(dt):
 	motion.capture(self,dt)
 	bodywork.update(car.damage)
+	lights.brake(car.brake_level > 0.05)
 
 func _process(dt):
 	ui.set_touch(ui.touch.active and state in ["countdown","racing"])

@@ -54,8 +54,9 @@ func _ready():
 func bind_ground(original):
 	tracks.material.set_shader_parameter("aggregate",original.get_node("Teil8").mesh.surface_get_material(0).albedo_texture)
 
-func set_sun(sun: DirectionalLight3D):
-	wake.set_sun(sun)
+func set_sun(sun: DirectionalLight3D, dusk = false):
+	wake.set_sun(sun,dusk)
+	dust.set_shader_parameter("sky_energy",0.24 if dusk else 1.0)
 	dust.set_shader_parameter("sun_direction",sun.global_basis.z.normalized())
 	dust.set_shader_parameter("sunlight",sun.light_color)
 	dust.set_shader_parameter("sun_energy",sun.light_energy)

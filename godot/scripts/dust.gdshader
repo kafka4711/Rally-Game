@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 uniform sampler2D volume_atlas : repeat_disable, filter_linear_mipmap;
 uniform sampler2D scene_depth : hint_depth_texture, repeat_disable, filter_nearest;
 uniform float plume_clock = 0.0;
+uniform float sky_energy = 1.0;
 uniform vec3 sun_direction = vec3(0.35,0.76,0.55);
 uniform vec4 sunlight : source_color = vec4(1.0,0.94,0.85,1.0);
 uniform float sun_energy = 1.0;
@@ -68,7 +69,7 @@ void fragment() {
 	float lit=clamp(dot(puff_normal,view_light)*0.5+0.5,0.0,1.0);
 	float transmission=exp(-2.3*density.r*(1.0-lit));
 	vec3 sky=vec3(0.45,0.49,0.55);
-	vec3 irradiance=sky*sky_fill+sunlight.rgb*sun_energy*(0.19+0.54*lit+phase_light)*transmission;
+	vec3 irradiance=sky*sky_fill*sky_energy+sunlight.rgb*sun_energy*(0.19+0.54*lit+phase_light)*transmission;
 	ALBEDO=COLOR.rgb*irradiance;
 	float envelope=smoothstep(0.0,0.038,plume.x)*(1.0-smoothstep(0.34,1.0,plume.x));
 	ALPHA=density.r*(0.62+0.38*density.r)*COLOR.a*envelope*soft*plume.w;

@@ -212,7 +212,7 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 
 ### v0.3 – Mehr Inhalte
 - [ ] 🟡 Weitere Strecken und ein Menü zur Streckenwahl
-- [ ] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
+- [~] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung) – _Abenddämmerung in der Streckenauswahl für alle drei Strecken und den Menüfilm umgesetzt, mit Scheinwerfern, dynamischen Schatten und Bremslicht an allen vier Autos. Regen und Schnee bleiben offen._
 - [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften (Gruppe B und Kompakt 16V, Auswahl im Menü)
 - [x] 🟢 Zuschauer und mehr Streckendeko (`godot/scripts/scenery.gd`: jubelnde Zuschauer mit Absperrband, einzelne auf der Piste springen vor dem Auto weg, Richtungstafeln und Strohballen an den engsten Kurven, Pavillons, Felsen, Büsche)
 

@@ -6,6 +6,7 @@ uniform sampler2D camera_depth : hint_depth_texture, repeat_disable, filter_near
 uniform vec4 shape;
 uniform vec2 evolution;
 uniform vec4 soil : source_color = vec4(0.69,0.61,0.50,1.0);
+uniform float sky_energy = 1.0;
 uniform vec3 sun_direction = vec3(0,1,0);
 uniform vec4 sunlight : source_color = vec4(1.0);
 uniform float sun_energy = 1.0;
@@ -67,7 +68,7 @@ void fragment() {
 		p.y+=dot(ground_slope,p.xz);
 		tau+=dot(caster_density,vec3(optical_depth(p,caster_a),optical_depth(p,caster_b),optical_depth(p,caster_c)))*0.68;
 		float direct=exp(-0.98*tau*shadow_strength);
-		vec3 light=vec3(0.29,0.325,0.39)+sunlight.rgb*sun_energy*(0.78+phase)*direct;
+		vec3 light=vec3(0.29,0.325,0.39)*sky_energy+sunlight.rgb*sun_energy*(0.78+phase)*direct;
 		float opacity=1.0-exp(-ds*rho*0.92);
 		sum+=transmit*opacity*light;
 		transmit*=1.0-opacity;
