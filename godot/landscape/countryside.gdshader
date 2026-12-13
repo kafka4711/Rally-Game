@@ -9,6 +9,8 @@ uniform vec2 extent = vec2(1.0);
 uniform bool with_map = false;
 uniform bool alpine = false;
 uniform bool verge = false;
+uniform float ribbon_width = 0.0;
+uniform sampler2D shoulder_relief : repeat_enable, filter_linear_mipmap_anisotropic;
 uniform float half_width = 4.0;
 uniform bool woodland = false;
 varying vec3 meters;
@@ -70,18 +72,26 @@ void fragment() {
 	} else {
 		col*=mix(vec3(0.74,0.82,0.69),vec3(1.05,1.03,0.95),field);
 	}
+	float gravel_weight = 0.0;
+	vec3 shoulder = vec3(0.4,0.91,1.0);
 	if (verge) {
-		float transition = smoothstep(0.05,1.08,abs(UV.x)-half_width+(coarse.r-0.5)*0.46);
+		float lateral = ribbon_width > 0.0 ? abs(UV.x-0.5)*ribbon_width : abs(UV.x);
+		gravel_weight = 1.0-smoothstep(0.04,1.48,lateral-half_width+(patch-0.5)*0.58);
+		shoulder = texture(shoulder_relief,loc*0.16).rgb;
 		vec3 grit = rock*vec3(0.83,0.79,0.74);
-		col=mix(grit,col,transition);
+		col = mix(col,grit*(0.78+0.50*shoulder.r),gravel_weight);
 	}
 	float height = dot(texture(relief_tile,uv).rgb,weights);
+	// Die größere Filterstufe liefert das lokale Umfeld jeder kleinen Vertiefung.
+	float mean_height = dot(texture(relief_tile,uv,2.0).rgb,weights);
+	AO = mix(1.0-clamp((mean_height-height)*1.25,0.0,0.32),shoulder.b,gravel_weight);
+	height = mix(height,shoulder.r,gravel_weight);
 	vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 	vec3 r1 = cross(dy,NORMAL), r2 = cross(NORMAL,dx);
 	float det = dot(dx,r1);
 	float bump = mix(0.15,0.41,exposed)*(1.0-smoothstep(0.12,0.8,length(fwidth(uv))));
 	NORMAL = normalize(abs(det)*NORMAL-sign(det)*bump*(dFdx(height)*r1+dFdy(height)*r2));
 	ALBEDO = col*0.86;
-	ROUGHNESS = 0.91;
+	ROUGHNESS = mix(0.91,shoulder.g,gravel_weight);
 	SPECULAR = 0.19;
 }

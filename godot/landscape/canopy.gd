@@ -82,28 +82,3 @@ static func tree(kind, original):
 	var mesh = wood.commit()
 	needles.commit(mesh)
 	return mesh
-
-static func blades():
-	var s = SurfaceTool.new()
-	s.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var rng = RandomNumberGenerator.new()
-	rng.seed = SEED
-	for tuft in 24:
-		var base = Vector3(rng.randf_range(-1.1,1.1),-0.04,rng.randf_range(-1.0,1.0))
-		for blade in 6:
-			var a = rng.randf()*TAU
-			var axis = Vector3(cos(a),0,sin(a))
-			var side = axis.cross(Vector3.UP)*rng.randf_range(0.006,0.014)
-			var h = rng.randf_range(0.15,0.45)
-			var root = base+axis*rng.randf_range(0,0.09)
-			var mid = root+Vector3.UP*h*0.58+axis*h*0.16
-			var tip = root+Vector3.UP*h+axis*h*rng.randf_range(0.35,0.83)
-			var tone = rng.randf_range(0.68,1.05)
-			for p in [root-side,mid-side*0.7,root+side,root+side,mid-side*0.7,mid+side*0.7,mid-side*0.7,tip,mid+side*0.7]:
-				s.set_color(Color("474d25").lerp(Color("8a8547"),clampf((p.y-root.y)/h,0,1)).srgb_to_linear()*tone)
-				s.set_normal((Vector3.UP+axis*0.4).normalized())
-				s.add_vertex(p)
-	var m = ShaderMaterial.new()
-	m.shader = preload("res://landscape/blades.gdshader")
-	s.set_material(m)
-	return s.commit()

@@ -39,7 +39,7 @@ func elevation(x,z):
 func vertex_at(x,z,lift = 0.0):
 	return Vector3(x,elevation(x,z)+lift,z)*S
 
-func patch(vertices,uv,indices,mat):
+func patch(vertices,uv,indices,mat,overlay = false):
 	var normals = PackedVector3Array()
 	for v in vertices:
 		var x = v.x/S
@@ -57,6 +57,7 @@ func patch(vertices,uv,indices,mat):
 	var node = MeshInstance3D.new()
 	node.mesh = mesh
 	node.material_override = mat
+	if overlay: node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 
 func build_ground():
@@ -80,10 +81,7 @@ func build_ground():
 	patch(vertices,uv,indices,soil)
 
 func build_road(original):
-	var road = ShaderMaterial.new()
-	road.shader = preload("res://stages/ground.gdshader")
-	road.set_shader_parameter("aggregate",original.get_node("Teil8").mesh.surface_get_material(0).albedo_texture)
-	road.set_shader_parameter("half_width",ROAD_EDGE)
+	var road = TerrainMaterial.road(original,false,ROAD_EDGE)
 	var bank = TerrainMaterial.create()
 	bank.set_shader_parameter("woodland",false)
 	bank.set_shader_parameter("verge",true)
@@ -106,7 +104,7 @@ func build_road(original):
 				for col in width-1:
 					var k = i*width+col
 					indices.append_array(PackedInt32Array([k-width,k,k+1,k-width,k+1,k-width+1]))
-		patch(vertices,uv,indices,road if width > 2 else bank)
+		patch(vertices,uv,indices,road if width > 2 else bank,true)
 
 func plant_verges(original):
 	var plants = Habitat.new()
@@ -132,6 +130,19 @@ func plant_verges(original):
 		var foot = vertex_at(p.x,p.z)
 		var kind = "rock%d" % (i%3) if i%8 == 0 else ("herbs" if i%3 else "grass")
 		plants.part(kind,foot,Vector3.ONE*rng.randf_range(0.35,1.4),Basis(Vector3.UP,rng.randf()*TAU))
+	# Die Halme der Filmkehre folgen dem gleichen analytischen Höhenfeld wie die Straße.
+	var grass_rng = RandomNumberGenerator.new()
+	grass_rng.seed = 919
+	for i in ceili(length/2.5):
+		var s = i*2.5
+		var c = center(s)
+		var side = direction(s).cross(Vector3.UP)
+		for edge in [-1,1]:
+			for band in 4:
+				var p = c+side*edge*(VERGE_EDGE+1.9+band*2.8+grass_rng.randf())
+				if route.get_closest_point(p).distance_to(p) < VERGE_EDGE+1.8: continue
+				var slope = Vector3(elevation(p.x+0.5,p.z)-elevation(p.x-0.5,p.z),0,elevation(p.x,p.z+0.5)-elevation(p.x,p.z-0.5))
+				plants.part("blades",vertex_at(p.x,p.z),Vector3.ONE,Habitat.Woods.Grass.slope_basis(slope,grass_rng.randf()*TAU))
 	# Bewaldete Rücken stehen in Gruppen hinter der helleren Schotterlichtung.
 	for grove in 88:
 		var az = rng.randf()*TAU

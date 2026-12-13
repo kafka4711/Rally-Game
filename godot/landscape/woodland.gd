@@ -1,5 +1,6 @@
 extends RefCounted
 const Canopy = preload("res://landscape/canopy.gd")
+const Grass = preload("res://landscape/meadow_grass.gd")
 const S = 10.5
 const CELL = 36.0
 const DEFAULT_DETAIL = 72
@@ -61,7 +62,7 @@ static func shapes(original):
 		var paired_card = quad.duplicate()
 		paired_card.material = lod_material(m,true)
 		library[kind+"_lod"] = paired_card
-	library.blades = Canopy.blades()
+	library.blades = Grass.mesh()
 	return library
 
 static func plant(habitat, kind, pos, dimensions, yaw, solid = true):
@@ -109,22 +110,31 @@ static func stands(habitat):
 
 static func meadow(habitat):
 	var course = habitat.course
-	var rng = habitat.rng
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 7134 if not course.open_stage else int(course.meta.seed) + 7134
 	var distance = 0.0
-	for i in range(1,course.points.size()):
-		var span = course.points[i]-course.points[i-1]
+	var alpine = course.open_stage and course.meta.biome == "alpine"
+	var segments = course.points.size()-1 if course.open_stage else course.points.size()
+	for i in segments:
+		var start = course.points[i]
+		var span = course.points[(i+1)%course.points.size()]-start
 		var length = span.length()/S
 		if length < 0.001: continue
 		if habitat.loading_feedback.is_valid(): await habitat.report_build("Wiesenhalme",i)
 		var side = span.normalized().orthogonal()
 		while distance < length:
-			var center = course.points[i-1]+span*(distance/length)
-			distance += 2.4
-			if course.open_stage and course.meta.biome=="alpine" and course.height_at(center.x,center.y)/S>3470: continue
+			var center = start+span*(distance/length)
+			distance += 2.45
+			if alpine and course.height_at(center.x,center.y)/S > 3540: continue
 			for sign_side in [-1,1]:
-				for band in 4:
-					var d = course.data.roadWidth/(2*S)+2.4+band*2.7+rng.randf_range(0,2.4)
+				for band in 5:
+					var d = course.data.roadWidth/(2*S)+2.25+band*2.85+rng.randf_range(0,1.8)
 					var pos = center+side*sign_side*d*S
-					if course.nearest(pos.x,pos.y).y/S < course.data.roadWidth/(2*S)+1.4: continue
-					habitat.part("blades",habitat.ground_pos(pos),Vector3(rng.randf_range(1,1.7),rng.randf_range(0.72,1.2),1.2),Basis(Vector3.UP,rng.randf()*TAU))
+					if course.nearest(pos.x,pos.y).y/S < course.data.roadWidth/(2*S)+2.0: continue
+					var ground = course.ground_at(pos.x,pos.y)
+					var cover = 1.0-smoothstep(3280,3540,ground.y/S) if alpine else 1.0
+					if rng.randf() >= cover or Vector2(ground.x,ground.z).length() > 0.85: continue
+					var size = rng.randf_range(0.9,1.24)
+					var rot = Grass.slope_basis(ground,rng.randf()*TAU)
+					habitat.part("blades",Vector3(pos.x,ground.y,pos.y),Vector3(size,rng.randf_range(0.74,1.3)*lerpf(0.52,1.0,cover),size),rot)
 		distance -= length

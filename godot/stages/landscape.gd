@@ -1,10 +1,11 @@
 extends Node3D
 const Woods = preload("res://landscape/woodland.gd")
-const Ground = preload("res://stages/ground.gdshader")
+const TerrainMaterial = preload("res://landscape/terrain_material.gd")
 const S = 10.5
 var course
 var meshes = {}
 var batches = {}
+var blade_material: ShaderMaterial
 var tree_batches = []
 var rng = RandomNumberGenerator.new()
 
@@ -67,18 +68,12 @@ func ground(original):
 		arrays[Mesh.ARRAY_INDEX] = course.surfaces[i]
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		if i < 2:
-			var terrain = preload("res://landscape/terrain_material.gd").create(course)
+			var terrain = TerrainMaterial.create(course)
 			terrain.set_shader_parameter("verge",i == 1)
 			terrain.set_shader_parameter("half_width",course.meta.road_width*0.5)
 			mesh.surface_set_material(i,terrain)
 			continue
-		var m = ShaderMaterial.new()
-		m.shader = Ground
-		m.set_shader_parameter("half_width",course.meta.road_width*0.5)
-		var gravel = original.get_node("Teil8").mesh.surface_get_material(0)
-		m.set_shader_parameter("aggregate",gravel.albedo_texture)
-		m.set_shader_parameter("asphalt",course.meta.surface == "asphalt")
-		mesh.surface_set_material(i,m)
+		mesh.surface_set_material(i,TerrainMaterial.road(original,course.meta.surface == "asphalt",course.meta.road_width*0.5))
 	var node = MeshInstance3D.new()
 	node.mesh = mesh
 	add_child(node)
@@ -120,7 +115,9 @@ func flush():
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(far_node)
 			elif key == "blades":
-				node.visibility_range_end = 48*S
+				node.material_override = blade_material
+				# Ganze Zellen erst nach dem Ausblenden ihres äußersten Halmes abschalten.
+				node.visibility_range_end = (Woods.Grass.FADE_END + Woods.CELL*0.8)*S
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			elif key in ["grass","herbs"]:
 				node.visibility_range_end = 110*S
@@ -142,6 +139,11 @@ func update_tree_ranges():
 		# Godot blendet ganze Zellen aus. Auch ihr äußerster Stamm muss die Blende durchlaufen.
 		pair[0].visibility_range_end = band.y+pair[2]
 		pair[1].visibility_range_begin = maxf(0,band.x-pair[2])
+
+func bend_grass(pos: Vector3, heading: float, speed: float):
+	var wind = Vector2.from_angle(heading)*(1.0+clampf(speed/35.0,0.0,1.0))
+	blade_material.set_shader_parameter("vehicle_position",pos/S)
+	blade_material.set_shader_parameter("vehicle_flow",wind)
 
 func ground_pos(p):
 	return Vector3(p.x,course.height_at(p.x,p.y),p.y)
@@ -175,6 +177,7 @@ func populate():
 
 func make_habitat_meshes(original):
 	meshes.merge(Woods.shapes(original))
+	blade_material = Woods.Grass.material(course != null and course.open_stage and course.meta.biome == "steppe")
 	var flora = preload("res://landscape/flora.gd")
 	var shapes = RandomNumberGenerator.new()
 	shapes.seed = 1328

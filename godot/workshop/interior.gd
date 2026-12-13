@@ -192,6 +192,7 @@ func install_lighting():
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 23*SCALE
+	preload("res://rendering/contact_shadows.gd").attach(sun)
 	sun.shadow_bias = 0.055
 	sun.shadow_normal_bias = 0.72
 	# Großflächiges Fülllicht unter der Deckenleiste. Das Sonnenlicht zeichnet die Fensterschatten.

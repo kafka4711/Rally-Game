@@ -16,6 +16,31 @@ Auf der Schotterpiste stehen Fichten, Kiefern und Birken in unterschiedlich dich
 
 Beim Wechsel zwischen Rennen, Garage und Hauptmenü schließt sich eine siebenblättrige Iris. In der Garage öffnet sie sich für die Kamerafahrt zur Hebebühne. [Garageneinfahrt ansehen](garageneinfahrt.webp)
 
+### Kontaktschatten und Wiesen am Streckenrand
+
+| Bisheriges Bankett | Bankett mit Kontaktschatten und GPU-Gras |
+| --- | --- |
+| [![Niedrige Kamera am Waldrundkurs vor der Änderung. Zwischen dünnen Halmen und einzelnen Büschen ist die Bodenkante sichtbar.](spielbilder/bankett-vorher.jpg)](spielbilder/bankett-vorher.jpg) | [![Gleiche Kameraposition mit zusammenhängendem Übergang zur Schotterpiste und einzelnen gebogenen Halmen im Vordergrund.](spielbilder/bankett-nachher.jpg)](spielbilder/bankett-nachher.jpg) |
+
+**Gerichtete Kontaktschatten.** In Forward+ rekonstruiert ein bildschirmfüllender Shader aus der Kameratiefe die sichtbare Oberfläche. Von dort prüft er einen bis zu 1,2 m langen Strahl in Richtung der aktiven Sonne. Ein nahes Hindernis verdunkelt das HDR-Bild am Kontaktpunkt. Die regulären Schattenkarten decken lange Schatten und Geometrie außerhalb des Bildes ab. Das Verfahren ist eine eigene Umsetzung mit kurzem Strahl. Die Anregung für die Kombination aus Tiefenbild und Schattenkarten stammt aus *Days Gone*. [Bend Studio, Screen Space Shadows](https://www.bendstudio.com/blog/inside-bend-screen-space-shadows/) · [Godot, Tiefenrekonstruktion und bildschirmfüllende Geometrie](https://docs.godotengine.org/en/stable/tutorials/shaders/advanced_postprocessing.html)
+
+Der zusätzliche Durchgang läuft vor Glas und Staub. Bis zu 24 Tiefenproben über höchstens 30 Pixel begrenzen den Aufwand. Ein Abstand zur Empfängerfläche, eine begrenzte Hindernisdicke und die Blende am Bildrand reduzieren Selbstverschattung und Silhouettenfehler. Der Shader schwächt die bereits beleuchtete Farbe moderat ab. Verdeckte oder außerhalb des Bildes liegende Halme können in dieser Kontaktmaske fehlen. Im Compatibility-Renderer übernehmen die regulären Schattenkarten die Beleuchtung.
+
+**Bodenmaterialien.** Schotter, Asphalt und Bankett nutzen kachelbare Datenkarten mit Höhe in Rot, Rauheit in Grün und kleinräumiger Verdeckung in Blau. Die Mulden werden aus Höhenunterschieden in vier Richtungen bestimmt. Die Streckenmaterialien lesen die Karten mit Mipmaps und anisotroper Filterung. Auf dem Rundkurs geht das Bankett außen in das Material derselben Wiese über. Das dünne Straßenband empfängt Schatten, während das darunterliegende Gelände seinen Schatten wirft. So entsteht am Rand kein dunkler Streifen. Nach Änderungen an den Quellmaterialien erzeugt `godot --headless --path godot --script ../tools/godot/bake_ground_contact.gd` die drei Texturen neu.
+
+**GPU-Gras.** Ein wiederverwendetes Halmgitter speichert Wurzeln, Wuchsrichtungen und Blattlängen. Beim Streckenaufbau richtet das Spiel jeden Horst an der Geländeneigung aus. Im Vertexshader durchlaufen die Halme einen Kreisbogen. Gemeinsame Böen ziehen in Weltkoordinaten über benachbarte Zellen, während Halmspitzen einzeln flattern. Die längsten Stängel tragen kleine Ähren. In Maryhill ist das Gras trockener, am Pikes Peak dünnt es bis auf 3.540 m Spielhöhe aus. Auf der Fahrt drücken Wagen und kurzer Nachlauf die Halme zur Seite. Mit wachsendem Abstand richten sie sich wieder auf. Die Vorbilder für räumlich zusammenhängenden Wind, einzeln geformte Halme und eine begrenzte Sichtweite waren diese beiden Veröffentlichungen. [NVIDIA GPU Gems, Rendering Countless Blades of Waving Grass](https://developer.nvidia.com/gpugems/gpugems/part-i-natural-effects/chapter-7-rendering-countless-blades-waving-grass) · [GDC, Procedural Grass in Ghost of Tsushima](https://www.youtube.com/watch?v=Ibe1JBF5i5Y)
+
+Die Halme teilen sich MultiMeshes in 36-m-Zellen. Im Nahbereich hat jedes Blatt fünf Dreiecke, für die Ferne steht eine Ein-Dreieck-Silhouette zur Verfügung. Zwischen rund 42 und 63 m zieht der Shader die einzelnen Blätter an die Wurzel zurück. Der Boden und der gröbere Bewuchs bleiben in der Ferne sichtbar.
+
+**Bildprüfung.** Beide Aufnahmen oben stammen aus Godot 4.7.2 mit Forward+ und Metal auf einem Apple M5 Pro. Bei 1280 × 720, fester Kamera und ausgeschaltetem VSync lag die mediane Zeit zwischen gerenderten Bildern in der Fahransicht bei 5,70 ms vorher und 6,25 ms danach. In der Nahansicht waren es 5,36 ms und 5,84 ms. Gemessen wurden jeweils 70 Bilder nach dem Aufwärmen. Der Metal-Treiber lieferte in diesem Lauf keine separaten GPU-Zeitstempel.
+
+Zwei Bildtests prüfen die Effekte unabhängig von den Fahrtests. Der erste schaltet die Schattenkarte aus und kontrolliert, ob der Kontaktschatten beim Drehen der Sonne die Seite wechselt. Der zweite misst die Halmsilhouette über 32 cm, wenn der Wagen über der Wiese steht oder genügend Bodenfreiheit hat.
+
+```sh
+godot --path godot --windowed --script ../tools/godot/check_contact_shadows.gd
+godot --path godot --windowed --script ../tools/godot/check_meadow.gd
+```
+
 ## Gruppe B · Vorbild S1 E2, 1985
 
 | Wert | Im Spiel |

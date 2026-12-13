@@ -38,6 +38,7 @@ var course = circuit
 var catalog
 var preview = Preview.new()
 var landscape
+var forest_cover
 var stage_environment: Environment
 var car
 var scenery
@@ -113,6 +114,7 @@ func _exit_tree():
 
 func prepare_landscape(feedback = Callable()):
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		preload("res://rendering/contact_shadows.gd").attach($Sun)
 		var daylight = $WorldEnvironment.environment
 		daylight.ssao_enabled = true
 		daylight.ssr_enabled = true
@@ -125,9 +127,10 @@ func prepare_landscape(feedback = Callable()):
 		display = WindowDisplay.new(get_window(),save_data,save_path)
 	options = Preferences.new(self)
 	options.load_saved()
+	preload("res://landscape/terrain_material.gd").dress_circuit($Track,course)
 	var forest_floor = preload("res://landscape/terrain_material.gd").create()
 	for i in range(2,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
-	var forest_cover = Landscape.new()
+	forest_cover = Landscape.new()
 	$Track.add_child(forest_cover)
 	await forest_cover.dress_circuit(course,feedback)
 	scenery = Scenery.new(course,$Track)
@@ -691,6 +694,8 @@ func _process(dt):
 	if state in ["countdown","racing","finished"]:
 		if not iris.busy:
 			motion.draw(self,1.0 if state == "finished" else Engine.get_physics_interpolation_fraction())
+		var habitat = landscape if course.open_stage else forest_cover
+		habitat.bend_grass(model.global_position,car.heading,Vector2(car.vx,car.vy).length()/Car.SCALE)
 		ghost_time = maxf(0,ghost_time-(1.0-motion.fraction)*motion.tick_seconds)
 	ghost.show_at(ghost_time,state in ["countdown","racing"],car,dt)
 	if state in ["menu","updates"]:
