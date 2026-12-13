@@ -2,6 +2,7 @@ extends Node3D
 ## Staub und Spuren teilen die vier Bodenkontakte. Die Wolken bewegen sich auf der GPU.
 const DUST_LIMIT = 640
 const MAX_LIFE = 5.4
+var spray
 var wake = preload("res://scripts/dust_wake.gd").new()
 var tracks = preload("res://scripts/tire_trail.gd").new()
 var project_ground: Callable
@@ -61,7 +62,15 @@ func set_sun(sun: DirectionalLight3D, dusk = false):
 	dust.set_shader_parameter("sunlight",sun.light_color)
 	dust.set_shader_parameter("sun_energy",sun.light_energy)
 
+func set_rain(on):
+	if on and not spray:
+		spray = preload("res://weather/spray.gd").new()
+		add_child(spray)
+	if spray: spray.visible = on
+	clear()
+
 func clear():
+	if spray: spray.clear()
 	tracks.clear()
 	wake.clear()
 	active = 0
@@ -133,6 +142,21 @@ func update(dt, car):
 			var pressure = clampf(sqrt(loaded)*(0.18+0.82*scrub),0.0,1.0)
 			tracks.stamp(i,pos,side,pressure,2 if surface.name=="Wiese" else (1 if loose else 0))
 		else: tracks.interrupt(i)
+		if spray and spray.visible:
+			var pool = car.wheel_pool[i]
+			var flow = .78*smoothstep(.6,12.0 if loose else 16.0,car.speed/car.SCALE)
+			var wet_force = minf(1.0,(flow+.60*scrub)*sqrt(loaded))
+			var amount = dt*wet_force*(34+32*pool)
+			var velocity = Vector2(car.vx,car.vy)
+			if velocity.length()<car.SCALE*.1: velocity = front
+			for j in floori(carry[i]+amount):
+				var t = (1.0-carry[i]+j)/maxf(.00001,amount)
+				var origin = prior[i].lerp(pos,t) if connected else pos
+				spray.burst(origin,velocity,right*signf(car.wheel_y[i]),car.road_slope[i],wet_force,pool,loose,clock)
+			carry[i] = fposmod(carry[i]+amount,1.0)
+			prior[i] = pos
+			prior_surface[i] = surface.name
+			continue
 		if loose and strength>0.0:
 			loose_weight += strength
 			source += pos*strength
@@ -157,6 +181,7 @@ func update(dt, car):
 	update_clock(clock)
 
 func update_clock(seconds: float):
+	if spray and spray.visible: spray.tick(seconds)
 	wake.clock = seconds
 	dust.set_shader_parameter("plume_clock",fposmod(seconds,16.0))
 

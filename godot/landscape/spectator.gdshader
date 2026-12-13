@@ -35,8 +35,18 @@ void vertex() {
 	mat4 pose = pose_at(UV,COLOR.a,INSTANCE_CUSTOM.x,pixel);
 	float blend = INSTANCE_CUSTOM.z;
 	if (blend>0.0) pose = pose*(1.0-blend)+pose_at(UV,COLOR.a,INSTANCE_CUSTOM.y,pixel)*blend;
-	VERTEX = (pose*vec4(VERTEX,1.0)).xyz;
-	NORMAL = normalize(mat3(pose)*NORMAL);
+	// Bei offenem Schirm bleibt die rechte Hand am Griff.
+	if (seed>=360 && UV.x>=9.0 && UV.x<=11.0) {
+		float lift = UV.x>9.5 ? 1.72 : 0.0;
+		mat2 elbow = mat2(vec2(cos(lift),sin(lift)),vec2(-sin(lift),cos(lift)));
+		mat2 shoulder = mat2(vec2(.9848,.17365),vec2(-.17365,.9848));
+		VERTEX.xy = elbow*(VERTEX.xy-vec2(0,1.115))+vec2(0,1.115);
+		VERTEX.xy = shoulder*(VERTEX.xy-vec2(0,1.425))+vec2(0,1.425);
+		NORMAL.xy = shoulder*elbow*NORMAL.xy;
+	} else {
+		VERTEX = (pose*vec4(VERTEX,1.0)).xyz;
+		NORMAL = normalize(mat3(pose)*NORMAL);
+	}
 }
 void fragment() {
 	ALBEDO = COLOR.rgb;

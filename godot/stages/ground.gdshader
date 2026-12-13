@@ -7,6 +7,7 @@ void vertex() {
 	meters=(MODEL_MATRIX*vec4(VERTEX,1.0)).xz/10.5;
 }
 void fragment() {
+	vec3 base_normal = NORMAL;
 	vec3 color, relief;
 	road_sample(meters,UV,abs(UV.x)-half_width+edge_offset(meters),float(asphalt),false,color,relief);
 	ALBEDO=color;
@@ -17,4 +18,7 @@ void fragment() {
 	float det=dot(dx,r1);
 	NORMAL=normalize(max(abs(det),1e-8)*NORMAL-sign(det)*(asphalt ? 0.045 : 0.18)*(dFdx(relief.r)*r1+dFdy(relief.r)*r2));
 	SPECULAR=0.19;
+	if (raining) {
+		wet_ground(meters,1.0,float(asphalt),base_normal,mat3(VIEW_MATRIX),wet_clock,ALBEDO,NORMAL,ROUGHNESS,SPECULAR);
+	}
 }

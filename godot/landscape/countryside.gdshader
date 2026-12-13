@@ -107,6 +107,7 @@ void countryside(vec2 loc,vec2 road_uv,vec2 road_info,out vec3 albedo,out vec3 d
 }
 
 void fragment() {
+	vec3 base_normal = NORMAL;
 	vec3 color, data;
 	float bump;
 	float edge = UV2.x-half_width;
@@ -124,4 +125,9 @@ void fragment() {
 	ROUGHNESS = data.g;
 	AO = data.b;
 	SPECULAR = 0.19;
+	if (raining) {
+		float lane = roadbed ? 1.0-smoothstep(-.4,.65,edge) : 0.0;
+		float paved_fraction = roadbed ? clamp(UV2.y,0.0,1.0) : 0.0;
+		wet_ground(meters.xz,lane,paved_fraction,base_normal,mat3(VIEW_MATRIX),wet_clock,ALBEDO,NORMAL,ROUGHNESS,SPECULAR);
+	}
 }

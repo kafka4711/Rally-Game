@@ -55,6 +55,16 @@ In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 
 Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
 
+## Fahren im Regen
+
+Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** oder einem Klick zwischen **Trocken** und **Regen**. Die Auswahl bleibt gespeichert und lässt sich mit der Dämmerung kombinieren. Über **Zurück** siehst du das Wetter auch in der [Schieferkehre im Hauptmenü](docs/spielbilder/regen-menue.jpg). Bestzeiten und Geister werden für beide Wetterlagen getrennt geführt.
+
+| Schotterpiste | Maryhill Loops |
+| --- | --- |
+| [![Wasser und Schlamm spritzen zur Seite. Am Hang stehen Zuschauer unter Schirmen.](docs/spielbilder/regen-schotter.jpg)](docs/spielbilder/regen-schotter.jpg) | [![Zwei feine Gischtfahnen auf nassem Asphalt unter einer grauen Wolkendecke.](docs/spielbilder/regen-asphalt.jpg)](docs/spielbilder/regen-asphalt.jpg) |
+
+Bremse vor schnellen Kurven früher. Wenn nur die linken Räder eine Pfütze durchfahren, können sie weniger Seitenkraft übertragen und werden stärker abgebremst. Auf weichem Schotter kostet dich der höhere Rollwiderstand zusätzlich Tempo. Mit **Grafik → Lichteffekte → Hoch** spiegelt die Fahrbahn in Forward+ auch sichtbare Fahrzeuge und Zuschauer. Außerhalb des Bilds bleibt die Himmelsreflexion. [So funktionieren die Spiegelungen in Godot](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html#screen-space-reflections-ssr)
+
 ## Steuerung
 
 | Taste            | Aktion                          |
@@ -123,7 +133,7 @@ Im Wald säumen Gräser und Unterholz die Piste. Auf den Maryhill Loops dominier
 
 Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Die [Zweige](tools/godot/bake_sprays.gd) und [Baumansichten](tools/godot/bake_forest_lod.gd) lassen sich [direkt in Godot erzeugen](docs/technik.md#wald-und-fernansichten).
 
-Die fünf Zuschauermodelle samt Kleidung und Zubehör sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Der [Godot-Generator](tools/godot/bake_spectators.gd) erzeugt für jede Figur eine Nah- und eine Fernansicht. Das gemeinsame [Godot-Skelett](tools/godot/spectator_rig.gd) hat 15 Knochen. Der Generator speichert neun Bewegungsabläufe mit je 97 Posen in `fan_poses.res`. Der [Shader](godot/landscape/spectator.gdshader) interpoliert die Posen und gewichtet an den Gelenken jeweils zwei Knochen. Die Schritte richten sich nach dem zurückgelegten Weg. Mit `godot --headless --path godot --script ../tools/godot/bake_spectators.gd` lassen sich die Modelle neu erzeugen.
+Die fünf Zuschauermodelle samt Kleidung und Zubehör, die prozeduralen Regenschirme und die Wettereffekte in `godot/weather/` sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Der [Godot-Generator](tools/godot/bake_spectators.gd) erzeugt für jede Figur eine Nah- und eine Fernansicht. Das gemeinsame [Godot-Skelett](tools/godot/spectator_rig.gd) hat 15 Knochen. Der Generator speichert neun Bewegungsabläufe mit je 97 Posen in `fan_poses.res`. Der [Shader](godot/landscape/spectator.gdshader) interpoliert die Posen und gewichtet an den Gelenken jeweils zwei Knochen. Die Schritte richten sich nach dem zurückgelegten Weg. Mit `godot --headless --path godot --script ../tools/godot/bake_spectators.gd` lassen sich die Modelle neu erzeugen.
 
 Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
@@ -277,5 +287,16 @@ Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 
 ![Der rote Kompakt 16V beschleunigt auf dem Waldkurs an Zuschauern vorbei. Im Bild stehen Rundenzeit, Gang, Tempo und Minikarte.](docs/spielbilder/schotterpiste.jpg)
 
 Jedes Rad tastet Höhe, Neigung und Belag einzeln ab. Ziehen die linken Räder beim Bremsen auf das lose Bankett, kann sich der Wagen eindrehen. An einer Kuppe kann er ganz abheben. Ein versetzter Treffer staucht die getroffene Karosseriezone und kann Spur, Bremswirkung oder Motorleistung verändern. **R** setzt dich mit dem vorhandenen Schaden zum letzten Checkpoint zurück. Ein neues Rennen beginnt mit repariertem Auto. [Karosserien vor und nach einem Aufprall](docs/aufprallvergleich.webp)
+
+**Nässe im Reifenmodell.** Der Einfluss des Wasserfilms wächst mit dem Tempo, wie die [FHWA für nasse Fahrbahnen beschreibt](https://highways.fhwa.dot.gov/safety/speed-management/guidelines-use-variable-speed-limit-systems-wet-weather/chapter-2-driver). Für den wechselnden Grip auf aufgeweichten Waldwegen diente der [Reifenbericht zur Rally GB](https://press.pirelli.com/pirelli-scorpion-k-to-provide-grip-in-all-conditions-on-rally-gb/) als Orientierung.
+
+Die Reifen und die Bodenmaterialien lesen dieselbe prozedurale Karte mit 54 m Kantenlänge. Die relative Wassertiefe reicht von 0 bis 1. Zwischen 6 und 32 m/s sinkt der Faktor für die kombinierte Längs- und Seitenhaftung auf nassem Asphalt von 0,86 auf 0,74. In der tiefsten Pfütze sinkt er von 0,80 auf 0,30. Auf nassem Schotter liegen die entsprechenden Bereiche bei 0,86 bis 0,79 und 0,75 bis 0,58. Das sind empirische Spielwerte. Die Karte bleibt während der Fahrt konstant. Wasserabfluss und die Strömung unter dem Reifen werden nicht simuliert.
+
+| Vollbremsung im Spiel von 80 auf 5 km/h | Trocken | Regen |
+| --- | ---: | ---: |
+| Asphalt | 28,53 m | 34,53 m |
+| Schotter | 33,81 m | 39,25 m |
+
+Messfahrt mit dem Gruppe-B-Wagen in Grundabstimmung auf ebener Fahrbahn, vierter Gang, 60 Physiktakte pro Sekunde. Reproduzierbar mit `godot --headless --path godot --script ../tools/godot/check_rain.gd`.
 
 

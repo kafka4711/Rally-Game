@@ -10,6 +10,7 @@ const BURSTS = 12
 const STEP = 0.065
 @onready var road = $Schieferkehre
 @onready var rig = $Wagen
+var water
 var twilight
 var lights
 var crowd
@@ -71,8 +72,15 @@ func build(original, daylight):
 	stones.instance_count = 4*BURSTS
 	$Splitt.multimesh = stones
 
+func set_rain(film_water):
+	water = film_water
+	trail.set_rain(water!=null)
+	$Splitt.visible = not water
+	crowd.set_rain(water!=null)
+	preload("res://weather/water_film.gd").dress(road,water)
+
 func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
-	if driver and driver.car.spec == spec: return
+	if driver and driver.car.spec == spec and driver.car.water == water: return
 	if hero: hero.free()
 	hero = scene.instantiate()
 	rig.add_child(hero)
@@ -85,6 +93,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 		wheels.append(hero.find_child("Wheel%d" % i))
 		pivots.append(hero.find_child("Pivot%d" % i))
 	driver = Driver.new(road,spec,surfaces)
+	driver.car.water = water
 	trail.wake.ground_at = driver.ground_at
 	paint_index = -1
 	wheel_angles.fill(0.0)
@@ -95,11 +104,14 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	remaining = 0.0
 	last_emission = -1
 	# Die Anfahrt vor dem ersten Bild mit denselben Eingaben und Reifenkräften durchfahren.
-	var steps = roundi(OPENING_SECONDS/Driver.STEP)
+	var steps = roundi((9.0 if water else OPENING_SECONDS)/Driver.STEP)
+	var opening_distance = 43.0 if spec.id=="compact" else 57.0
 	for i in steps:
 		simulate_step()
 		# Auch die Zuschauer reagieren schon vor dem ersten sichtbaren Bild.
-		if i%4==3 or i==steps-1: crowd.update((i%4+1)*Driver.STEP,driver.car)
+		var ready = water and driver.progress>=opening_distance
+		if i%4==3 or i==steps-1 or ready: crowd.update((i%4+1)*Driver.STEP,driver.car)
+		if ready: break
 	advance(0.0)
 
 func simulate_step():
@@ -114,7 +126,7 @@ func simulate_step():
 	trail.update(Driver.STEP,car)
 	simulation_time += Driver.STEP
 	var tick = floori(simulation_time/STEP)
-	if tick > last_emission:
+	if not water and tick > last_emission:
 		last_emission = tick
 		emit_gravel(tick % BURSTS)
 
@@ -136,7 +148,7 @@ func advance(dt):
 	crowd.update(interval,car)
 	lights.brake(car.brake_level > 0.05)
 	trail.update_clock(clock)
-	update_chips()
+	if not water: update_chips()
 	# Wagen und Kamerakran werden auf denselben Aufnahmezeitpunkt interpoliert.
 	var eye = rig.position+previous_arm.lerp(camera_arm,blend)
 	eye.y = maxf(eye.y,road.elevation(eye.x/S,eye.z/S)*S+1.4*S)

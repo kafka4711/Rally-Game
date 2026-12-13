@@ -1,4 +1,5 @@
 shader_type sky;
+uniform bool overcast = false;
 uniform bool twilight = false;
 uniform vec3 sun_direction = vec3(1.0,0.0,0.0);
 
@@ -41,6 +42,14 @@ void sky() {
 		dusk += vec3(1.0,0.59,0.19)*(halo+2.6*(1.0-smoothstep(0.009,0.012,separation)));
 		vec3 cloud_dusk = mix(vec3(0.16,0.14,0.25),vec3(0.94,0.45,0.31),lit*(0.17+0.83*west));
 		color = mix(dusk,cloud_dusk,layer*0.94);
+	}
+	if (overcast) {
+		float low = clouds(p*.72+vec2(2.4,-3.1));
+		float thickness = smoothstep(.27,.76,.58*mass+.42*low);
+		vec3 bank = mix(vec3(.68,.72,.76),vec3(.21,.25,.30),thickness);
+		bank += (lit-.55)*.17;
+		color = mix(vec3(.64,.68,.72),bank,smoothstep(.035,.38,up));
+		if (twilight) color *= vec3(.43,.45,.54);
 	}
 	#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	COLOR=color;

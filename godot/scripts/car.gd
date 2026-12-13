@@ -73,6 +73,13 @@ var travel = wheel_omega.duplicate()  # positiv beim Einfedern
 var preload_force = wheel_omega.duplicate()
 var spring_rate = wheel_omega.duplicate()
 var damping = wheel_omega.duplicate()
+var water:
+	set(value):
+		water = value
+		if not water: clear_water()
+var wheel_pool = Vector4.ZERO
+var grip_factor = Vector4.ONE
+var water_drag = Vector4.ZERO
 var wheel_surface: Array = [null,null,null,null]
 var support: float
 var contact_mask = 0
@@ -114,6 +121,7 @@ func reset(point, angle):
 	road_height.fill(0)
 	road_rate.fill(0)
 	wheel_surface.fill(null)
+	clear_water()
 	travel.fill(0)
 	landing_speed = 0
 	contact_mask = 0
@@ -156,6 +164,9 @@ func sample_road(course, dt):
 		road_slope[i] = Vector2(ground.x,ground.z)
 		heights[i] = height
 		wheel_surface[i] = course.surface_at_wheel(pos)
+		if water:
+			var local_speed = (Vector2(vx,vy)/SCALE+yaw_rate*(right*wheel_x[i]-front*wheel_y[i])).length()
+			wet_contact(i,pos,local_speed)
 		if dt > 0:
 			road_rate[i] = (height-road_height[i])/dt
 		else:
@@ -171,6 +182,29 @@ func sample_road(course, dt):
 		body_roll = -atan(bank)
 		update_loads()
 	return (road_slope[0]+road_slope[1]+road_slope[2]+road_slope[3])*0.25
+
+func clear_water():
+	wheel_pool = Vector4.ZERO
+	grip_factor = Vector4.ONE
+	water_drag = Vector4.ZERO
+
+# Empirische Näherung pro Reifen. Stehendes Wasser verringert vor allem
+# bei höherem Tempo die übertragbare Kraft und bremst einseitig im Wasser.
+func wet_contact(i,pos,local_speed):
+	var name = wheel_surface[i].name
+	var pool = water.sample(pos) if name=="Asphalt" or name=="Schotter" else 0.0
+	wheel_pool[i] = pool
+	var quick = smoothstep(6.0,32.0,local_speed)
+	match name:
+		"Asphalt":
+			grip_factor[i] = .86-.12*quick-pool*(.06+.38*quick)
+			water_drag[i] = .002+.034*quick*pool
+		"Schotter":
+			grip_factor[i] = .86-.07*quick-pool*(.11+.10*quick)
+			water_drag[i] = .012+pool*(.014+.022*quick)
+		_:
+			grip_factor[i] = .60 if name=="Wiese" else .70
+			water_drag[i] = .035
 
 func drive_on(course, dt, inputs, collide = Callable()):
 	var slope = sample_road(course,dt)
@@ -368,7 +402,7 @@ func step(h, inputs, surface, slope):
 	var w = (-vx * fy + vy * fx) / SCALE
 	var velocity = sqrt(u*u + w*w)
 	var front_grip = surface.mu
-	if wheel_surface[0] != null: front_grip = 0.5*(wheel_surface[0].mu+wheel_surface[1].mu)
+	if wheel_surface[0] != null: front_grip = 0.5*(wheel_surface[0].mu*grip_factor.x+wheel_surface[1].mu*grip_factor.y)
 	var limit = minf(s.maxSteer, atan(s.wheelbase * front_grip * G / maxf(u*u, 1)) + s.steerSlipMargin)
 	var steer_travel = atan2(w + yaw_rate * s.cgToFront, maxf(absf(u), 0.1))
 	var target = inputs.steer * limit
@@ -412,7 +446,7 @@ func step(h, inputs, surface, slope):
 		var vt = -vxp*d + vyp*c
 		var load_factor = clampf(1 - s.loadSensitivity * (wheel_load[i] / nominal_load - 1), 0.6, 1.2)
 		var material = surface if wheel_surface[i] == null else wheel_surface[i]
-		var grip = material.mu * load_factor * wheel_load[i] * (1-0.52*damage.wheel_wear[i])
+		var grip = material.mu * grip_factor[i] * load_factor * wheel_load[i] * (1-0.52*damage.wheel_wear[i])
 		# Implizite Raddrehzahl mit lokal geschätzter Reifensteifigkeit.
 		var omega = wheel_omega[i]
 		tire_force(i, omega, vl, vt, grip)
@@ -431,7 +465,7 @@ func step(h, inputs, surface, slope):
 		wheel_slide_speed[i] = Vector2(wheel_omega[i]*s.tireRadius-vl,vt).length()
 		if throttle > 0 and wheel_torque[i] != 0 and kappa > s.peakSlipRatio:
 			spin_amount = maxf(spin_amount, clampf((kappa - s.peakSlipRatio) / (3*s.peakSlipRatio), 0, 1))
-		var rolling = material.roll * wheel_load[i] * clampf(vl/0.3,-1,1)
+		var rolling = (material.roll+water_drag[i]) * wheel_load[i] * clampf(vl/0.3,-1,1)
 		var tx = (tire_fx-rolling) * c - tire_fy * d
 		var ty = (tire_fx-rolling) * d + tire_fy * c
 		var grade = slope if wheel_surface[i] == null else road_slope[i]
