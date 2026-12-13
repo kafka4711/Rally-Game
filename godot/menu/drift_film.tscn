@@ -1,8 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://menu/drift_film.gd" id="Film"]
 [ext_resource type="Script" path="res://menu/gravel_loop.gd" id="Road"]
-[ext_resource type="PackedScene" path="res://assets/groupB.scn" id="Car"]
 
 [ext_resource type="Script" path="res://scripts/effects.gd" id="Trail"]
 
@@ -31,9 +30,9 @@ script = ExtResource("Film")
 [node name="Schieferkehre" type="Node3D" parent="."]
 script = ExtResource("Road")
 
-[node name="GruppeB" parent="." instance=ExtResource("Car")]
+[node name="Wagen" type="Node3D" parent="."]
 
-[node name="Bodenkontakt" type="MeshInstance3D" parent="GruppeB"]
+[node name="Bodenkontakt" type="MeshInstance3D" parent="Wagen"]
 position = Vector3(0, 0.45, 0)
 mesh = SubResource("Underside")
 cast_shadow = 0

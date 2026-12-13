@@ -187,13 +187,13 @@ func select_car(id):
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
 ## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
 ## nur deren Lackfarbe gesetzt. texture: false blendet eine Folie (Textur des Lacks) aus.
-func apply_livery():
+func apply_livery(target = model):
 	var schemes = car.spec.get("liveries",[])
 	if schemes.is_empty(): return
 	var scheme = schemes[livery_index() % schemes.size()]
 	var colors = scheme.colors
 	var foil = scheme.get("texture",true)
-	for node in model.find_children("*","MeshInstance3D",true,false):
+	for node in target.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
 			if not mat or not colors.has(mat.resource_name): continue
@@ -321,7 +321,11 @@ func main_menu(selected = 0):
 		menu_film = MenuFilm.instantiate()
 		menu_film.position = Vector3(-26000,0,-26000)
 		add_child(menu_film)
-		menu_film.build($Track,Car.VEHICLES.data.groupB,course.data.surfaces,$WorldEnvironment.environment)
+		menu_film.build($Track,$WorldEnvironment.environment)
+	menu_film.select_vehicle(MODELS[car.spec.id],car.spec,course.data.surfaces)
+	if menu_film.paint_index != livery_index():
+		apply_livery(menu_film.hero)
+		menu_film.paint_index = livery_index()
 	menu_film.show()
 	$Sun.hide()
 	menu_film.lens.make_current()

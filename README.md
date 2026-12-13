@@ -8,7 +8,7 @@ Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle 
 
 ![Der weiß-gelbe Gruppe-B-Wagen driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
 
-*Die Schieferkehre im Hauptmenü. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp)
+*Dein Garagenwagen fährt die Schieferkehre im Hauptmenü mit seiner gewählten Lackierung und Abstimmung. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp)
 
 ## Losfahren
 
@@ -129,7 +129,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Lackierung in Weiß, Gelb und Grau
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
 - Die prozeduralen Pistentexturen verwenden ein gemeinsames Höhenfeld für Relief und Tangentenraum-Normalen. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
-- Reifenspuren und Staubwolken
+- Reifenspuren und aufsteigende Staubwolken, die sich gegenseitig abschatten. Die räumliche Dichtetextur wird mit einem eigenen prozeduralen Generator gebacken. [Generator](tools/godot/bake_dust_cells.gd) · [Lichtvergleich aus dem Spiel](docs/spielbilder/staub-eigenverschattung.jpg)
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
 - Rundenzeiten, Falschfahr-Warnung und Minikarte
