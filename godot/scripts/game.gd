@@ -405,6 +405,7 @@ func place_car(index):
 
 func reset_race():
 	tree_shower.clear()
+	for board in course.boards: board.reset()
 	car.damage.repair()
 	$Effects.clear()
 	place_car(3 if course==circuit else 0)
@@ -744,6 +745,7 @@ func _physics_process(dt):
 	if course==circuit:
 		scenery.update_posts(dt,car)
 		scenery.update_people(dt,car)
+	for board in course.boards: board.advance(course,dt)
 	if water: tree_shower.advance(dt)
 	$Effects.update(dt,car)
 	pose(dt)

@@ -14,6 +14,13 @@ func _init(track, model):
 		model.find_child(key).hide()
 	crowd = preload("res://landscape/spectators.gd").new(model,course.data.people,course.spectator_height)
 	people = crowd.people
+	# Die sechs Richtungstafeln der Schotterpiste stehen auf je zwei Stützen.
+	for index in range(241,265,4):
+		var sign_node = model.get_node("Teil%d"%index)
+		var pose = sign_node.transform
+		var board = course.sign_board(pose.origin,pose.basis.z,21.5/10.5,26.)
+		board.attach_node(sign_node)
+		for j in [1,2]: board.post(course,pose*sign_node.get_child(j).position)
 	poles = model.find_child("Posts").multimesh
 	caps = model.find_child("Caps").multimesh
 	for i in poles.instance_count: bases.append(poles.get_instance_transform(i))

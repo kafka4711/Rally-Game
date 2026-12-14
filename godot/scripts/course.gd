@@ -10,8 +10,15 @@ var record_id = "circuit"
 var points = PackedVector2Array()
 var heights: PackedFloat32Array
 var obstacles = {}
+var signs = {}
+var boards = []
 var surface_cells = {}
 const BUCKET = 128.0
+
+func sign_board(base,axis,height,mass):
+	var board = preload("res://scripts/breakaway_sign.gd").new(base,axis,height,mass)
+	boards.append(board)
+	return board
 
 func _init(load_circuit = true):
 	if not load_circuit: return
@@ -176,6 +183,11 @@ func circle_contact(car, obstacle):
 			normal = Vector2.DOWN if local.y-lo.y <= hi.y-local.y else Vector2.UP
 			distance = -gap.y
 		point = local+normal*distance
+	if not signs.is_empty():
+		var board = signs.get(Vector2(obstacle.x,obstacle.y))
+		if board:
+			board.hit(car,point,normal)
+			return
 	var correction = normal.rotated(car.heading)*(radius-distance)*car.SCALE
 	car.x += correction.x
 	car.y += correction.y

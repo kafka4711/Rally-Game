@@ -189,6 +189,10 @@ Der Grafiktest `tools/godot/check_dust_wake.gd` misst den Helligkeitsverlauf üb
 
 Auf derselben 260 Bilder langen Testfahrt mit allen Effekten betrug die mediane Bildzeit vor diesem Schritt 10,44 ms und danach 10,52 ms. Das 90. Perzentil lag bei 10,77 bzw. 11,16 ms (M5 Pro, Forward+, 1280 × 720, VSync aus).
 
+### Bewegliche Verkehrsschilder
+
+Die Stützen eines Schilds teilen sich einen Kollisionszustand. Beim ersten Kontakt verwendet das Schadensmodell die endliche Masse der Tafel samt Pfosten. Bei einem normalen Anprall bis 7 m/s klappt sie um, darüber löst sie sich und bewegt sich mit Drehimpuls, Schwerkraft, Luftwiderstand und gedämpften Bodenstößen. Die 14 kg für einfache Schilder, 26 kg für die Richtungstafeln der Schotterpiste und 38 kg für große Ortstafeln sind Spielannahmen. Ein Treffer löst kein zweites Mal aus. Erst ein Rennneustart richtet alle Schilder wieder auf.
+
 ### Luftperspektive
 
 Der [Tiefennebel von Godot 4.7](https://docs.godotengine.org/en/4.7/classes/class_environment.html#class-environment-property-fog-density) mischt mit wachsender Entfernung die Farbe des Himmels in die Landschaft. Dadurch verlieren entfernte Bäume und Hügel Kontrast. Das HUD bleibt klar. Diese Einstellung funktioniert auch im Profil Leistung. [Volumetrischer Nebel](https://docs.godotengine.org/en/4.7/tutorials/3d/volumetric_fog.html) bleibt für die Lichtstreuung in Forward+ auf der hohen Stufe zuständig.
