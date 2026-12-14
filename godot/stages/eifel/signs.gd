@@ -144,8 +144,9 @@ func install(stage):
 	for entry in [[171,"right"],[418,"left"],[595,"left"],[735,"70"],[830,"town"],
 			[859,"30"],[902,"pedestrian"],[1101,"end"],[1150,"exit"],
 			[1285,"right"],[1402,"right"],[1588,"left"],[1708,"right"],
-			[1885,"left"],[2150,"right"]]:
+			[1885,"left"],[2150,"right"],[2400,"right"],[2895,"left"],[3130,"right"],
+			[3440,"left"],[3720,"right"],[3970,"left"],[4100,"right"],[4340,"left"],[4895,"right"]]:
 		place(stage,entry[0],entry[1])
-	for entry in [[515,1],[945,-1],[1052,1],[1205,1],[1475,-1],[1660,1],[1780,-1],[1970,1]]:
+	for entry in [[515,1],[945,-1],[1052,1],[1205,1],[1475,-1],[1660,1],[1780,-1],[1970,1],[4050,1],[4210,-1],[4420,1],[4980,-1]]:
 		for j in 3:
 			place(stage,entry[0]+j*9,"bend_left" if entry[1]==1 else "bend_right",entry[1])

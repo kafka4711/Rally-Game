@@ -43,6 +43,10 @@ func run():
 		g.ui.select(g.catalog.entries.keys().find(stage))
 		g.handle_key(KEY_ENTER)
 		check(g.state=="tracks" and g.pending_track==stage and g.preview.visible,"Auswahl ohne Rennstart · "+stage)
+		if stage=="eifel":
+			g.ui.select(g.catalog.entries.size()+2)
+			g.handle_key(KEY_LEFT)
+			check(g.lap_count==2,"Rundenzahl vor dem Start wählbar")
 		g.ui.select(g.ui.buttons.size()-2)
 		g.handle_key(KEY_ENTER)
 		await g.iris.finished
@@ -71,22 +75,28 @@ func run():
 			max_error = maxf(max_error,c.nearest(p.x,p.y).y)
 			var y = c.height_at(p.x,p.y)/c.SCALE
 			if not is_finite(y) or y < c.meta.start_m-80 or y > c.meta.finish_m+80: failed = true
-		check(max_error < 0.1 and c.direction(end) == c.direction(end-1),"Mittellinie und offene Zielrichtung")
+		if c.open_stage:
+			check(max_error < .1 and c.direction(end)==c.direction(end-1),"Mittellinie und offene Zielrichtung")
+		else:
+			check(max_error < .1 and absf(c.points[end].distance_to(c.points[0])/c.SCALE-5.)<.1 and absf(angle_difference(c.direction(end),c.direction(0)))<.02,"Geschlossener Rundkurs ohne Richtungssprung")
 		check(c.surface(c.nearest(c.points[2].x,c.points[2].y)).name == ("Asphalt" if stage=="maryhill" else "Schotter"),"Belag passt zur Beschreibung")
 		if stage=="eifel": check_eifel(c)
 		check_pacenotes(stage)
 		# Die vollständige Strecke segmentweise durch die reale Tor- und Ergebnislogik fahren.
 		g.state = "racing"
-		for i in range(1,c.points.size()):
+		var count = 1 if c.open_stage else g.lap_count
+		var segments = c.points.size()-1 if c.open_stage else c.points.size()
+		for step in range(1,count*segments+1):
+			var i = step%c.points.size()
 			var p = c.points[i]
 			g.elapsed += 0.42
 			g.car.x = p.x
 			g.car.y = p.y
 			g.car.z = c.height_at(p.x,p.y)
-			g.ghost.record(g.elapsed,g.car)
+			g.ghost.record(g.elapsed-g.lap_start,g.car)
 			g.stage_progress(c.points[i-1],p)
 		times[stage] = g.elapsed
-		check(g.state == "finished" and g.laps.size() == 1 and g.next_checkpoint == c.data.checkpoints.size(),"Alle Tore bis ins Ziel · "+stage)
+		check(g.state == "finished" and g.laps.size() == count and g.splits.size()==count*c.data.checkpoints.size() and g.next_checkpoint == c.data.checkpoints.size(),"Alle Tore bis ins Ziel · "+stage)
 		check(is_equal_approx(g.record("best_race"),g.elapsed) and g.ghost.best != null,"Prüfungsrekord und Geist gespeichert")
 		g.main_menu()
 		await g.menu_action("garage")
@@ -100,7 +110,7 @@ func run():
 		check(g.landscape.visible and not g.get_node("Track").visible and g.camera.environment == g.stage_environment,"Garage kehrt zur aktiven Landschaft zurück")
 	g.free()
 	open_game()
-	check(g.course.id == "eifel" and is_equal_approx(g.record("best_race"),times.eifel),"Auswahl und Bestzeit nach Neustart")
+	check(g.course.id == "eifel" and g.lap_count==2 and is_equal_approx(g.record("best_race"),times.eifel),"Auswahl und Bestzeit nach Neustart")
 	g.select_course("maryhill")
 	check(is_equal_approx(g.record("best_race"),times.maryhill) and is_equal_approx(g.ghost.best.time,times.maryhill),"Rekord und Geist zwischen Strecken getrennt")
 	g.select_course("circuit")
@@ -183,6 +193,9 @@ func check_pacenotes(stage):
 	var again = notes.update(0,25.0,0.1)
 	var texts = " ".join(notes.calls.map(func(c): return c.text))
 	print("Aufschrieb ",stage," · ",notes.calls.size()," Ansagen · ",texts.left(160))
+	if notes.closed:
+		check(stage=="eifel" and ordered and notes.said.size()>=notes.calls.size()-1,"Umlaufender Aufschrieb in der Eifel")
+		return
 	check(not notes.closed and notes.calls.size() > 10 and ordered and notes.said.size() == notes.calls.size() and again == ""
 		and not notes.calls[-1].text.ends_with("0"),"Beifahrer-Aufschrieb der Bergprüfung · "+stage)
 
@@ -190,7 +203,7 @@ func cleanup():
 	var stages = g.catalog.entries.keys()
 	g.free()
 	for id in stages:
-		var file = path.get_basename()+"_ghost_"+id+"_groupB.dat"
+		var file = path.get_basename()+"_ghost_"+("eifel_ring" if id=="eifel" else id)+"_groupB.dat"
 		if FileAccess.file_exists(file): DirAccess.remove_absolute(file)
 	DirAccess.remove_absolute(path)
 	quit(1 if failed else 0)
@@ -199,6 +212,7 @@ func cleanup():
 func drive(id):
 	await g.menu_action("tracks")
 	await g.menu_action("stage/"+id)
+	if id=="eifel": g.change_laps(-1)
 	await g.menu_action("start")
 	var c = g.course
 	var step = 1.0/30
@@ -207,9 +221,9 @@ func drive(id):
 	for _tick in 140000:
 		var car = g.car
 		var m = c.nearest(car.x,car.y)
-		var aim_i = mini(int(m.x)+2,c.points.size()-1)
+		var aim_i = mini(int(m.x)+2,c.points.size()-1) if c.open_stage else (int(m.x)+2)%c.points.size()
 		var aim = c.points[aim_i]
-		if aim_i == c.points.size()-1: aim += Vector2.from_angle(c.direction(aim_i))*35
+		if c.open_stage and aim_i == c.points.size()-1: aim += Vector2.from_angle(c.direction(aim_i))*35
 		var steer = angle_difference(car.heading,(aim-Vector2(car.x,car.y)).angle())
 		var bend = absf(angle_difference(c.direction(int(m.x)),c.direction(int(m.x)+4)))
 		var target = clampf(14.5/(1+2.5*bend),3.7,14.5)*c.SCALE

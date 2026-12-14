@@ -211,7 +211,7 @@ func set_weather(mode: int):
 	car.water = water
 	if mode==Weather.RAIN: bodywork.bind_wheels(wheels)
 	$Effects.set_precipitation(water)
-	place_car(0 if course.open_stage else 3)
+	place_car(3 if course==circuit else 0)
 	scenery.crowd.set_rain(mode==Weather.RAIN)
 	WaterFilm.dress($Track,water,circuit)
 	forest_cover.ridge.visible = not on
@@ -332,8 +332,8 @@ func select_course(track_id, feedback = Callable()):
 			WaterFilm.dress(landscape,water,course)
 			if landscape.ridge: landscape.ridge.hide()
 	tree_shower.bind(landscape if landscape else forest_cover)
-	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
-	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
+	$Effects.project_ground = Callable() if landscape else circuit.rendered_ground
+	$Effects.wake.ground_at = course.ground_at if landscape else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
 	show_course()
 	ghost.setup(course,save_path,WEATHER_KEYS[weather])
@@ -341,10 +341,10 @@ func select_course(track_id, feedback = Callable()):
 	ui.setup(course)
 
 func show_course():
-	$Track.visible = not course.open_stage
+	$Track.visible = course==circuit
 	if landscape: landscape.show()
 	camera.environment = stage_environment
-	camera.far = 170000 if course.open_stage else 9000
+	camera.far = 170000 if landscape else 9000
 
 func time_label():
 	return "Tageszeit     ‹  %s  ›" % ("Dämmerung" if dusk else "Tag")
@@ -407,8 +407,8 @@ func reset_race():
 	tree_shower.clear()
 	car.damage.repair()
 	$Effects.clear()
-	place_car(0 if course.open_stage else 3)
-	if not course.open_stage: scenery.reset()
+	place_car(3 if course==circuit else 0)
+	if course==circuit: scenery.reset()
 	ghost.start_lap()
 	laps.clear()
 	splits.clear()
@@ -607,7 +607,7 @@ func record(key):
 	return save_data.get_value(record_section(),record_key(key),0.0)
 
 func record_section():
-	var section = course.id+"/"+car.spec.id if course.open_stage else car.spec.id
+	var section = course.record_id+"/"+car.spec.id if landscape else car.spec.id
 	return section+"/"+WEATHER_KEYS[weather] if water else section
 
 func _input(event):
@@ -705,7 +705,7 @@ func handle_key(key):
 		if key in [KEY_UP,KEY_W]: ui.select(ui.selected-1)
 		elif key in [KEY_DOWN,KEY_S]: ui.select(ui.selected+1)
 		elif key in [KEY_ENTER,KEY_KP_ENTER]: ui.confirm()
-	elif state == "racing" and key == KEY_R: place_car(last_checkpoint if course.open_stage else (last_checkpoint+2)%course.points.size())
+	elif state == "racing" and key == KEY_R: place_car(last_checkpoint if landscape else (last_checkpoint+2)%course.points.size())
 	elif key == KEY_E: shift(1)
 	elif key == KEY_Q: shift(-1)
 
@@ -724,7 +724,7 @@ func _physics_process(dt):
 		return
 	if state in ["menu","updates"]: return
 	if state == "tracks":
-		if not course.open_stage: scenery.update_people(dt,car)
+		if course==circuit: scenery.update_people(dt,car)
 		return
 	if state == "finished": return
 	if state == "countdown":
@@ -741,7 +741,7 @@ func _physics_process(dt):
 	if racing: car.drive_on(course,dt,inputs,course.collide)
 	surface = course.data.surfaces.air if car.airborne else course.surface(near)
 	landing_shake = maxf(landing_shake*exp(-6*dt),clampf(car.landing_speed*Car.SCALE/150,0,1.5))
-	if not course.open_stage:
+	if course==circuit:
 		scenery.update_posts(dt,car)
 		scenery.update_people(dt,car)
 	if water: tree_shower.advance(dt)
@@ -850,7 +850,7 @@ func _process(dt):
 	if state in ["countdown","racing","finished"]:
 		if not iris.busy:
 			motion.draw(self,1.0 if state == "finished" else Engine.get_physics_interpolation_fraction())
-		var habitat = landscape if course.open_stage else forest_cover
+		var habitat = landscape if landscape else forest_cover
 		habitat.bend_grass(model.global_position,car.heading,Vector2(car.vx,car.vy).length()/Car.SCALE)
 		ghost_time = maxf(0,ghost_time-(1.0-motion.fraction)*motion.tick_seconds)
 	ghost.show_at(ghost_time,state in ["countdown","racing"],car,dt)

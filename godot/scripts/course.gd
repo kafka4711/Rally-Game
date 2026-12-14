@@ -6,6 +6,7 @@ const DATA = preload("res://assets/course.json")
 var data: Dictionary = DATA.data
 var id = "circuit"
 var open_stage = false
+var record_id = "circuit"
 var points = PackedVector2Array()
 var heights: PackedFloat32Array
 var obstacles = {}

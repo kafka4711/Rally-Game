@@ -4,7 +4,7 @@ extends SceneTree
 const SAMPLES = [
 	["circuit",0.30,"wald"],["maryhill",0.62,"steppe"],
 	["pikes_peak",0.10,"bergwald"],["pikes_peak",0.79,"gipfel"],
-	["eifel",410./2400.,"feldweg"],["eifel",905./2400.,"muehlenbach"],["eifel",1510./2400.,"mischwald"]]
+	["eifel",410./5200.,"feldweg"],["eifel",905./5200.,"muehlenbach"],["eifel",1510./5200.,"mischwald"]]
 
 func _initialize():
 	call_deferred("capture")
@@ -30,7 +30,8 @@ func capture():
 		await game.menu_action("stage/"+sample[0])
 		await game.menu_action("start")
 		game.state = "racing"
-		game.place_car(roundi((game.course.points.size()-1)*sample[1]))
+		var count = game.course.points.size()
+		game.place_car(roundi((count-1 if game.course.open_stage else count)*sample[1]))
 		game.message("",0)
 		game.ui.set_hud(false)
 		for frame in 18: await process_frame

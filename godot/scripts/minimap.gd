@@ -14,7 +14,7 @@ func setup(track):
 	asphalt.clear()
 	course = track
 	var bounds = Rect2(Vector2.ZERO,Vector2(course.data.width,course.data.height))
-	if course.open_stage:
+	if course.id!="circuit":
 		bounds = Rect2(course.points[0],Vector2.ZERO)
 		for p in course.points: bounds = bounds.expand(p)
 	origin = bounds.position

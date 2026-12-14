@@ -20,7 +20,8 @@ func _init(description):
 	id = meta.id
 	# Die engen Dorfkurven enthalten zehnmal mehr Straßenquerschnitte je Meter.
 	if id == "eifel": terrain_cell_size = 10.0*SCALE
-	open_stage = true
+	open_stage = not meta.get("circuit",false)
+	record_id = meta.get("record_id",id)
 	var source = load("res://stages/%s_mesh.json" % id).data
 	var scale_up = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),Vector3.ZERO)
 	vertices = scale_up*unpack(source.xyz).to_vector3_array()
@@ -35,8 +36,10 @@ func _init(description):
 	if meta.has("asphalt_segments"):
 		for i in range(int(meta.asphalt_segments[0]),int(meta.asphalt_segments[1])):
 			data.asphalt[i] = true
-	for i in points.size()-1:
-		index_bounds(road_cells,points[i].min(points[i+1])-Vector2.ONE*CELL,points[i].max(points[i+1])+Vector2.ONE*CELL,i)
+	var segments = points.size()-1 if open_stage else points.size()
+	for i in segments:
+		var end = points[(i+1)%points.size()]
+		index_bounds(road_cells,points[i].min(end)-Vector2.ONE*CELL,points[i].max(end)+Vector2.ONE*CELL,i)
 	var last = 0
 	var heading_at_gate = direction(0)
 	for i in range(1,points.size()-2):
@@ -81,26 +84,27 @@ func ground_at(x,z):
 	return Vector3(0,meta.start_m*SCALE,0)
 
 func direction(index):
+	if not open_stage: return super.direction(posmod(index,points.size()))
 	var i = clampi(index,0,points.size()-2)
 	return (points[i+1]-points[i]).angle()
 
 func nearest(x,z):
 	var pos = Vector2(x,z)
 	var candidates = road_cells.get(Vector2i(floori(x/CELL),floori(z/CELL)))
-	if candidates == null: candidates = range(points.size()-1)
+	if candidates == null: candidates = range(points.size()-1 if open_stage else points.size())
 	var best = INF
 	var progress = 0.0
 	for i in candidates:
-		var delta = points[i+1]-points[i]
+		var delta = points[(i+1)%points.size()]-points[i]
 		var t = (pos-points[i]).dot(delta)/delta.length_squared()
-		var approach = -30*SCALE/delta.length() if i == 0 else 0.0
-		var runout = 1+30*SCALE/delta.length() if i == points.size()-2 else 1.0
+		var approach = -30*SCALE/delta.length() if open_stage and i == 0 else 0.0
+		var runout = 1+30*SCALE/delta.length() if open_stage and i == points.size()-2 else 1.0
 		t = clampf(t,approach,runout)
 		var d = pos.distance_squared_to(points[i]+t*delta)
 		if d < best:
 			best = d
 			progress = i+clampf(t,0,1)
-	return Vector2(progress,sqrt(best))
+	return Vector2(0.0 if progress>=points.size() else progress,sqrt(best))
 
 func surface_at_wheel(pos):
 	if not road_cells.has(Vector2i((pos/CELL).floor())): return data.surfaces.grass

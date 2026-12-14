@@ -28,7 +28,7 @@ Die durchgehende Mittellinie stammt aus den TIGER/Line-Straßendaten für El Pas
 
 ### Eifel · Mühlenbach
 
-Die 2,40 km lange Prüfung ist frei entworfen. Die [Bilder der EifelSchleife am Freilinger See](https://www.ahrtal.com/de/touren/eifelschleife-freilinger-see-gemein/tour.html) gaben die Idee für den Feldweg zwischen Getreide und Wald. Für Fachwerk, helle Putzflächen, Fensterläden und dunkle Dächer dienten die [Ortsansichten von Monreal](https://www.eifel.info/en/pois/monreal-die-fachwerkidylle-im-romantischen-elztal) als Orientierung. Alle Modelle und Texturen entstanden im Projekt. Die Fotos sind ausschließlich Sichtreferenzen.
+Die 5,20 km lange Runde ist frei entworfen. Die [Bilder der EifelSchleife am Freilinger See](https://www.ahrtal.com/de/touren/eifelschleife-freilinger-see-gemein/tour.html) gaben die Idee für den Feldweg zwischen Getreide und Wald. Für Fachwerk, helle Putzflächen, Fensterläden und dunkle Dächer dienten die [Ortsansichten von Monreal](https://www.eifel.info/en/pois/monreal-die-fachwerkidylle-im-romantischen-elztal) als Orientierung. Alle Modelle und Texturen entstanden im Projekt. Die Fotos sind ausschließlich Sichtreferenzen.
 
 | Abschnitt | Verlauf |
 | --- | --- |
@@ -36,7 +36,8 @@ Die 2,40 km lange Prüfung ist frei entworfen. Die [Bilder der EifelSchleife am 
 | 830–1.150 m | Asphalt durch Mühlenbach mit zwei Kurven, Kapelle, Höfen und beidseitigen Bürgersteigen |
 | 1.150–1.410 m | Linksbogen und Anstieg auf Schotter |
 | 1.410–1.950 m | Mischwald mit mehreren kurzen Richtungswechseln |
-| 1.950–2.400 m | Offener Anstieg zum Ziel auf 506 m Spielhöhe |
+| 1.950–2.400 m | Offener Anstieg auf 506 m Spielhöhe |
+| 2.400–5.200 m | Südschleife über den Kamm, durch ein zweites Waldstück und über Felder zur Startlinie |
 
 Zum Neubau in der Python-Umgebung aus dem folgenden Abschnitt genügen diese Befehle. Die fertigen Ressourcen sind im Projekt enthalten und das Spiel läuft offline.
 
@@ -46,11 +47,11 @@ godot --headless --editor --path godot --import
 godot --headless --path godot --script ../tools/godot/check_stages.gd -- --fahren eifel
 ```
 
-1. In `tools/stages/eifel.py` beschreibt `BENDS` jeden Bogen durch Anfang, Ende und neue Richtung. Die Richtung wechselt entlang eines halben Kosinusbogens. `PROFILE` liefert die Höhen für einen kubischen Spline. Die Zeitnahme umfasst 480 Abschnitte zu fünf Metern, dazu kommen je 30 m Vor- und Auslauf. In den beiden Dorfkurven interpoliert ein kubischer Hermite-Spline die Achse mit ihren Tangenten. Fahrgitter und Bordsteine erhalten dort alle 50 cm einen gemeinsamen Querschnitt. Streckenpunkte, Tore und Geister bleiben im ursprünglichen Raster.
+1. In `tools/stages/eifel.py` beschreibt `BENDS` jeden Bogen durch Anfang, Ende und neue Richtung. Die Richtung wechselt entlang eines halben Kosinusbogens. `PROFILE` liefert die Höhen für einen kubischen Spline. Die Südschleife folgt den Stützpunkten in `guides`. Ein kubischer Spline übernimmt die Tangente an beiden Anschlüssen und wird nach Bogenlänge abgetastet. Das zyklische Höhenprofil schließt die 1.040 Abschnitte zu je etwa fünf Metern. Die Startposition ist nur in der Vorschau doppelt enthalten. In den beiden Dorfkurven interpoliert ein kubischer Hermite-Spline die Achse mit ihren Tangenten. Fahrgitter und Bordsteine erhalten dort alle 50 cm einen gemeinsamen Querschnitt. Streckenpunkte, Tore und Geister bleiben im ursprünglichen Raster.
 2. Die Fahrbahn ist 5,30 m breit. Das Gelände übernimmt die Randpunkte des Straßenquerschnitts. Die fünf Indexlisten enthalten Gelände, loses Bankett, Schotter, Asphalt und Bürgersteig. Die Ortsgrenzen in `VILLAGE` steuern auch `asphalt_segments` für Reifen, Minikarte und Beifahrer. Der 1,25 m breite Seitenstreifen umfasst Rinne, Bord und Pflaster. Am Bord steigen Gelände und Radkontakt um 12 cm, an Einfahrten um 2 cm.
 3. `godot/stages/eifel/countryside.gd` setzt die Modelle nach Entfernung vom Start und seitlichem Abstand zur Achse. Positive Abstände liegen rechts in Fahrtrichtung. `farm.gd` erzeugt die Gebäudeteile und die Hofausstattung. `signs.gd` baut die Tafeln und Piktogramme aus Polygonen. Die Verkehrsschilder dienen der Orientierung. Für die Wertung gelten die Kontrolltore. Die Straße und ihre Objekte verwenden dieselbe Skala von 10,5 Einheiten pro Meter.
 4. Der Zufallsstartwert hält die Bepflanzung stabil. Die Nahreihen des Getreides verwenden eine selbst erzeugte Ährentextur. Bei großen Abständen übernimmt der Boden die Farbe der jeweiligen Parzelle. Die Bäume nutzen das bestehende LOD-System. Die Dorflichter leuchten bei Dämmerung und werden in der Entfernung ausgeblendet.
-5. Nach Änderungen an den Bögen auch Schildausrichtung, Gebäudeabstände und Hofzufahrten prüfen. Für das Menübild die Spielansicht bei 905 m aus `capture_landscapes.gd` als `godot/stages/eifel.jpg` ablegen. Bei Änderungen des Streckenverlaufs, die alte Geister ungültig machen, eine neue ID vergeben.
+5. Nach Änderungen an den Bögen auch Schildausrichtung, Gebäudeabstände und Hofzufahrten prüfen. Für das Menübild die Spielansicht bei 905 m aus `capture_landscapes.gd` als `godot/stages/eifel.jpg` ablegen. Bei Änderungen des Streckenverlaufs, die alte Geister ungültig machen, eine neue `record_id` vergeben. Der Rundkurs verwendet `eifel_ring`, damit Bestzeiten und Geister der offenen Prüfung getrennt bleiben.
 
 #### Verwitterung der Dorfobjekte
 

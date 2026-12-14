@@ -36,7 +36,7 @@ static func dress(parent, course, enabled):
 			var ground: Vector3
 			if not course:
 				ground = Vector3(0,parent.spectator_ground(center.x,center.y),0)
-			elif open:
+			elif course.id!="circuit":
 				ground = course.ground_at(center.x,center.y)
 			else:
 				ground = course.rendered_ground(center.x,center.y)
