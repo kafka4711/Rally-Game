@@ -28,6 +28,7 @@ func capture():
 	for sample in SAMPLES:
 		await game.menu_action("tracks")
 		await game.menu_action("stage/"+sample[0])
+		await game.menu_action("start")
 		game.state = "racing"
 		game.place_car(roundi((game.course.points.size()-1)*sample[1]))
 		game.message("",0)

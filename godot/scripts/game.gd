@@ -24,7 +24,8 @@ const Controls = preload("res://scripts/controls.gd")
 const Pacenotes = preload("res://scripts/pacenotes.gd")
 const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
 	"wrc":preload("res://assets/wrc.scn"), "wrc27":preload("res://assets/wrc27.scn")}
-const TOTAL_LAPS = 3
+const DEFAULT_LAPS = 3
+const MAX_LAPS = 99
 const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
 const FOV = [62.0,62.0,72.0,66.0]
@@ -92,6 +93,11 @@ var previous_disable_3d = false
 var countdown: float
 var elapsed = 0.0
 var laps = []
+var lap_count = DEFAULT_LAPS
+var pending_track = "circuit"
+var splits = []
+var distance_m = 0.0
+var max_kmh = 0.0
 var lap_start = 0.0
 var next_checkpoint = 0
 var last_checkpoint = 0
@@ -169,6 +175,7 @@ func prepare_menu(feedback = Callable()):
 	ui.hint_provider = service.hint
 	ui.action.connect(menu_action)
 	catalog = Catalog.new(circuit)
+	lap_count = clampi(int(save_data.get_value("rennen","runden",DEFAULT_LAPS)),1,MAX_LAPS)
 	ui.root.add_child(preview)
 	preview.hide()
 	ui.selection_changed.connect(preview_track)
@@ -352,22 +359,39 @@ func cycle_weather(direction):
 	persist()
 	ui.buttons[catalog.entries.size()+1].text = weather_label()
 
+func lap_label():
+	return "1 Runde" if lap_count == 1 else "%d Runden" % lap_count
+
 func track_menu():
 	state = "tracks"
 	lights.set_active(dusk)
+	pending_track = course.id
+	track_choices(catalog.entries.keys().find(course.id))
+
+func track_choices(focus):
 	var entries = []
 	for track_id in catalog.entries:
-		entries.append(["stage/"+track_id,catalog.entries[track_id].title])
+		var mark = "✓   " if track_id == pending_track else "      "
+		entries.append(["stage/"+track_id,mark+catalog.entries[track_id].title])
 	entries.append(["daytime",time_label()])
 	entries.append(["weather",weather_label()])
+	if catalog.entries[pending_track].get("circuit",false):
+		entries.append(["laps","Distanz    "+lap_label(),"fewer","more",lap_count>1,lap_count<MAX_LAPS])
+	entries.append(["start","Rennen starten"])
 	entries.append(["main","Zurück"])
-	ui.menu("STRECKENAUSWAHL","Prüfung wählen und starten",entries,"",catalog.entries.keys().find(course.id))
+	ui.menu("STRECKENAUSWAHL","Strecke wählen und Rennen einrichten",entries,"",focus)
+
+func change_laps(step):
+	if not catalog.entries[pending_track].get("circuit",false): return
+	lap_count = clampi(lap_count+step,1,MAX_LAPS)
+	save_data.set_value("rennen","runden",lap_count)
+	persist()
+	track_choices(catalog.entries.size()+2)
 
 func preview_track(action):
 	if state != "tracks": return
-	if action.begins_with("stage/"):
-		preview.show_entry(catalog.entries[action.get_slice("/",1)])
-	else: preview.hide()
+	var id = action.get_slice("/",1) if action.begins_with("stage/") else pending_track
+	preview.show_entry(catalog.entries[id],lap_label())
 
 func place_car(index):
 	pacenotes.sync(index)
@@ -387,6 +411,10 @@ func reset_race():
 	if not course.open_stage: scenery.reset()
 	ghost.start_lap()
 	laps.clear()
+	splits.clear()
+	distance_m = 0.0
+	max_kmh = 0.0
+	ui.results.hide()
 	last_checkpoint = 0
 	next_checkpoint = 0
 	elapsed = 0
@@ -421,7 +449,7 @@ func main_menu(selected = 0):
 	reset_race()
 	ui.set_hud(false)
 	var kind = catalog.entries[course.id].get("kind","Bergprüfung")
-	var title = catalog.entries[course.id].title+(" · "+kind if course.open_stage else " · 3 Runden")
+	var title = catalog.entries[course.id].title+(" · "+kind if course.open_stage else " · "+lap_label())
 	if dusk: title += " · Dämmerung"
 	if water: title += " · "+WEATHER_NAMES[weather]
 	var entries = MAIN.duplicate()
@@ -514,6 +542,12 @@ func menu_action(id):
 				page.body.appendChild(notice)
 			get_tree().quit()
 		"drive": await iris.travel(start_race)
+		"start":
+			if state == "tracks": await iris.travel(start_stage.bind(pending_track))
+		"laps","more","fewer":
+			if state == "tracks": change_laps(-1 if id=="fewer" else 1)
+		"prev","next":
+			if state == "finished": ui.results.turn(-1 if id=="prev" else 1)
 		"main":
 			var selected = 1 if state == "garage" else (3 if state == "tracks" else 0)
 			await iris.travel(main_menu.bind(selected))
@@ -526,6 +560,7 @@ func menu_action(id):
 			persist()
 			ui.buttons[catalog.entries.size()].text = time_label()
 		"tracks":
+			ui.results.hide()
 			if state == "menu": await iris.travel(track_menu)
 			else: track_menu()
 		"garage": await iris.travel(enter_garage)
@@ -544,8 +579,8 @@ func menu_action(id):
 		_:
 			if state == "garage": service.action(id)
 			elif state == "tracks" and id.begins_with("stage/"):
-				var track_id = id.get_slice("/",1)
-				await iris.travel(start_stage.bind(track_id))
+				pending_track = id.get_slice("/",1)
+				track_choices(catalog.entries.size())
 
 func start_stage(track_id):
 	await select_course(track_id,stage_feedback)
@@ -562,8 +597,14 @@ func persist():
 	message("Spielstand konnte nicht gespeichert werden.",3)
 	return false
 
+func record_key(key):
+	# Der bisherige Schlüssel gilt weiterhin für drei Runden und offene Prüfungen.
+	if key=="best_race" and not course.open_stage and lap_count!=DEFAULT_LAPS:
+		return "best_race_%d" % lap_count
+	return key
+
 func record(key):
-	return save_data.get_value(record_section(),key,0.0)
+	return save_data.get_value(record_section(),record_key(key),0.0)
 
 func record_section():
 	var section = course.id+"/"+car.spec.id if course.open_stage else car.spec.id
@@ -654,6 +695,10 @@ func handle_key(key):
 		var action = ui.buttons[ui.selected].get_meta("action")
 		if action=="weather": cycle_weather(-1 if key in [KEY_LEFT,KEY_A] else 1)
 		elif action=="daytime": menu_action(action)
+		elif action=="laps": change_laps(-1 if key in [KEY_LEFT,KEY_A] else 1)
+	elif state == "finished" and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
+		ui.results.turn(-1 if key in [KEY_LEFT,KEY_A] else 1)
+	elif state == "finished" and key == KEY_ESCAPE: menu_action("main")
 	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
 	elif state == "updates" and key == KEY_ESCAPE: updater.back()
 	elif state in ["menu","paused","finished","tracks","updates"]:
@@ -705,8 +750,11 @@ func _physics_process(dt):
 	if racing:
 		ghost.record(elapsed-lap_start,car)
 		var after = course.nearest(car.x,car.y)
-		if course.open_stage: stage_progress(before,Vector2(car.x,car.y))
-		else: progress(after)
+		var metres_per_second = car.speed/Car.SCALE
+		distance_m += metres_per_second*dt
+		max_kmh = maxf(max_kmh,metres_per_second*3.6)
+		stage_progress(before,Vector2(car.x,car.y))
+		if state=="finished": return
 		var call = pacenotes.update(int(after.x),car.speed/Car.SCALE,dt)
 		if call: announce(call)
 		var forward = Vector2.from_angle(course.direction(int(after.x)))
@@ -733,61 +781,42 @@ func german_voice():
 	return voices[0] if not voices.is_empty() else ""
 
 func stage_progress(before, after):
+	if state != "racing": return
 	var gates = course.data.checkpoints
-	var target = int(gates[next_checkpoint]) if next_checkpoint < gates.size() else course.points.size()-1
+	var target = course.points.size()-1 if course.open_stage else 0
+	if next_checkpoint < gates.size(): target = int(gates[next_checkpoint])
 	if not course.crosses_gate(before,after,target): return
 	last_checkpoint = target
 	if next_checkpoint < gates.size():
+		splits.append(elapsed-lap_start)
 		next_checkpoint += 1
-		if next_checkpoint%10 == 0: message("Zwischenzeit   "+ui.time_text(elapsed),1.2)
-		return
-	laps.append(elapsed)
-	ghost.finish_lap(elapsed,car)
-	finish()
-
-func progress(near):
-	if near.y >= course.data.roadWidth: return
-	var gates = course.data.checkpoints
-	var target = int(gates[next_checkpoint]) if next_checkpoint < gates.size() else 0
-	if posmod(int(near.x)-target,course.points.size()) >= 20: return
-	last_checkpoint = target
-	if next_checkpoint < gates.size():
-		next_checkpoint += 1
-		message("Checkpoint %d/%d" % [next_checkpoint,gates.size()],1)
+		message("CP %d/%d   ·   %s" % [next_checkpoint,gates.size(),ui.time_text(splits.back())],1)
 		return
 	laps.append(elapsed-lap_start)
 	ghost.finish_lap(laps.back(),car)
+	if course.open_stage or laps.size() >= lap_count:
+		finish()
+		return
 	lap_start = elapsed
 	next_checkpoint = 0
-	if laps.size() == TOTAL_LAPS:
-		finish()
-	else:
-		var title = "Letzte Runde!" if laps.size() == TOTAL_LAPS-1 else "Runde %d" % (laps.size()+1)
-		message("%s   %s" % [title,ui.time_text(laps.back())],1.8)
+	var title = "Letzte Runde!" if laps.size() == lap_count-1 else "Runde %d" % (laps.size()+1)
+	message("%s   %s" % [title,ui.time_text(laps.back())],1.8)
 
 func finish():
 	state = "finished"
+	car.stop()
+	pose(0)
+	$Sound.silence()
 	var fastest = laps.min()
-	var new_record = record("best_race") <= 0 or elapsed < record("best_race")
-	if new_record: save_data.set_value(record_section(),"best_race",elapsed)
+	var previous = record("best_race")
+	if previous <= 0 or elapsed < previous:
+		save_data.set_value(record_section(),record_key("best_race"),elapsed)
 	if record("best_lap") <= 0 or fastest < record("best_lap"):
 		save_data.set_value(record_section(),"best_lap",fastest)
 	message("",0)
 	persist()
-	var rows = PackedStringArray()
-	if course.open_stage:
-		var result = "Prüfungsbestzeit   "+ui.record_text(record("best_race"))
-		if new_record: result += "\nNeue Bestzeit!"
-		ui.set_hud(false)
-		ui.menu("ZIEL!",catalog.entries[course.id].title,[["drive","Erneut starten"],["tracks","Streckenauswahl"],["main","Hauptmenü"]],"Zeit   "+ui.time_text(elapsed)+"\n"+result)
-		return
-	for i in laps.size():
-		rows.append("Runde %d     %s%s" % [i+1,ui.time_text(laps[i]),"   ★" if laps[i] == fastest else ""])
-	rows.append("\nRekord Rennen   "+ui.record_text(record("best_race")))
-	rows.append("Rekord Runde     "+ui.record_text(record("best_lap")))
-	if new_record: rows.append("Neuer Streckenrekord!")
 	ui.set_hud(false)
-	ui.menu("ZIEL!","Gesamtzeit   "+ui.time_text(elapsed),[["drive","Neues Rennen"],["main","Hauptmenü"]],"\n".join(rows))
+	ui.show_result(self,previous)
 
 func pose(dt):
 	motion.capture(self,dt)

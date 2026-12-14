@@ -128,6 +128,7 @@ func run():
 	g.menu_action("daytime")
 	for id in ["maryhill","pikes_peak","eifel"]:
 		await g.menu_action("stage/"+id)
+		await g.menu_action("start")
 		g._process(DT)
 		var rain_range = g.stage_environment.fog_depth_end
 		var film_range = g.menu_film.lens.environment.fog_depth_end
@@ -144,6 +145,7 @@ func run():
 		check(is_equal_approx(g.stage_environment.fog_depth_end,rain_range),"Regensicht wiederhergestellt")
 		check(not banks.visible and not g.water.snow,"Schneewälle im Regen verborgen")
 	await g.menu_action("stage/circuit")
+	await g.menu_action("start")
 	g.state = "racing"
 	g.pause_menu()
 	var frozen = g.rain.seconds

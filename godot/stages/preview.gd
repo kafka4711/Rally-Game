@@ -1,4 +1,5 @@
 extends Control
+var laps = ""
 var info
 var photograph: Texture2D
 const INK = Color("#132022")
@@ -13,7 +14,8 @@ func _ready():
 	anchor_top = 0.055
 	anchor_bottom = 0.88
 
-func show_entry(entry):
+func show_entry(entry, lap_label):
+	laps = lap_label
 	info = entry
 	photograph = load("res://stages/%s.jpg" % entry.id) if entry.has("photo_credit") else null
 	show()
@@ -31,7 +33,7 @@ func _draw():
 	caption(Vector2(23,85),info.title,34,PAPER)
 	var surface = {"asphalt":"Asphalt","gravel":"Schotter","mixed":"Schotter und Asphalt"}[info.surface]
 	var length = ("%.2f" % (info.length_m/1000.0)).replace(".",",")
-	var diff = "3 Runden" if info.id == "circuit" else "%+d Höhenmeter" % (info.finish_m-info.start_m)
+	var diff = laps if info.get("circuit",false) else "%+d Höhenmeter" % (info.finish_m-info.start_m)
 	caption(Vector2(24,118),"%s km   ·   %s   ·   %s" % [length,surface,diff],20,GOLD)
 	draw_multiline_string(ThemeDB.fallback_font,Vector2(24,153),info.description,HORIZONTAL_ALIGNMENT_LEFT,w-48,16,3,PAPER)
 	var rect = Rect2(24,207,w-48,h-367)
@@ -65,8 +67,7 @@ func _draw():
 	draw_polyline(map,PAPER,2.5,true)
 	draw_circle(map[0],6,SAGE)
 	draw_circle(map[-1],3.7,GOLD)
-	caption(Vector2(32,rect.end.y-10),"Start",14,SAGE)
-	caption(Vector2(77,rect.end.y-10),"Ziel",14,GOLD)
+	caption(Vector2(32,rect.end.y-10),"Start / Ziel" if info.get("circuit",false) else "Start    Ziel",14,SAGE)
 	caption(Vector2(rect.end.x-40,rect.position.y+23),"N ↑",13,SAGE)
 	var unit = "m ü. M." if info.id != "circuit" else "m Spielhöhe"
 	caption(Vector2(24,h-118),"HÖHENPROFIL    %d – %d %s" % [roundi(low),roundi(high),unit],16,SAGE)

@@ -11,7 +11,7 @@ func _init(circuit):
 		length += p.distance_to(circuit.points[(i+1)%circuit.points.size()])/10.5
 		line.append([p.x/10.5,circuit.height_at(p.x,p.y)/10.5,p.y/10.5])
 	line.append(line[0])
-	entries.circuit = {"id":"circuit","title":"Schotterpiste","region":"Rundkurs · Originalstrecke",
-		"description":"Drei Runden über Schotter und Asphalt. Kuppen, Waldpassagen und schnelle Richtungswechsel.",
+	entries.circuit = {"id":"circuit","circuit":true,"title":"Schotterpiste","region":"Rundkurs · Originalstrecke",
+		"description":"Rundkurs über Schotter und Asphalt. Kuppen, Waldpassagen und schnelle Richtungswechsel.",
 		"length_m":roundi(length),"surface":"mixed","preview":line}
 	for resource in STAGES: entries[resource.data.id] = resource.data

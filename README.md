@@ -12,7 +12,7 @@ Fahre mit vier Rallyeautos durch den Wald, über die Asphaltkehren von Maryhill 
 
 1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
-3. Wähle unter **Streckenauswahl** zuerst **Tageszeit** und **Wetter** und starte dann deine Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
+3. Bestätige die Strecke in der **Streckenauswahl** mit Enter oder per Klick. Stelle Tageszeit, Wetter und bei Rundkursen 1 bis 99 Runden ein. Wähle **Rennen starten**. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
 Version 0.2.2 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
@@ -22,7 +22,7 @@ Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft
 
 | Strecke | Distanz und Belag | Was dich erwartet |
 | --- | --- | --- |
-| **Schotterpiste** | 3 Runden · Schotter und Asphalt | Kuppen, Waldpassagen und schnelle Richtungswechsel. Eine Runde zählt, wenn du alle Checkpoints in der richtigen Reihenfolge passiert hast. |
+| **Schotterpiste** | 1–99 Runden · Schotter und Asphalt | Kuppen, Waldpassagen und schnelle Richtungswechsel. Eine Runde zählt, wenn du alle Checkpoints in der richtigen Reihenfolge passiert hast. |
 | **Maryhill Loops** · Washington | 2,75 km · Asphalt · 135 m Anstieg | Ein kurzer Sprint auf dem oberen Teil der historischen Loops Road. Die engen Kehren liegen im offenen Grasland über dem Columbia River. |
 | **Pikes Peak · Klassik** · Colorado | 19,68 km · Schotter · 1.433 m Anstieg | Vom Fahrerlager durch den Bergwald bis ins offene Granitgelände. Die kartierte Passstraße trägt im Spiel den Schotterbelag der klassischen Bergprüfung. |
 | **Eifel · Mühlenbach** · Deutschland | 2,40 km · Schotter und Asphalt · 24 m Höhenunterschied | Über die Feldkuppe ins Dorf, an der Kapelle rechts und nach der Ortsausfahrt wieder auf Schotter durch den Mischwald. Eigener Streckenentwurf ab dem Entwicklungsstand nach Version 0.2.2. |
@@ -34,6 +34,8 @@ Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft
 | Maryhill vor dem Start | Pikes Peak oberhalb der Baumgrenze |
 | --- | --- |
 | [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des WRC 27 auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
+
+Im Ziel hält der Wagen an. Mit ← und → blätterst du durch die Runden und Checkpoints. Jede Seite zeigt die Abschnittszeit und die Zeit seit Rundenstart. Der Schnitt ergibt sich aus dem gefahrenen Weg und der gesamten Rennzeit. Der Abstand bezieht sich auf die bisherige Bestzeit für Fahrzeug, Strecke, Wetter und Renndistanz. Die schnellste Runde und der Geist gelten für alle Rundenzahlen. Voreingestellt sind drei Runden.
 
 Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
 

@@ -42,6 +42,9 @@ func run():
 		await g.menu_action("tracks")
 		g.ui.select(g.catalog.entries.keys().find(stage))
 		g.handle_key(KEY_ENTER)
+		check(g.state=="tracks" and g.pending_track==stage and g.preview.visible,"Auswahl ohne Rennstart · "+stage)
+		g.ui.select(g.ui.buttons.size()-2)
+		g.handle_key(KEY_ENTER)
 		await g.iris.finished
 		var c = g.course
 		check(is_equal_approx(g.landscape.grass_scale,72.0/198.0) and not g.landscape.grass_shadows,
@@ -196,6 +199,7 @@ func cleanup():
 func drive(id):
 	await g.menu_action("tracks")
 	await g.menu_action("stage/"+id)
+	await g.menu_action("start")
 	var c = g.course
 	var step = 1.0/30
 	var stuck = 0.0

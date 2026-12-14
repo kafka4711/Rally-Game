@@ -80,6 +80,7 @@ func run():
 	await g.menu_action("main")
 	await g.menu_action("tracks")
 	await g.menu_action("stage/maryhill")
+	await g.menu_action("start")
 	var env = g.stage_environment
 	var sunset_range = env.fog_depth_end
 	check(env.ambient_light_energy < daylight and lighting_ok(g.lights),"Bergprüfung übernimmt die Tageszeit")

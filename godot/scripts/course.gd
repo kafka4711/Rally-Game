@@ -181,3 +181,13 @@ func circle_contact(car, obstacle):
 	var impact = car.damage.contact(car,point,normal)
 	if impact>.35 and car.water:
 		obstacle_hit.emit(Vector2(obstacle.x,obstacle.y),obstacle.w,impact,car.snowy)
+
+func crosses_gate(before, after, index):
+	var forward = Vector2.from_angle(direction(index))
+	if index > 0 or not open_stage:
+		forward = (forward+Vector2.from_angle(direction(posmod(index-1,points.size())))).normalized()
+	var a = (before-points[index]).dot(forward)
+	var b = (after-points[index]).dot(forward)
+	if a >= 0 or b < 0: return false
+	var hit = before.lerp(after,-a/(b-a))
+	return hit.distance_to(points[index]) <= data.roadWidth/2+data.vergeWidth

@@ -384,9 +384,10 @@ func run():
 	tap(KEY_ESCAPE)
 	for i in 181: game._physics_process(DT)
 	check(game.state == "racing","Countdown abgeschlossen")
-	game.progress(Vector2(0,0))
-	game.progress(Vector2(450,0))
+	for i in [0,450]:
+		game.stage_progress(game.course.points[posmod(i-1,game.course.points.size())],game.course.points[i])
 	check(game.laps.is_empty() and game.next_checkpoint == 0,"Abkürzungen zählen nicht")
+	game.stage_progress(game.course.points[149],game.course.points[150])
 	game.place_car(150)
 	game._physics_process(DT)
 	tap(KEY_R)
@@ -454,6 +455,10 @@ func run():
 
 	for key in keys: press(key,false)
 	check(game.state == "finished" and gates == 9 and game.laps.size() == 3,"Vollständiges Rennen mit neun Checkpoints")
+	check(game.car.speed==0 and game.car.wheel_omega[0]==0 and game.ui.results.visible,"Wagen und Räder im Ziel gestoppt")
+	check(game.splits.size()==9 and game.ui.results.pages==3 and game.max_kmh>0 and game.distance_m>0,"Zeitnahme und Geschwindigkeit aller drei Runden")
+	game.handle_key(KEY_RIGHT)
+	check(game.ui.results.page==1,"Zwischenzeiten der zweiten Runde erreichbar")
 	check(had_asphalt,"Belagswechsel")
 	var notes = game.pacenotes
 	var in_order = true
