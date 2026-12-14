@@ -56,7 +56,7 @@ Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremse
 
 ## Fahren im Regen
 
-Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** oder einem Klick zwischen **Trocken** und **Regen**. Die Auswahl bleibt gespeichert und lässt sich mit der Dämmerung kombinieren. Über **Zurück** siehst du das Wetter auch in der [Schieferkehre im Hauptmenü](docs/spielbilder/regen-menue.jpg). Bestzeiten und Geister werden für beide Wetterlagen getrennt geführt.
+Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** oder einem Klick zwischen **Trocken**, **Regen** und **Schnee**. Die Auswahl bleibt gespeichert und lässt sich mit der Dämmerung kombinieren. Über **Zurück** siehst du das Wetter auch in der [Schieferkehre im Hauptmenü](docs/spielbilder/regen-menue.jpg). Bestzeiten und Geister werden für alle drei Wetterlagen getrennt geführt.
 
 | Schotterpiste | Maryhill Loops |
 | --- | --- |
@@ -73,6 +73,16 @@ Die Radlast, das Tempo, der Schlupf und die Wassertiefe beeinflussen, wie viel S
 | Ohne Schmutzschicht | Nach der Fahrt auf nassem Schotter |
 | --- | --- |
 | ![WRC 2017 mit sauberen Türen und Felgen](docs/spielbilder/sauber.jpg) | ![Schlammspritzer auf den Türen und rund um die Radkästen](docs/spielbilder/spritzschmutz.jpg) |
+
+## Fahren im Schnee
+
+Wähle im aktuellen Entwicklungsstand unter **Streckenauswahl → Wetter → Schnee** eine der drei Strecken. Auch in der Schieferkehre im Hauptmenü schneit es dann. Die dunkleren Rinnen zeigen die festgefahrene Linie. Wo der Schnee tiefer liegt, verzögert er den Wagen und die Räder schleudern mehr Pulver zur Seite. Bremse vor der Kurve und gib beim Herausbeschleunigen behutsam Gas.
+
+| Pikes Peak im Pulverschnee | Die Schieferkehre bei Dämmerung |
+| --- | --- |
+| [![Der WRC zieht zwischen zwei Schneewällen eine Schneefahne hinter sich her.](docs/spielbilder/schnee-pikes-peak.jpg)](docs/spielbilder/schnee-pikes-peak.jpg) | [![Im Schneefall leuchten die Scheinwerfer die Kehre aus.](docs/spielbilder/schnee-abend.jpg)](docs/spielbilder/schnee-abend.jpg) |
+
+Die verschneiten Zweige, Schneewälle und Pulverwolken orientieren sich an [Aufnahmen der Rallye Schweden bei der FIA](https://www.fia.com/news/wrc-swedens-winter-wonderland-next-wrc-stars). Die Reifen hinterlassen eigene Profilspuren mit erhöhten Rändern. Die Schneedecke bleibt während der Fahrt gleich tief. Die Wälle liegen auf dem weichen Bankett und sind keine festen Hindernisse.
 
 ## Steuerung
 
@@ -302,10 +312,12 @@ Jedes Rad tastet Höhe, Neigung und Belag einzeln ab. Ziehen die linken Räder b
 
 Die Reifen und die Bodenmaterialien lesen dieselbe prozedurale Karte mit 54 m Kantenlänge. Die relative Wassertiefe reicht von 0 bis 1. Zwischen 6 und 32 m/s sinkt der Faktor für die kombinierte Längs- und Seitenhaftung auf nassem Asphalt von 0,86 auf 0,74. In der tiefsten Pfütze sinkt er von 0,80 auf 0,30. Auf nassem Schotter liegen die entsprechenden Bereiche bei 0,86 bis 0,79 und 0,75 bis 0,58. Das sind empirische Spielwerte. Die Karte bleibt während der Fahrt konstant. Wasserabfluss und die Strömung unter dem Reifen werden nicht simuliert.
 
-| Vollbremsung im Spiel von 80 auf 5 km/h | Trocken | Regen |
-| --- | ---: | ---: |
-| Asphalt | 28,53 m | 34,53 m |
-| Schotter | 33,81 m | 39,25 m |
+**Schnee im Reifenmodell.** Dieselbe Karte beschreibt im Winter, wo mehr lockerer Schnee liegt. Für die Simulation nehmen wir auf festgefahrenem Schnee einen Reibwert von 0,50 über Asphalt und 0,54 über Schotter an. In den tiefsten Senken sinkt er um 0,085. Der zusätzliche Rollwiderstandsbeiwert steigt von 0,014 auf 0,044. Abseits der Fahrbahn gelten 0,35 für die Haftung und 0,074 für den zusätzlichen Rollwiderstand. Jeder Radkontakt wird einzeln ausgewertet. Das sind Spielannahmen für die vorhandenen Reifen ohne gesondertes Spikemodell.
+
+| Vollbremsung im Spiel von 80 auf 5 km/h | Trocken | Regen | Schnee |
+| --- | ---: | ---: | ---: |
+| Asphalt | 28,53 m | 34,53 m | 51,41 m |
+| Schotter | 33,81 m | 39,25 m | 46,76 m |
 
 Messfahrt mit dem Gruppe-B-Wagen in Grundabstimmung auf ebener Fahrbahn, vierter Gang, 60 Physiktakte pro Sekunde. Reproduzierbar mit `godot --headless --path godot --script ../tools/godot/check_rain.gd`.
 

@@ -18,7 +18,10 @@ void fragment() {
 	float det=dot(dx,r1);
 	NORMAL=normalize(max(abs(det),1e-8)*NORMAL-sign(det)*(asphalt ? 0.045 : 0.18)*(dFdx(relief.r)*r1+dFdy(relief.r)*r2));
 	SPECULAR=0.19;
-	if (raining) {
+	if (snow) {
+		snow_ground(meters,UV.x,abs(UV.x)-half_width,1.,base_normal,
+			ALBEDO,NORMAL,ROUGHNESS,SPECULAR,AO);
+	} else if (raining) {
 		wet_ground(meters,1.0,float(asphalt),base_normal,mat3(VIEW_MATRIX),wet_clock,ALBEDO,NORMAL,ROUGHNESS,SPECULAR);
 	}
 }

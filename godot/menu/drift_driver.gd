@@ -55,7 +55,7 @@ func drive():
 	# Beim Einlenken die Hinterachse kurz entlasten. Nach dem Lösen fängt die Lenkung das Heck ab.
 	if absf(bend) < 0.039: entry_armed = true
 	if entry_armed and absf(bend) > 0.052 and speed > 8.5:
-		handbrake_left = 0.4 if car.water else 0.6
+		handbrake_left = .25 if car.snowy else (.4 if car.water else .6)
 		entry_armed = false
 	inputs.handbrake = handbrake_left > 0
 	handbrake_left = maxf(0,handbrake_left-STEP)
@@ -72,7 +72,7 @@ func drive():
 
 func corner_speed():
 	# Aus Kurvenradius und Bremsweg das zulässige Anfahrtempo in m/s bestimmen.
-	var grip = .68 if car.water else 1.0
+	var grip = .47 if car.snowy else (.68 if car.water else 1.0)
 	var target_speed = SPEED_LIMIT*sqrt(grip)
 	for offset in BRAKING_PREVIEW:
 		var radius_inv = maxf(absf(curvature(progress+offset)),0.01)

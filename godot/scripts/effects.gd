@@ -3,6 +3,7 @@ extends Node3D
 const DUST_LIMIT = 640
 const MAX_LIFE = 5.4
 var spray
+var snow = false
 var sediment = Vector4.ZERO
 var wake = preload("res://scripts/dust_wake.gd").new()
 var tracks = preload("res://scripts/tire_trail.gd").new()
@@ -63,11 +64,15 @@ func set_sun(sun: DirectionalLight3D, dusk = false):
 	dust.set_shader_parameter("sunlight",sun.light_color)
 	dust.set_shader_parameter("sun_energy",sun.light_energy)
 
-func set_rain(on):
+func set_precipitation(water):
+	var on = water!=null
+	snow = on and water.snow
 	if on and not spray:
 		spray = preload("res://weather/spray.gd").new()
 		add_child(spray)
-	if spray: spray.visible = on
+	if spray:
+		spray.visible = on
+		spray.material_override.set_shader_parameter("snow",snow)
 	clear()
 
 func clear():
@@ -126,7 +131,7 @@ func update(dt, car):
 		if not connected:
 			carry[i] = 0.0
 			tracks.interrupt(i)
-		if surface.skid and (loose or scrub>0.12):
+		if snow or (surface.skid and (loose or scrub>0.12)):
 			var slope = car.road_slope[i]
 			if project_ground.is_valid():
 				var ground = project_ground.call(point.x,point.y)
@@ -142,7 +147,8 @@ func update(dt, car):
 			var footprint = Vector2(half_width*tire_side.dot(lateral),0.082*tire_side.cross(lateral)).length()
 			var side = Vector3(lateral.x,slope.dot(lateral),lateral.y)*footprint*car.SCALE*1.30
 			var pressure = clampf(sqrt(loaded)*(0.18+0.82*scrub),0.0,1.0)
-			tracks.stamp(i,pos,side,pressure,2 if surface.name=="Wiese" else (1 if loose else 0))
+			var mark = 2 if surface.name=="Wiese" else (1 if loose else 0)
+			tracks.stamp(i,pos,side,pressure,3 if snow else mark)
 		else: tracks.interrupt(i)
 		if spray and spray.visible:
 			var pool = car.wheel_pool[i]
@@ -150,7 +156,7 @@ func update(dt, car):
 			var wet_force = minf(1.0,(flow+.60*scrub)*sqrt(loaded))
 			# Feiner Straßenschmutz baut sich langsamer auf als Matsch.
 			var rate = (.22 if loose else .038)*wet_force*(1.0+.85*pool)
-			sediment[i] += (1.0-sediment[i])*(1.0-exp(-rate*dt))
+			if not snow: sediment[i] += (1.0-sediment[i])*(1.0-exp(-rate*dt))
 			var amount = dt*wet_force*(42+24*pool)
 			var velocity = Vector2(car.vx,car.vy)
 			if velocity.length()<car.SCALE*.1: velocity = front

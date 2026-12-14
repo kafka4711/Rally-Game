@@ -18,6 +18,8 @@ varying float seed_head;
 varying float pigment;
 varying vec3 growth_normal;
 
+uniform bool snow = false;
+
 void vertex() {
 	vec3 root = VERTEX;
 	vec3 world_root = (MODEL_MATRIX * vec4(root,1.0)).xyz / 10.5;
@@ -60,6 +62,7 @@ void vertex() {
 		vec2 lean = bend / angle;
 		float arc = t*angle;
 		float height = UV2.y;
+		if (snow) height *= .12+.27*pigment;
 		// Kreisbogen mit konstanter Länge und unbeweglicher Wurzel.
 		vec2 offset = lean*((1.0-cos(arc))*height/angle);
 		float flutter = sin(TIME*4.6+wave*1.9+UV2.x*7.0)*gust;
@@ -87,6 +90,7 @@ void fragment() {
 	vec3 leaf = mix(base,tip,smoothstep(0.0,1.0,blade_t));
 	leaf *= (0.81+0.31*pigment) * (1.0+0.12*(1.0-abs(rib)));
 	ALBEDO = mix(leaf,vec3(0.36,0.28,0.13)*(0.72+0.38*pigment),seed_head);
+	if (snow) ALBEDO = mix(vec3(.33,.31,.26),vec3(.80,.86,.93),.4+.42*blade_t+.16*pigment);
 	NORMAL = normalize(growth_normal);
 	BACKLIGHT = ALBEDO*(0.12+0.32*blade_t);
 	AO = mix(0.58,1.0,smoothstep(0.0,0.62,blade_t));

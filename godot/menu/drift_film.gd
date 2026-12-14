@@ -73,11 +73,11 @@ func build(original, daylight):
 	stones.instance_count = 4*BURSTS
 	$Splitt.multimesh = stones
 
-func set_rain(film_water):
+func set_precipitation(film_water):
 	water = film_water
-	trail.set_rain(water!=null)
+	trail.set_precipitation(water)
 	$Splitt.visible = not water
-	crowd.set_rain(water!=null)
+	crowd.set_rain(water!=null and not water.snow)
 	preload("res://weather/water_film.gd").dress(road,water)
 
 func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
@@ -85,7 +85,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	if hero: hero.free()
 	hero = scene.instantiate()
 	rig.add_child(hero)
-	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if water else null
+	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if water and not water.snow else null
 	lights = preload("res://rendering/vehicle_lights.gd").new(hero,spec.id,true)
 	steering = hero.find_child("Steering")
 	$Wagen/Bodenkontakt.scale = Vector3(spec.length/44.0,1.0,spec.width/20.0)

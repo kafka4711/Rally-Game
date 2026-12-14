@@ -61,6 +61,10 @@ var menu_film
 var twilight
 var lights
 const WaterFilm = preload("res://weather/water_film.gd")
+enum Weather { DRY, RAIN, SNOW }
+const WEATHER_NAMES = ["Trocken","Regen","Schnee"]
+const WEATHER_KEYS = ["","regen","schnee"]
+var weather = Weather.DRY
 var water
 var rain
 var dusk = false
@@ -146,7 +150,7 @@ func prepare_landscape(feedback = Callable()):
 func prepare_vehicle():
 	var id = save_data.get_value("garage","car","groupB")
 	add_child(ghost)
-	ghost.setup(course,save_path,water!=null)
+	ghost.setup(course,save_path,WEATHER_KEYS[weather])
 	ghost.set_enabled(options.value("ghost"))
 	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
@@ -170,32 +174,40 @@ func prepare_menu(feedback = Callable()):
 		menu_film.position = Vector3(-26000,0,-26000)
 		add_child(menu_film)
 		menu_film.build($Track,$WorldEnvironment.environment)
-	if save_data.get_value("rennen","regen",false)==true: set_rain(true)
+	# Spielstände bis 0.2.2 kennen nur den Regenschalter.
+	var old_weather = "regen" if save_data.get_value("rennen","regen",false)==true else ""
+	var saved = WEATHER_KEYS.find(save_data.get_value("rennen","wetter",old_weather))
+	if saved>Weather.DRY: set_weather(saved)
 	else:
 		main_menu()
 		if dusk: set_dusk(true)
 
-func set_rain(on: bool):
-	if on == (water!=null): return
-	water = WaterFilm.new() if on else null
+func set_weather(mode: int):
+	if mode==weather: return
+	weather = mode
+	var on = mode!=Weather.DRY
+	var snow = mode==Weather.SNOW
+	water = WaterFilm.new(snow) if on else null
 	if on and not rain:
 		rain = preload("res://weather/rain.gd").new()
 		add_child(rain)
-	if rain: rain.visible = on
+	if rain:
+		rain.visible = on
+		rain.material_override.set_shader_parameter("snow",snow)
 	car.water = water
-	if on: bodywork.bind_wheels(wheels)
-	$Effects.set_rain(on)
+	if mode==Weather.RAIN: bodywork.bind_wheels(wheels)
+	$Effects.set_precipitation(water)
 	place_car(0 if course.open_stage else 3)
-	scenery.crowd.set_rain(on)
-	WaterFilm.dress($Track,water)
+	scenery.crowd.set_rain(mode==Weather.RAIN)
+	WaterFilm.dress($Track,water,circuit)
 	forest_cover.ridge.visible = not on
 	if landscape:
-		WaterFilm.dress(landscape,water)
+		WaterFilm.dress(landscape,water,course)
 		if landscape.ridge: landscape.ridge.visible = not on
-	menu_film.set_rain(water)
+	menu_film.set_precipitation(water)
 	if state=="menu": main_menu()
 	set_dusk(dusk)
-	ghost.setup(course,save_path,on)
+	ghost.setup(course,save_path,WEATHER_KEYS[weather])
 	ghost.best = ghost.load_lap(car.spec.id)
 	ghost.start_lap()
 
@@ -224,7 +236,7 @@ func select_car(id):
 	for i in 4:
 		wheels.append(model.find_child("Wheel%d" % i))
 		pivots.append(model.find_child("Pivot%d" % i))
-	if water: bodywork.bind_wheels(wheels)
+	if weather==Weather.RAIN: bodywork.bind_wheels(wheels)
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])
@@ -301,14 +313,14 @@ func select_course(track_id, feedback = Callable()):
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
 		if water:
-			WaterFilm.dress(landscape,water)
+			WaterFilm.dress(landscape,water,course)
 			if landscape.ridge: landscape.ridge.hide()
 			twilight.apply(dusk,stage_environment,true)
 	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
 	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
 	show_course()
-	ghost.setup(course,save_path,water!=null)
+	ghost.setup(course,save_path,WEATHER_KEYS[weather])
 	ghost.set_car(car.spec,MODELS[car.spec.id])
 	ui.setup(course)
 
@@ -322,7 +334,14 @@ func time_label():
 	return "Tageszeit     ‹  %s  ›" % ("Dämmerung" if dusk else "Tag")
 
 func weather_label():
-	return "Wetter     ‹  %s  ›" % ("Regen" if water else "Trocken")
+	return "Wetter     ‹  %s  ›" % WEATHER_NAMES[weather]
+
+func cycle_weather(direction):
+	set_weather(posmod(weather+direction,WEATHER_NAMES.size()))
+	save_data.set_value("rennen","wetter",WEATHER_KEYS[weather])
+	save_data.set_value("rennen","regen",weather==Weather.RAIN)
+	persist()
+	ui.buttons[catalog.entries.size()+1].text = weather_label()
 
 func track_menu():
 	state = "tracks"
@@ -393,7 +412,7 @@ func main_menu(selected = 0):
 	ui.set_hud(false)
 	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
 	if dusk: title += " · Dämmerung"
-	if water: title += " · Regen"
+	if water: title += " · "+WEATHER_NAMES[weather]
 	var entries = MAIN.duplicate()
 	if updater.available(): entries.insert(4,["update","Nach Updates suchen"])
 	ui.menu("RALLYE 3D",title,entries,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
@@ -488,11 +507,7 @@ func menu_action(id):
 			var selected = 1 if state == "garage" else (3 if state == "tracks" else 0)
 			await iris.travel(main_menu.bind(selected))
 		"weather":
-			if state != "tracks": return
-			set_rain(water==null)
-			save_data.set_value("rennen","regen",water!=null)
-			persist()
-			ui.buttons[catalog.entries.size()+1].text = weather_label()
+			if state=="tracks": cycle_weather(1)
 		"daytime":
 			if state != "tracks": return
 			set_dusk(not dusk)
@@ -541,7 +556,7 @@ func record(key):
 
 func record_section():
 	var section = course.id+"/"+car.spec.id if course.open_stage else car.spec.id
-	return section+"/regen" if water else section
+	return section+"/"+WEATHER_KEYS[weather] if water else section
 
 func _input(event):
 	if not is_node_ready(): return
@@ -626,7 +641,8 @@ func handle_key(key):
 			pause_menu()
 	elif state == "tracks" and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
 		var action = ui.buttons[ui.selected].get_meta("action")
-		if action in ["daytime","weather"]: menu_action(action)
+		if action=="weather": cycle_weather(-1 if key in [KEY_LEFT,KEY_A] else 1)
+		elif action=="daytime": menu_action(action)
 	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
 	elif state == "updates" and key == KEY_ESCAPE: updater.back()
 	elif state in ["menu","paused","finished","tracks","updates"]:

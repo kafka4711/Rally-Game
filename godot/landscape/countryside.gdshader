@@ -125,7 +125,10 @@ void fragment() {
 	ROUGHNESS = data.g;
 	AO = data.b;
 	SPECULAR = 0.19;
-	if (raining) {
+	if (snow) {
+		snow_ground(meters.xz,UV.x,roadbed ? edge : 10.,face.y,base_normal,
+			ALBEDO,NORMAL,ROUGHNESS,SPECULAR,AO);
+	} else if (raining) {
 		float lane = roadbed ? 1.0-smoothstep(-.4,.65,edge) : 0.0;
 		float paved_fraction = roadbed ? clamp(UV2.y,0.0,1.0) : 0.0;
 		wet_ground(meters.xz,lane,paved_fraction,base_normal,mat3(VIEW_MATRIX),wet_clock,ALBEDO,NORMAL,ROUGHNESS,SPECULAR);

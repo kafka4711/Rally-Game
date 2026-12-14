@@ -12,6 +12,8 @@ varying vec2 mineral_uv;
 varying flat vec3 mineral;
 varying float elevation;
 
+uniform bool snow = false;
+
 void vertex() {
 	vec3 sample_a = random3(vec2(UV.x,INSTANCE_CUSTOM.x*809.0));
 	vec3 sample_b = random3(vec2(UV.x+40.0,INSTANCE_CUSTOM.x*733.0));
@@ -34,6 +36,7 @@ void vertex() {
 	vec3 world = center + scale*(x_dir*VERTEX.x + up*VERTEX.y*(0.63+0.54*sample_b.z) + z_dir*VERTEX.z*(0.48+0.46*sample_b.y));
 	elevation = VERTEX.y;
 	mineral_uv = (world.xz+world.y*vec2(0.38,0.51))*(0.41/10.5);
+	if (snow) world.y -= .35;
 	VERTEX = (VIEW_MATRIX*vec4(world,1.0)).xyz;
 	NORMAL = mat3(VIEW_MATRIX)*up;
 	mineral = mix(vec3(0.073,0.055,0.041),vec3(0.35,0.29,0.22),sample_b.z);
@@ -47,6 +50,7 @@ void fragment() {
 	vec3 crystal = texture(grain,mineral_uv).rgb;
 	vec3 color = mineral*(0.72+0.87*crystal)*mix(0.60,1.0,smoothstep(-0.10,0.45,elevation));
 	ALBEDO = OUTPUT_IS_SRGB ? pow(color,vec3(1.0/2.2)) : color;
+	if (snow) ALBEDO = mix(ALBEDO,vec3(.66,.73,.79),smoothstep(-.4,.51,elevation));
 	ROUGHNESS = 0.87;
 	SPECULAR = 0.21;
 }
