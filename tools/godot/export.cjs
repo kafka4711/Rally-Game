@@ -8,14 +8,14 @@ const root = path.resolve(__dirname, '../..');
 const output = process.argv[2];
 if (!output) throw new Error('Zielordner für Zwischendaten fehlt.');
 fs.mkdirSync(output, { recursive: true });
-const context = vm.createContext({ console, atob, document: { createElement: () => createCanvas(1, 1) } });
-for (const name of ['lib/three.min', ...['utils','cars','track','terrain','posts','scenery','surfaceMaterials','forest','world',
-  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','bodyGroupB','bodyCompact'
+const context = vm.createContext({ console, atob, WORLD_SCALE: 10.5, document: { createElement: () => createCanvas(1, 1) } });
+for (const name of ['lib/three.min', ...['utils','track','terrain','posts','scenery','surfaceMaterials','forest','world',
+  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','modelWrcData','modelWrc27Data','bodyGroupB','bodyCompact','bodyWrc','bodyWrc27'
 ].map(n => 'js/' + n)]) {
   vm.runInContext(fs.readFileSync(path.join(root, name + '.js'), 'utf8'), context);
 }
-const { THREE, Track, Terrain, World, CarModel, CARS, TRACK_DEF, SURFACES, TERRAIN, SCENERY, POST } =
-  vm.runInContext('({ THREE, Track, Terrain, World, CarModel, CARS, TRACK_DEF, SURFACES, TERRAIN, SCENERY, POST })', context);
+const { THREE, Track, Terrain, World, CarModel, TRACK_DEF, SURFACES, TERRAIN, SCENERY, POST } =
+  vm.runInContext('({ THREE, Track, Terrain, World, CarModel, TRACK_DEF, SURFACES, TERRAIN, SCENERY, POST })', context);
 // Die Lackierung liegt im Repository bereits als eingebettete Bilddatei vor.
 THREE.TextureLoader.prototype.load = src => new THREE.Texture({ src });
 const track = new Track(TRACK_DEF);
@@ -42,7 +42,7 @@ function exportScene(file, source) {
   function material(m) {
     if (!matIds.has(m)) {
       matIds.set(m, materials.length);
-      materials.push({ color: m.color.getHexString(), alpha: m.opacity, double: m.side === THREE.DoubleSide,
+      materials.push({ name: m.name, color: m.color.getHexString(), alpha: m.opacity, double: m.side === THREE.DoubleSide,
         cut: m.alphaTest, repeat: m.map?.wrapS === THREE.RepeatWrapping, rough: m.shininess ? Math.sqrt(2 / (m.shininess + 2)) : 1,
         normal: m.normalMap ? texture(m.normalMap) : -1,
         surface: m.roughnessMap ? texture(m.roughnessMap) : -1, heightScale: m.userData.heightScale || 0,
@@ -83,8 +83,12 @@ function exportScene(file, source) {
 scene.name = 'Strecke';
 exportScene('track', scene);
 const views = {};
-for (const spec of Object.values(CARS)) {
-  const model = new CarModel(spec);
+const vehicles = JSON.parse(fs.readFileSync(path.join(root, 'godot/assets/vehicles.json'), 'utf8'));
+for (const spec of Object.values(vehicles)) {
+  // Eine Lackierung mit Folie (texture: true) liefert die Textur in die Szene; Godot blendet sie je
+  // nach gewählter Lackierung ein oder aus (Game.apply_livery).
+  const textured = (spec.liveries || []).findIndex(l => l.texture);
+  const model = new CarModel(textured >= 0 ? { ...spec, livery: textured } : spec);
   model.root.name = 'Fahrzeug';
   model.body.name = 'Body';
   if (model.steeringWheel) model.steeringWheel.name = 'Steering';
@@ -96,9 +100,10 @@ for (const spec of Object.values(CARS)) {
   for (const k of ['eye','look','hoodEye','hoodLook','hoodBackEye','hoodBackLook']) views[spec.id][k] = model[k].toArray();
   exportScene(spec.id, model.root);
 }
-write('course', { cars: CARS, views, surfaces: SURFACES, width: track.width, height: track.height,
+write('course', { views, surfaces: SURFACES, width: track.width, height: track.height,
   roadWidth: track.roadWidth, vergeWidth: track.vergeWidth, points: track.points.map(p => [p.x,p.y]),
   asphalt: track.asphaltAt, checkpoints: track.checkpoints, heights: encode(terrain.heights),
   grid: [terrain.x0,terrain.z0,terrain.nx,terrain.nz,TERRAIN.cell],
-  colliders: track.trees.map(t => [t.x,t.y,t.r * 0.8]).concat(world.gatePosts.concat(scenery.colliders).map(c => [c.x,c.y,c.r])),
+  treeCount: track.trees.length,
+  colliders: track.trees.map(t => [t.x,t.y,t.r * 0.096]).concat(world.gatePosts.concat(scenery.colliders).map(c => [c.x,c.y,c.r])),
   people: scenery.people, scenery: SCENERY, posts: POST });

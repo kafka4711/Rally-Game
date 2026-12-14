@@ -13,6 +13,12 @@ const SETTINGS = {
     on: 'Die Vorderräder folgen beim Driften von selbst der Fahrtrichtung und lenken automatisch gegen.',
     off: 'Kein automatisches Gegenlenken: Drifts fängst du selbst ab, indem du in die Rutschrichtung lenkst.',
   },
+  ghost: {
+    label: 'Geisterauto',
+    default: true,
+    on: 'Ein durchsichtiges Auto fährt deine Bestrunde mit diesem Auto nach. Jede schnellere Runde ersetzt es.',
+    off: 'Kein Geisterauto. Deine Bestrunde wird trotzdem weiter aufgezeichnet.',
+  },
 };
 
 /** Gespeicherte Einstellungen (im Browser, bleiben nach dem Neuladen erhalten). */

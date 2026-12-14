@@ -7,24 +7,28 @@
  * Mitte im Ursprung), steer (Lenkrad, dreht um x), decalL/decalR (Startnummern).
  *
  * cfg: {
- *   materials: { <Materialname>: [Farbe, Glanz (0 = matt), Deckkraft, textured] },
+ *   materials: { <Materialname>: [Farbe, Glanz (0 = matt), Deckkraft, textured, einseitig] },
  *   paint: Lackfarbe für Farbe null,
  *   number, numberFrame: Startnummer und Rahmenfarbe,
  *   plateText: [Unterscheidungszeichen, Erkennungsnummer] oder null (keine Schilder),
  *   rallyRaise: Höherlegung der Karosserie in m,
  *   view: Kamerapunkte (Modellkoordinaten, ohne Höherlegung),
  * }
+ * spec.liveries[spec.livery || 0].colors ersetzt die Farben einzelner Materialien (Lackierung);
+ * texture: false in der Lackierung blendet die Textur (data.livery) auf den Lackflächen aus.
  */
 function buildModelBody(shell, spec, data, cfg) {
   const G = CarGeometry;
   const livery = data.livery ? new THREE.TextureLoader().load(data.livery) : null;
   if (livery) livery.anisotropy = 4;
   const materials = {};
+  const scheme = (spec.liveries && spec.liveries[spec.livery || 0]) || { colors: {} };
   const material = (name) => {
     if (!materials[name]) {
-      const [color, shininess, opacity, textured] = cfg.materials[name] || cfg.materials.black;
-      const params = { color: color === null ? cfg.paint : color, side: THREE.DoubleSide };
-      if (textured && livery) params.map = livery;
+      const [base, shininess, opacity, textured, single] = cfg.materials[name] || cfg.materials.black;
+      const color = name in scheme.colors ? scheme.colors[name] : base;
+      const params = { color: color === null ? cfg.paint : color, side: single ? THREE.FrontSide : THREE.DoubleSide };
+      if (textured && livery && scheme.texture !== false) params.map = livery;
       if (opacity < 1) Object.assign(params, { transparent: true, opacity, depthWrite: false });
       materials[name] = shininess
         ? new THREE.MeshPhongMaterial({ ...params, shininess, specular: shininess > 90 ? 0x888888 : 0x333333 })

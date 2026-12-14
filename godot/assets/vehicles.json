@@ -1,0 +1,494 @@
+{
+  "groupB": {
+    "id": "groupB",
+    "name": "Gruppe B",
+    "description": "Allrad · 2,1-l-Turbo · 480 PS · 6 Gänge",
+    "model": "groupB",
+    "length": 44,
+    "width": 19.5,
+    "radius": 15,
+    "wheelRadius": 3.36,
+    "visualTrack": 16.1,
+    "cameraScale": 0.9,
+    "mass": 1170,
+    "inertia": 1450,
+    "rollInertia": 380,
+    "pitchInertia": 1300,
+    "wheelbase": 2.224,
+    "cgToFront": 0.98,
+    "cgHeight": 0.45,
+    "trackFront": 1.5,
+    "trackRear": 1.49,
+    "tireRadius": 0.32,
+    "wheelInertia": 1.1,
+    "springFront": 42000,
+    "springRear": 45000,
+    "arbFront": 30000,
+    "arbRear": 6000,
+    "dampingRatio": 0.45,
+    "peakSlipAngleFront": 0.197,
+    "peakSlipAngleRear": 0.187,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        160
+      ],
+      [
+        2500,
+        230
+      ],
+      [
+        3500,
+        340
+      ],
+      [
+        4500,
+        455
+      ],
+      [
+        5500,
+        480
+      ],
+      [
+        6500,
+        470
+      ],
+      [
+        7500,
+        445
+      ],
+      [
+        8000,
+        420
+      ],
+      [
+        8400,
+        380
+      ]
+    ],
+    "idleRpm": 1000,
+    "maxRpm": 8400,
+    "launchRpm": 5000,
+    "turboLag": 0.35,
+    "baseBoost": 0.45,
+    "engineInertia": 0.1,
+    "engineBrake": 45,
+    "gears": [
+      3.5,
+      2.3,
+      1.7,
+      1.33,
+      1.08,
+      0.88
+    ],
+    "reverseGear": 3.4,
+    "finalDrive": 5.35,
+    "driveEfficiency": 0.85,
+    "shiftUpRpm": 7900,
+    "shiftDownRpm": 4200,
+    "shiftTime": 0.12,
+    "frontDriveShare": 0.38,
+    "centerLock": 0.5,
+    "diffLockFront": 0.25,
+    "diffLockRear": 0.45,
+    "brakeTorque": 5500,
+    "brakeFront": 0.74,
+    "handbrakeTorque": 2400,
+    "dragCoeff": 0.48,
+    "maxSteer": 0.6,
+    "steerRate": 3.6,
+    "steerReturn": 5,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 9,
+    "cylinders": 5,
+    "turbo": true,
+    "maxSpeed": 627.7847001905857,
+    "cgToRear": 1.2440000000000002,
+    "bumpTravel": 0.115,
+    "droopTravel": 0.105
+  },
+  "compact": {
+    "id": "compact",
+    "name": "Kompakt 16V",
+    "description": "Frontantrieb · 1,6-l-16V · 109 PS · 5 Gänge",
+    "model": "compact",
+    "length": 39.2,
+    "width": 17,
+    "radius": 13,
+    "wheelRadius": 3.13,
+    "visualTrack": 14.5,
+    "cameraScale": 0.8,
+    "mass": 1085,
+    "inertia": 1450,
+    "rollInertia": 300,
+    "pitchInertia": 1150,
+    "wheelbase": 2.443,
+    "cgToFront": 0.93,
+    "cgHeight": 0.53,
+    "trackFront": 1.39,
+    "trackRear": 1.37,
+    "tireRadius": 0.298,
+    "wheelInertia": 0.9,
+    "springFront": 32000,
+    "springRear": 30000,
+    "arbFront": 9000,
+    "arbRear": 3000,
+    "dampingRatio": 0.45,
+    "peakSlipAngleFront": 0.19,
+    "peakSlipAngleRear": 0.18,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        95
+      ],
+      [
+        2000,
+        118
+      ],
+      [
+        3000,
+        138
+      ],
+      [
+        3800,
+        150
+      ],
+      [
+        4500,
+        148
+      ],
+      [
+        5200,
+        141
+      ],
+      [
+        6000,
+        127
+      ],
+      [
+        6500,
+        114
+      ],
+      [
+        6900,
+        100
+      ]
+    ],
+    "idleRpm": 850,
+    "maxRpm": 6900,
+    "launchRpm": 3800,
+    "turboLag": 0.1,
+    "baseBoost": 1,
+    "engineInertia": 0.12,
+    "engineBrake": 30,
+    "gears": [
+      3.727,
+      2.136,
+      1.414,
+      1.121,
+      0.892
+    ],
+    "reverseGear": 3.545,
+    "finalDrive": 3.94,
+    "driveEfficiency": 0.9,
+    "shiftUpRpm": 6500,
+    "shiftDownRpm": 3400,
+    "shiftTime": 0.25,
+    "frontDriveShare": 1,
+    "centerLock": 0,
+    "diffLockFront": 0,
+    "diffLockRear": 0,
+    "brakeTorque": 4000,
+    "brakeFront": 0.8,
+    "handbrakeTorque": 1800,
+    "dragCoeff": 0.4,
+    "maxSteer": 0.6,
+    "steerRate": 3,
+    "steerReturn": 4.5,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 15,
+    "cylinders": 4,
+    "turbo": false,
+    "maxSpeed": 643.3128044572644,
+    "cgToRear": 1.513,
+    "bumpTravel": 0.095,
+    "droopTravel": 0.085
+  },
+  "wrc": {
+    "id": "wrc",
+    "name": "WRC 2017",
+    "description": "Allrad · 1,6-l-Turbo · 380 PS · 6 Gänge sequenziell",
+    "model": "wrc",
+    "length": 45.15,
+    "width": 19.6,
+    "radius": 15,
+    "wheelRadius": 3.47,
+    "visualTrack": 17.0,
+    "cameraScale": 0.9,
+    "mass": 1270,
+    "inertia": 1550,
+    "rollInertia": 420,
+    "pitchInertia": 1450,
+    "wheelbase": 2.62,
+    "cgToFront": 1.179,
+    "cgHeight": 0.5,
+    "trackFront": 1.62,
+    "trackRear": 1.62,
+    "tireRadius": 0.33,
+    "wheelInertia": 1.1,
+    "springFront": 38000,
+    "springRear": 40000,
+    "arbFront": 26000,
+    "arbRear": 8000,
+    "dampingRatio": 0.5,
+    "peakSlipAngleFront": 0.197,
+    "peakSlipAngleRear": 0.187,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        180
+      ],
+      [
+        2500,
+        320
+      ],
+      [
+        3500,
+        430
+      ],
+      [
+        4000,
+        450
+      ],
+      [
+        5500,
+        450
+      ],
+      [
+        6000,
+        445
+      ],
+      [
+        6500,
+        410
+      ],
+      [
+        7000,
+        360
+      ],
+      [
+        7500,
+        310
+      ]
+    ],
+    "idleRpm": 1100,
+    "maxRpm": 7500,
+    "launchRpm": 5500,
+    "turboLag": 0.15,
+    "baseBoost": 0.8,
+    "engineInertia": 0.08,
+    "engineBrake": 40,
+    "gears": [
+      3.1,
+      2.25,
+      1.75,
+      1.42,
+      1.2,
+      1.03
+    ],
+    "reverseGear": 3.2,
+    "finalDrive": 4.5,
+    "driveEfficiency": 0.85,
+    "shiftUpRpm": 7100,
+    "shiftDownRpm": 4300,
+    "shiftTime": 0.05,
+    "frontDriveShare": 0.5,
+    "centerLock": 0.6,
+    "diffLockFront": 0.35,
+    "diffLockRear": 0.5,
+    "brakeTorque": 6000,
+    "brakeFront": 0.73,
+    "handbrakeTorque": 2600,
+    "dragCoeff": 0.55,
+    "maxSteer": 0.6,
+    "steerRate": 3.8,
+    "steerReturn": 5.0,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 10,
+    "cylinders": 4,
+    "turbo": true,
+    "maxSpeed": 587.1423163262477,
+    "cgToRear": 1.441,
+    "bumpTravel": 0.15,
+    "droopTravel": 0.12,
+    "liveries": [
+      {
+        "name": "Blau-Weiß",
+        "colors": {
+          "carpaint": 15922165,
+          "livery1": 797291,
+          "livery2": 4037600,
+          "livery3": 797291,
+          "flare": 797291
+        }
+      },
+      {
+        "name": "Schwarz-Gelb",
+        "colors": {
+          "carpaint": 1974051,
+          "livery1": 2895411,
+          "livery2": 15909403,
+          "livery3": 15909403,
+          "flare": 1118483
+        }
+      }
+    ]
+  },
+  "wrc27": {
+    "id": "wrc27",
+    "name": "WRC 27",
+    "description": "Allrad · 1,6-l-Turbo · 307 PS · 5 Gänge sequenziell",
+    "model": "wrc27",
+    "length": 43.1,
+    "width": 19.7,
+    "radius": 14.5,
+    "wheelRadius": 3.4125,
+    "visualTrack": 17.43,
+    "cameraScale": 0.9,
+    "mass": 1310,
+    "inertia": 1500,
+    "rollInertia": 440,
+    "pitchInertia": 1400,
+    "wheelbase": 2.63,
+    "cgToFront": 1.184,
+    "cgHeight": 0.51,
+    "trackFront": 1.66,
+    "trackRear": 1.66,
+    "tireRadius": 0.325,
+    "wheelInertia": 1.1,
+    "springFront": 36000,
+    "springRear": 38000,
+    "arbFront": 24000,
+    "arbRear": 8000,
+    "dampingRatio": 0.5,
+    "peakSlipAngleFront": 0.197,
+    "peakSlipAngleRear": 0.187,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        170
+      ],
+      [
+        2000,
+        280
+      ],
+      [
+        3000,
+        410
+      ],
+      [
+        3500,
+        450
+      ],
+      [
+        4500,
+        450
+      ],
+      [
+        5000,
+        425
+      ],
+      [
+        5500,
+        392
+      ],
+      [
+        6000,
+        345
+      ],
+      [
+        6500,
+        295
+      ],
+      [
+        7000,
+        245
+      ]
+    ],
+    "idleRpm": 1100,
+    "maxRpm": 7000,
+    "launchRpm": 5000,
+    "turboLag": 0.18,
+    "baseBoost": 0.8,
+    "engineInertia": 0.09,
+    "engineBrake": 40,
+    "gears": [
+      2.9,
+      2.05,
+      1.6,
+      1.28,
+      1.03
+    ],
+    "reverseGear": 3.2,
+    "finalDrive": 4.4,
+    "driveEfficiency": 0.85,
+    "shiftUpRpm": 6600,
+    "shiftDownRpm": 4000,
+    "shiftTime": 0.06,
+    "frontDriveShare": 0.5,
+    "centerLock": 1.0,
+    "diffLockFront": 0.35,
+    "diffLockRear": 0.5,
+    "brakeTorque": 6200,
+    "brakeFront": 0.72,
+    "handbrakeTorque": 2600,
+    "dragCoeff": 0.55,
+    "maxSteer": 0.6,
+    "steerRate": 3.8,
+    "steerReturn": 5.0,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 10,
+    "cylinders": 4,
+    "turbo": true,
+    "maxSpeed": 551.9623015050469,
+    "cgToRear": 1.446,
+    "bumpTravel": 0.165,
+    "droopTravel": 0.135,
+    "liveries": [
+      {
+        "name": "Hellgrau",
+        "texture": false,
+        "colors": {
+          "carpaint": 15198443
+        }
+      },
+      {
+        "name": "Tarnfolie",
+        "texture": true,
+        "colors": {
+          "carpaint": 16777215
+        }
+      }
+    ]
+  }
+}

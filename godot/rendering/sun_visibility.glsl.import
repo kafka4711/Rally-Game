@@ -1,0 +1,13 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bky5tu7q3fpx"
+path="res://.godot/imported/sun_visibility.glsl-ae23f1010b7d621d17e11a7ccfa54471.res"
+
+[deps]
+
+source_file="res://rendering/sun_visibility.glsl"
+dest_files=["res://.godot/imported/sun_visibility.glsl-ae23f1010b7d621d17e11a7ccfa54471.res"]
+
+[params]

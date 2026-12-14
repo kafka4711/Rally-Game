@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://workshop/interior.gd" id="1"]
+
+[ext_resource type="Texture3D" path="res://rendering/rallye_vivid.png" id="Vivid"]
+
+[ext_resource type="LightmapGIData" path="res://workshop/raumlicht.lmbake" id="GI"]
+
+[sub_resource type="Environment" id="Room"]
+ssao_radius = 3.2
+ssao_intensity = 1.25
+ssr_max_steps = 48
+glow_intensity = 0.46
+glow_hdr_threshold = 1.12
+adjustment_enabled = true
+adjustment_color_correction = ExtResource("Vivid")
+background_mode = 1
+background_color = Color(0.27, 0.31, 0.34, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.80, 0.87, 0.94, 1)
+ambient_light_energy = 0.30
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_white = 4.0
+
+[node name="Werkstatt" type="Node3D"]
+script = ExtResource("1")
+environment = SubResource("Room")
+light_data = ExtResource("GI")

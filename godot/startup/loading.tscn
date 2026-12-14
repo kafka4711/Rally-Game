@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://startup/loading.gd" id="1"]
+[ext_resource type="Texture2D" path="res://startup/startkarte.png" id="2"]
+
+[sub_resource type="StyleBoxFlat" id="Rail"]
+bg_color = Color(0.23, 0.29, 0.29, 1)
+
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(1, 0.8, 0.33, 1)
+
+[node name="Spielstart" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.063, 0.11, 0.125, 1)
+
+[node name="Map" type="TextureRect" parent="Background"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Feedback" type="VBoxContainer" parent="Background"]
+anchor_left = 0.09
+anchor_top = 0.79
+anchor_right = 0.91
+anchor_bottom = 0.79
+theme_override_constants/separation = 10
+
+[node name="Status" type="Label" parent="Background/Feedback"]
+theme_override_font_sizes/font_size = 19
+text = "Spieldaten laden …"
+
+[node name="Progress" type="ProgressBar" parent="Background/Feedback"]
+custom_minimum_size = Vector2(0, 5)
+theme_override_styles/background = SubResource("Rail")
+theme_override_styles/fill = SubResource("Fill")
+max_value = 5.0
+step = 0.001
+show_percentage = false
+
+[node name="Retry" type="Button" parent="Background/Feedback"]
+visible = false
+size_flags_horizontal = 0
+text = "Erneut versuchen"

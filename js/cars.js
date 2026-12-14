@@ -94,8 +94,12 @@ const CARS = {
     diffLockRear: 0.45,
 
     // Bremsen und Widerstände
-    brakeTorque: 3400,       // Nm gesamt
-    brakeFront: 0.6,
+    // Bremsmoment mit Reserve: Für 1 g auf Asphalt reichen rechnerisch 1170 kg · 9,81 · 0,32 m ≈ 3700 Nm,
+    // mit 5500 Nm blockieren die Räder auf jedem Untergrund, die Haftung begrenzt die Verzögerung.
+    // Verteilung nach der Achslast beim Bremsen: statisch 56 % vorne, bei 0,8–1 g etwa 72–76 %.
+    // Mit 74 % blockieren die Vorderräder zuerst, das Heck bleibt beim Bremsen in der Kurve stabil.
+    brakeTorque: 5500,       // Nm gesamt
+    brakeFront: 0.74,
     handbrakeTorque: 2400,   // Nm an der Hinterachse
     dragCoeff: 0.48,         // ½·ρ·cw·A
 
@@ -196,8 +200,10 @@ const CARS = {
     diffLockRear: 0,
 
     // Bremsen (vorne innenbelüftete Scheiben, hinten Trommeln) und Widerstände
-    brakeTorque: 2700,       // Nm gesamt
-    brakeFront: 0.7,
+    // Achslast beim Bremsen: statisch 62 % vorne, bei 0,8–0,9 g etwa 80 %. Der Bremskraftregler
+    // der Hinterachse hält das Heck leicht unterbremst, die Vorderräder blockieren zuerst.
+    brakeTorque: 4000,       // Nm gesamt
+    brakeFront: 0.8,
     handbrakeTorque: 1800,
     dragCoeff: 0.40,         // ½·ρ·cw·A mit cw ≈ 0,36 und A ≈ 1,87 m²
 
@@ -213,6 +219,218 @@ const CARS = {
     // Motorsound
     cylinders: 4,
     turbo: false,
+  },
+
+  /**
+   * World Rally Car nach dem Vorbild des Fiesta WRC (Reglement 2017–2021):
+   * 1,6-l-Vierzylinder-Turbo mit Luftmengenbegrenzer (36 mm), ca. 280 kW (380 PS)
+   * und 450 Nm, Allrad mit mechanischen Achsdifferentialen und aktivem
+   * Mitteldifferential, sequenzielles 6-Gang-Getriebe, Mindestgewicht 1190 kg,
+   * Radstand 2493 mm, Länge 4130 mm, Breite 1875 mm, Bremsscheiben 300 mm (Schotter).
+   * Quellen: Wikipedia „Ford Fiesta WRC“, juwra.com (siehe README).
+   * Schotter-Abstimmung mit viel Federweg (ca. 27 cm) und höherer Bodenfreiheit:
+   * Sprünge über Kuppen landet das Auto ohne großen Tempoverlust.
+   * Zielwerte im Spiel: 0–100 km/h ca. 3,6 s auf Asphalt und 4,2 s auf Schotter
+   * (die Reifenhaftung begrenzt, nicht der Motor), Spitze ca. 200 km/h (Schotter-Übersetzung).
+   * Ein Lenkimpuls bei 120–190 km/h klingt ohne Dreher ab, kein Zittern im Stand. Übersetzungen, Schwerpunkt,
+   * Fahrwerk und Reifen sind plausible Schätzungen.
+   */
+  wrc: {
+    id: 'wrc',
+    name: 'WRC 2017',
+    description: 'Allrad · 1,6-l-Turbo · 380 PS · 6 Gänge sequenziell',
+    model: 'wrc',
+
+    // Darstellung / Kollision (Welt-Einheiten): 4,30 m × 1,87 m
+    length: 45.15,
+    width: 19.6,
+    radius: 15,
+    wheelRadius: 3.47,       // = tireRadius
+    visualTrack: 17.0,
+    cameraScale: 0.9,
+
+    // Masse und Geometrie
+    mass: 1270,              // kg: 1190 kg + Fahrer
+    inertia: 1550,           // kg·m², Gierträgheit
+    rollInertia: 420,        // kg·m², Wankträgheit
+    pitchInertia: 1450,      // kg·m², Nickträgheit
+    wheelbase: 2.62,        // m
+    cgToFront: 1.179,         // m (55 % vorne: Quermotor, Ballast nach hinten verlegt)
+    cgHeight: 0.5,           // m: Schotter-Bodenfreiheit, höher als ein Asphaltauto
+    trackFront: 1.62,        // m, breite Karosserie (1875 mm)
+    trackRear: 1.62,
+    tireRadius: 0.33,        // m (Schotterreifen 15 Zoll, ca. 660 mm Durchmesser)
+    wheelInertia: 1.1,       // kg·m² je Rad
+    suspensionTravel: 0.27,  // m Federweg: fängt harte Landungen ab (Game.updateVertical)
+
+    // Fahrwerk (Schotter): weich gefedert, viel Weg, straffe Dämpfer
+    springFront: 38000,      // N/m Radfederrate
+    springRear: 40000,
+    arbFront: 26000,         // Nm/rad Stabilisator
+    arbRear: 8000,
+    rollCentreFront: 0.09,   // m Wanzentrum (McPherson vorne und hinten)
+    rollCentreRear: 0.11,
+    antiPitch: 0.25,
+    dampingRatio: 0.5,
+
+    // Reifen (Schotterreifen)
+    peakSlipAngleFront: 0.197,
+    peakSlipAngleRear: 0.187,
+    peakSlipRatio: 0.14,
+    tireC: 1.25,
+    loadSensitivity: 0.25,
+
+    // Motor: Drehmomentkurve [U/min, Nm] mit Luftmengenbegrenzer (flaches Plateau,
+    // oben begrenzt die Luftmenge die Leistung auf ca. 280 kW)
+    torqueCurve: [
+      [1000, 180], [2500, 320], [3500, 430], [4000, 450], [5500, 450],
+      [6000, 445], [6500, 410], [7000, 360], [7500, 310],
+    ],
+    idleRpm: 1100,
+    maxRpm: 7500,
+    launchRpm: 5500,         // Startautomatik (Anti-Lag hält den Ladedruck)
+    turboLag: 0.15,          // s: Anti-Lag-System, kaum Turboloch
+    baseBoost: 0.8,          // Anti-Lag: auch ohne Last fast voller Ladedruck
+    engineInertia: 0.08,     // kg·m², sehr leichtes Schwungrad
+    engineBrake: 40,         // Nm
+
+    // Sequenzielles 6-Gang-Getriebe (Schotter-Übersetzung, geschätzt)
+    gears: [3.1, 2.25, 1.75, 1.42, 1.2, 1.03],
+    reverseGear: 3.2,
+    finalDrive: 4.5,
+    driveEfficiency: 0.85,
+    shiftUpRpm: 7100,
+    shiftDownRpm: 4300,
+    shiftTime: 0.05,         // s: hydraulische Schaltung mit Zündunterbrechung
+    frontDriveShare: 0.5,    // aktives Mitteldifferential, im Mittel 50 / 50
+    centerLock: 0.6,
+    diffLockFront: 0.35,     // mechanische Sperrdifferentiale
+    diffLockRear: 0.5,
+
+    // Bremsen: Brembo, 300 mm innenbelüftet (Schotter), Vierkolben-Sättel.
+    // Verteilung nach der Achslast beim Bremsen (statisch 55 % vorne, bei 0,8–1 g ca. 72–75 %).
+    brakeTorque: 6000,       // Nm gesamt, mit Reserve zum Blockieren
+    brakeFront: 0.73,
+    handbrakeTorque: 2600,   // hydraulische Handbremse
+    dragCoeff: 0.55,         // ½·ρ·cw·A: großer Heckflügel und Abtriebshilfen
+
+    // Lenkung
+    maxSteer: 0.6,
+    steerRate: 3.8,
+    steerReturn: 5.0,
+    steerSlipMargin: 0.22,
+    steerAlign: 0.9,
+    counterSteerMargin: 0.08,
+    steeringRatio: 10,
+
+    // Motorsound
+    cylinders: 4,
+    turbo: true,
+
+    // Lackierungen (in der Garage wählbar): Farbe je Lackfeld des Modells (js/bodyWrc.js)
+    liveries: [
+      { name: 'Blau-Weiß', colors: { carpaint: 0xf2f3f5, livery1: 0x0c2a6b, livery2: 0x3d9be0, livery3: 0x0c2a6b, flare: 0x0c2a6b } },
+      { name: 'Schwarz-Gelb', colors: { carpaint: 0x1e1f23, livery1: 0x2c2e33, livery2: 0xf2c21b, livery3: 0xf2c21b, flare: 0x111113 } },
+    ],
+  },
+
+  // Rally1-Wagen nach dem Reglement ab 2027 (WRC27): Gitterrohrrahmen, Doppelquerlenker,
+  // 33-mm-Luftmengenbegrenzer, 4 kg/PS. Was das Reglement nicht festlegt, ist geschätzt (README).
+  wrc27: {
+    id: 'wrc27',
+    name: 'WRC 27',
+    description: 'Allrad · 1,6-l-Turbo · 307 PS · 5 Gänge sequenziell',
+    model: 'wrc27',
+
+    // Darstellung / Kollision (Welt-Einheiten): 4,10 m × 1,875 m
+    length: 43.1,
+    width: 19.7,
+    radius: 14.5,
+    wheelRadius: 3.4125,     // = tireRadius
+    visualTrack: 17.43,
+    cameraScale: 0.9,
+
+    // Masse und Geometrie
+    mass: 1310,              // kg: 1230 kg Mindestgewicht (ohne Besatzung) + Fahrer
+    inertia: 1500,           // kg·m², Gierträgheit (kürzer als der WRC 2017, etwas schwerer)
+    rollInertia: 440,
+    pitchInertia: 1400,
+    wheelbase: 2.63,         // m (Modell; Reglement nennt 2600 mm)
+    cgToFront: 1.184,        // m (55 % vorne: Quermotor)
+    cgHeight: 0.51,          // m: 20 mm höher als die bisherigen Rally1-Wagen
+    trackFront: 1.66,        // m, Spur des Modells
+    trackRear: 1.66,
+    tireRadius: 0.325,       // m (Schotterreifen 15 Zoll, 650 mm Durchmesser)
+    wheelInertia: 1.1,
+    suspensionTravel: 0.30,  // m: höchstens 300 mm Federweg nach Reglement 2027
+
+    // Fahrwerk (Schotter): Doppelquerlenker, weich gefedert, viel Weg
+    springFront: 36000,
+    springRear: 38000,
+    arbFront: 24000,
+    arbRear: 8000,
+    rollCentreFront: 0.08,   // m (Doppelquerlenker vorne und hinten)
+    rollCentreRear: 0.10,
+    antiPitch: 0.25,
+    dampingRatio: 0.5,
+
+    // Reifen (Schotterreifen, wie WRC 2017)
+    peakSlipAngleFront: 0.197,
+    peakSlipAngleRear: 0.187,
+    peakSlipRatio: 0.14,
+    tireC: 1.25,
+    loadSensitivity: 0.25,
+
+    // Motor: Rally2-Motor mit 33-mm-Begrenzer (+6 % Luftmenge), ca. 226 kW bei 5500/min
+    torqueCurve: [
+      [1000, 170], [2000, 280], [3000, 410], [3500, 450], [4500, 450],
+      [5000, 425], [5500, 392], [6000, 345], [6500, 295], [7000, 245],
+    ],
+    idleRpm: 1100,
+    maxRpm: 7000,
+    launchRpm: 5000,
+    turboLag: 0.18,          // s: Anti-Lag, etwas träger als der WRC 2017
+    baseBoost: 0.8,
+    engineInertia: 0.09,
+    engineBrake: 40,
+
+    // Sequenzielles 5-Gang-Getriebe, eine homologierte Übersetzung (Schotter, geschätzt)
+    gears: [2.9, 2.05, 1.6, 1.28, 1.03],
+    reverseGear: 3.2,
+    finalDrive: 4.4,
+    driveEfficiency: 0.85,
+    shiftUpRpm: 6600,
+    shiftDownRpm: 4000,
+    shiftTime: 0.06,
+    frontDriveShare: 0.5,    // kein Mitteldifferential: Achsen starr verbunden
+    centerLock: 1.0,
+    diffLockFront: 0.35,     // mechanische Sperrdifferentiale (Rampen)
+    diffLockRear: 0.5,
+
+    // Bremsen: 300 mm (Schotter)
+    brakeTorque: 6200,
+    brakeFront: 0.72,
+    handbrakeTorque: 2600,
+    dragCoeff: 0.55,
+
+    // Lenkung
+    maxSteer: 0.6,
+    steerRate: 3.8,
+    steerReturn: 5.0,
+    steerSlipMargin: 0.22,
+    steerAlign: 0.9,
+    counterSteerMargin: 0.08,
+    steeringRatio: 10,
+
+    // Motorsound
+    cylinders: 4,
+    turbo: true,
+
+    // Lackierungen: einfarbig oder mit Tarnfolie (Textur des Lacks, js/bodyWrc27.js)
+    liveries: [
+      { name: 'Hellgrau', texture: false, colors: { carpaint: 0xe7e8eb } },
+      { name: 'Tarnfolie', texture: true, colors: { carpaint: 0xffffff } },
+    ],
   },
 };
 
