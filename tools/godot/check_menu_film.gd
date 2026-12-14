@@ -67,9 +67,17 @@ func run():
 	game._process(0.016)
 	check(not film.visible and stopped == film.clock and game.state == "countdown"
 		and game.elapsed == 0 and game.car.spec.id == "groupB","Rennstart mit gewähltem Fahrzeug und angehaltenem Film")
+	# Der Audiomixer gibt die Klangbank unabhängig von der Bildrate frei.
+	var sound = game.get_node("Sound")
+	var bank = weakref(sound.bank) if sound.bank else null
 	game.queue_free()
 	await process_frame
 	await process_frame
+	if bank:
+		var deadline = Time.get_ticks_msec()+1000
+		while bank.get_ref() and Time.get_ticks_msec()<deadline:
+			await process_frame
+		check(bank.get_ref()==null,"Audiomixer gibt die Klangbank nach dem Spielende frei")
 	DirAccess.remove_absolute(path)
 	quit(1 if failed else 0)
 

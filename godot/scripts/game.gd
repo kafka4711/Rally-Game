@@ -4,6 +4,9 @@ const Car = preload("res://scripts/car.gd")
 const Setup = preload("res://workshop/setup.gd")
 const ServiceMenu = preload("res://workshop/service_menu.gd")
 const MenuFilm = preload("res://menu/drift_film.tscn")
+# Skript und seine Abhängigkeiten auf dem Hauptthread laden.
+# Die Szene und die Lichtdaten lädt weiterhin der Hintergrundthread.
+const Interior = preload("res://workshop/interior.gd")
 const WORKSHOP_PATH = "res://workshop/garage.tscn"
 const Loader = preload("res://startup/packed_loader.gd")
 const GARAGE_SHOT_SECONDS = 2.25
@@ -47,7 +50,7 @@ var ghost = Ghost.new()
 var controls = Controls.new()
 var pacenotes = Pacenotes.new(course)
 var voice = ""                 # Stimme für die Ansagen ("" = keine deutsche Stimme)
-var workshop
+var workshop: Interior
 var service
 var model: Node3D
 var motion = preload("res://scripts/vehicle_motion.gd").new()
