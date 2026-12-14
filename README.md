@@ -1,6 +1,6 @@
 # Rallye 3D – Schotterpiste
 
-Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf Asphalt an und finde im Schnee die griffigste Linie. **Rallye 3D 0.2.3** bringt dich mit vier Rallyeautos auf zwei Rundkurse und zwei Bergprüfungen.
+Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf Asphalt an und finde im Schnee die griffigste Linie. **Rallye 3D 0.2.3.1** bringt dich mit vier Rallyeautos auf zwei Rundkurse und zwei Bergprüfungen.
 
 **[Für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
 
@@ -8,19 +8,21 @@ Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf As
 
 *Die Schieferkehre im Trockenen. Im Menüfilm fährt der Wagen aus deiner Garage mit deiner Lackierung und Abstimmung.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
 
-**Neu in 0.2.3** · [Eifel-Rundkurs](#eifel-rundkurs-bei-mühlenbach) · [Rennstart und Auswertung](#vom-start-bis-ins-ziel) · [Schnee](#fahren-im-schnee) · [Schmutz auf dem Lack](#wie-sich-der-wagen-im-regen-verändert)
+**Neu in 0.2.3.1** · [Hauptmenü](#hauptmenü) · [Korrektur am Eifel-Start](CHANGELOG.md) · [Hinweise zum Update](#losfahren)
 
 ## Losfahren
+
+**Umstieg von 0.2.3 oder älter** · Lade 0.2.3.1 einmal manuell herunter. Die bisherige Update-Suche erkennt nur dreiteilige Versionsnummern. Deine Spielstände und Einstellungen bleiben erhalten.
 
 1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
 3. Bestätige die Strecke in der **Streckenauswahl** mit Enter oder per Klick. Stelle Tageszeit, Wetter und bei Rundkursen 1 bis 99 Runden ein. Wähle **Rennen starten**. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.2.3 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.3.1 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
-Zum Spielen brauchst du keine Internetverbindung. Unter **Updates** (in Version 0.2.3 **Nach Updates suchen**) prüft das Spiel auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
+Zum Spielen brauchst du keine Internetverbindung. Unter **Updates** prüft das Spiel auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
-## Hauptmenü im Entwicklungsstand
+## Hauptmenü
 
 ![Der Gruppe-B-Wagen driftet durch eine Staubwolke. Am unteren Bildrand stehen die Menüpunkte nebeneinander, oben rechts ist die Eifel mit drei Runden ausgewählt.](docs/spielbilder/hauptmenue.jpg)
 

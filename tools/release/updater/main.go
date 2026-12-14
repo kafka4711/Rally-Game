@@ -21,7 +21,10 @@ import (
 )
 
 var repository string // Beim Bauen aus channel.json gesetzt.
-var versionPattern = regexp.MustCompile(`^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$`)
+// Die optionale vierte Zahl bezeichnet eine Korrektur innerhalb einer Version.
+const number = "(0|[1-9][0-9]{0,8})"
+
+var versionPattern = regexp.MustCompile("^" + number + `\.` + number + `\.` + number + `(?:\.` + number + `)?$`)
 
 const limit = 512 << 20
 
@@ -47,7 +50,8 @@ func newer(next, current string) bool {
 	if a == nil || b == nil {
 		return false
 	}
-	for i := 1; i <= 3; i++ {
+	// Eine fehlende vierte Zahl entspricht der Revision null.
+	for i := 1; i < len(a); i++ {
 		x, _ := strconv.Atoi(a[i])
 		y, _ := strconv.Atoi(b[i])
 		if x != y {

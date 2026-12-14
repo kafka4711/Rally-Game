@@ -13,6 +13,10 @@ func TestVersions(t *testing.T) {
 		v, old string
 		want   bool
 	}{
+		{"0.2.3.1", "0.2.3", true}, {"0.2.3", "0.2.3.1", false},
+		{"0.2.3.1", "0.2.3.1", false}, {"0.2.3.0", "0.2.3", false},
+		{"0.2.3.10", "0.2.3.9", true}, {"0.2.4", "0.2.3.10", true},
+		{"0.2.3.01", "0.2.3", false}, {"0.2.3.1.1", "0.2.3", false},
 		{"0.10.0", "0.9.9", true}, {"0.1.0", "0.1.0", false}, {"1.0.0", "2.0.0", false}, {"1.0.0-beta.1", "0.1.0", false},
 	} {
 		if newer(c.v, c.old) != c.want {
@@ -22,15 +26,15 @@ func TestVersions(t *testing.T) {
 }
 func TestOffer(t *testing.T) {
 	repository = "turboturke/rallye-spiel"
-	name := "Rallye3D-0.2.0-" + platform() + ".zip"
-	a := asset{Name: name, Size: 123, Digest: "sha256:" + strings.Repeat("a", 64), URL: "https://github.com/" + repository + "/releases/download/v0.2.0/" + name}
-	r := release{Tag: "v0.2.0", Assets: []asset{a}}
-	o, err := selectRelease(r, "0.1.0")
-	if err != nil || o.Version != "0.2.0" {
+	name := "Rallye3D-0.2.3.1-" + platform() + ".zip"
+	a := asset{Name: name, Size: 123, Digest: "sha256:" + strings.Repeat("a", 64), URL: "https://github.com/" + repository + "/releases/download/v0.2.3.1/" + name}
+	r := release{Tag: "v0.2.3.1", Assets: []asset{a}}
+	o, err := selectRelease(r, "0.2.3")
+	if err != nil || o.Version != "0.2.3.1" {
 		t.Fatal(o, err)
 	}
 	r.Assets[0].Digest = ""
-	if _, err := selectRelease(r, "0.1.0"); err == nil {
+	if _, err := selectRelease(r, "0.2.3"); err == nil {
 		t.Fatal("Prüfsumme fehlt")
 	}
 }
