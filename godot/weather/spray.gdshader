@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_disabled,depth_draw_never,shadows_disabled,skip_vertex_transform;
+render_mode specular_disabled, cull_disabled,depth_draw_never,shadows_disabled,skip_vertex_transform;
 uniform float clock;
 uniform bool snow;
 varying vec4 tint;
@@ -35,9 +35,9 @@ void vertex() {
 		float flow = 1.-exp(-3.1*t);
 		float plume = (.23+.94*power+1.67*pool)*(.18+.82*r.y);
 		center = MODEL_MATRIX[3].xyz+10.5*(drift*flow*.35+vec3(0.,.13+flow*plume,0.));
-		shape = vec2(1.43,1.14)*(.20+1.50*age)*(.66+power+.55*pool);
+		shape = vec2(1.43,1.14)*(.29+1.35*age)*(.66+power+.55*pool);
 		hue = water ? vec3(.49,.50,.51) : mix(vec3(.066,.031,.013),vec3(.23,.144,.075),r.x);
-		a = ((mud ? .141 : .098)+.070*pool)*fade*fade*power;
+		a = (4.8+1.7*age)*((mud ? .141 : .098)+.070*pool)*fade*fade*power;
 	}
 	if (snow) {
 		hue = mix(vec3(.56,.65,.76),vec3(.93,.97,1.),r.y);
@@ -61,10 +61,10 @@ void vertex() {
 void fragment() {
 	vec2 p = UV*2.-1.;
 	float d = dot(p,p);
-	float edge = smoothstep(.18,.92,1.-d+.13*sin(p.x*11.+seed*21.)*sin(p.y*8.));
 	float turbulence = sin(p.x*11.+seed*21.)*sin(p.y*8.+seed*7.);
-	float vapor = max(0.,1.-d+.12*turbulence);
-	ALPHA = tint.a*mix(edge,vapor*vapor*(.78+.22*turbulence),mist);
+	float vapor = clamp(1.-d+.12*turbulence,0.,1.);
+	float edge = smoothstep(.18,.92,vapor);
+	ALPHA = min(.98,tint.a*mix(edge,vapor*vapor*(.78+.22*turbulence),mist));
 	ALBEDO = tint.rgb;
 	ROUGHNESS = .65;
 }

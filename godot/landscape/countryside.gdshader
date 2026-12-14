@@ -111,7 +111,13 @@ void fragment() {
 	vec3 color, data;
 	float bump;
 	float edge = UV2.x-half_width;
-	if (roadbed && edge < -1.55) {
+	if (snow && face.y>.89) {
+		// Unter der geschlossenen Decke genügt das Relief. An Steilhängen
+		// bleibt das vollständige Fels- und Bodenmaterial sichtbar.
+		color = vec3(.12,.13,.14);
+		data = texture(shoulder_relief,meters.xz*.16).rgb;
+		bump = .15;
+	} else if (roadbed && edge < -1.55) {
 		road_sample(meters.xz,UV,edge,clamp(UV2.y,0.0,1.0),markings,color,data);
 		bump = mix(0.18,0.045,clamp(UV2.y,0.0,1.0));
 	} else {
