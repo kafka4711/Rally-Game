@@ -116,8 +116,18 @@ func check_eifel(c):
 		var p = c.points[i].lerp(c.points[i+1],.5)
 		var paved = i>=village[0] and i<village[1]
 		matches = matches and (c.surface_at_wheel(p).name=="Asphalt")==paved
-	check(matches and c.surfaces.size()==5 and c.surfaces[3].size()==64*4*3 and c.surfaces[4].size()==64*12*3,
+	check(matches and c.surfaces.size()==5 and c.surfaces[3].size()>0 and c.surfaces[4].size()==3*c.surfaces[3].size(),
 		"320 Meter Asphalt im Dorf, Schotter auf beiden Feldwegen")
+	var sections = {}
+	for index in c.surfaces[4]:
+		var uv = c.road_uv[index]
+		if absf(absf(uv.x)-2.89)<.001:
+			sections[uv.y*signf(uv.x)] = true
+	var smooth = true
+	for bend in [[920,965],[1025,1075]]:
+		for half_meter in range(2*bend[0],2*bend[1]+1):
+			smooth = smooth and sections.has(half_meter*.5) and sections.has(-half_meter*.5)
+	check(smooth,"Bordsteine in beiden Dorfkurven im Halbmeterabstand")
 	var signs = ["town","exit","30","70","pedestrian","left","right","bend_left","bend_right"]
 	check(signs.all(func(key): return g.landscape.meshes.has("sign_"+key)),
 		"Ortstafeln, Tempolimits, Gefahrenzeichen und Richtungstafeln")

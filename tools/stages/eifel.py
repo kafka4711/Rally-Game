@@ -4,7 +4,7 @@ import random
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.interpolate import CubicSpline, RBFInterpolator
+from scipy.interpolate import CubicHermiteSpline, CubicSpline, RBFInterpolator
 from scipy.spatial import cKDTree
 import triangle
 
@@ -48,10 +48,18 @@ def build():
                 + 12*np.cos(x*.016+z*.011) + 7*np.sin(z*.029-x*.013))
 
     normal = tangent[:, ::-1]*[-1, 1]
+    # Nur die Dorfkurven feiner abtasten. Die ursprünglichen Stationen und
+    # Tangenten bleiben auch an den Übergängen zur Geraden erhalten.
+    bends = [np.arange(start, end, .5) for start, end, _ in BENDS
+             if VILLAGE[0] <= start and end <= VILLAGE[1]]
+    road_s = np.unique(np.concatenate([s, *bends]))
+    path = CubicHermiteSpline(s, axis, tangent)
+    road_normal = path(road_s, 1)[:, ::-1]*[-1, 1]
+    road_normal /= np.linalg.norm(road_normal, axis=1)[:, None]
     # Querschnitt von der Fahrbahn über die Rinne und den Schrägbord zum Gehweg.
     edge = np.array([HALF,HALF+.10,HALF+.24,HALF+1.25])
     widths = np.r_[-edge[::-1],0.,edge]
-    strip = (axis[:, None]+normal[:, None]*widths[:, None]).reshape(-1, 2)
+    strip = (path(road_s)[:, None]+road_normal[:, None]*widths[:, None]).reshape(-1, 2)
     rows = np.arange(len(strip)).reshape(-1, len(widths))
     corners = np.array([[0,0],[extent[0],0],extent,[0,extent[1]]])
     # Zwangskanten halten Straße, Bankett und Außenfläche lückenlos zusammen.
@@ -73,7 +81,7 @@ def build():
     along = np.sum(offset*tangent[idx],axis=1)
     across = np.sign(np.sum(offset*normal[idx],axis=1))*d
     uv = np.column_stack((across,s[idx]+along))
-    uv[:len(strip)] = np.column_stack((np.tile(widths,len(s)),np.repeat(s,len(widths))))
+    uv[:len(strip)] = np.column_stack((np.tile(widths,len(road_s)),np.repeat(road_s,len(widths))))
     road = CubicSpline(*zip(*PROFILE))(np.clip(uv[:,1],-30,LENGTH+30))
     def blend(lo,hi):
         t = np.clip((d-lo)/(hi-lo),0,1)
@@ -90,7 +98,7 @@ def build():
                             (1,[865,885,910,965,990,1010,1030,1080,1105,1135])]:
         level = np.where(np.isin(s,entrances),.02,.12)
         level[(s<=VILLAGE[0]) | (s>=VILLAGE[1])] = 0.
-        h[rows[:,widths*sign>=HALF+.24]] += level[:,None]
+        h[rows[:,widths*sign>=HALF+.24]] += np.interp(road_s,s,level)[:,None]
     # Bei allen Flächen bleiben die Randpunkte gemeinsam indiziert.
     inside = np.all(faces<len(strip),axis=1)
     sections = np.zeros(len(faces),int)
@@ -98,7 +106,7 @@ def build():
     lane = inside & np.all(np.abs(uv[faces,0])<=HALF+.001,axis=1)
     station = uv[faces,1].mean(axis=1)
     sections[lane] = 2
-    assert lane.sum()==4*(len(s)-1) and sum(sections==1)==3*lane.sum()
+    assert lane.sum()==4*(len(road_s)-1) and sum(sections==1)==3*lane.sum()
     # Eigenes Bankett für den Ort, damit dort kein loses Geröll auf dem Pflaster liegt.
     village = (station>=VILLAGE[0]) & (station<VILLAGE[1])
     sections[lane & village] = 3
