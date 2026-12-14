@@ -183,6 +183,7 @@ func set_rain(on: bool):
 		add_child(rain)
 	if rain: rain.visible = on
 	car.water = water
+	if on: bodywork.bind_wheels(wheels)
 	$Effects.set_rain(on)
 	place_car(0 if course.open_stage else 3)
 	scenery.crowd.set_rain(on)
@@ -223,7 +224,7 @@ func select_car(id):
 	for i in 4:
 		wheels.append(model.find_child("Wheel%d" % i))
 		pivots.append(model.find_child("Pivot%d" % i))
-	bodywork.bind_wheels(wheels)
+	if water: bodywork.bind_wheels(wheels)
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])

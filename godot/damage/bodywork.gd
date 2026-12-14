@@ -50,6 +50,7 @@ func _init(body, scale):
 
 # Drehende Teile behalten Textur und Profil. Ihre Tönung ist fahrzeugspezifisch.
 func bind_wheels(wheels):
+	if not wheel_finishes.is_empty(): return
 	for i in wheels.size():
 		for node in wheels[i].find_children("*","MeshInstance3D",true,false):
 			for j in node.mesh.get_surface_count():
