@@ -1,17 +1,22 @@
 # Changelog
 
-## Noch nicht veröffentlicht
+## 0.2.3.1 · 14. Dezember 2026
 
 ### Hauptmenü
 
 Eray meinte, das Spiel sehe wie ein Mobile Game aus. Das lag möglicherweise am bisherigen Hauptmenü. Von Janne kam die Idee, die Menüpunkte am unteren Bildschirmrand nebeneinander anzuordnen.
 
-- Die [neue Menüleiste](README.md#hauptmenü-im-entwicklungsstand) lässt die Bildmitte für den Drift frei. Die Kamera zeigt den Wagen näher. Strecke, Wetter und Fahrzeugdaten bleiben sichtbar.
+- Die [neue Menüleiste](README.md#hauptmenü) lässt die Bildmitte für den Drift frei. Die Kamera zeigt den Wagen näher. Strecke, Wetter und Fahrzeugdaten bleiben sichtbar.
 - Pfeiltasten, A und D, Steuerkreuz und linker Stick bewegen die Auswahl nach links oder rechts. Die Steuerungshilfe lässt sich per Klick, mit F1 oder Y / △ einblenden.
+- Eine Tür mit einem Pfeil nach draußen kennzeichnet **Beenden**.
 
 ### Fehlerbehebung
 
 - **Eifel · Mühlenbach** konnte direkt beim Rennstart abstürzen. An der Start- und Ziellinie konnte die Streckenposition auf einen ungültigen Index aufrunden. Beifahrer und Belagsabfrage erhalten dort jetzt den ersten Punkt der neuen Runde.
+
+### Update
+
+- Ab dieser Ausgabe erkennt die Update-Suche drei- und vierteilige Versionsnummern. Wer noch 0.2.3 oder eine ältere Version spielt, lädt [0.2.3.1](https://github.com/turboturke/rallye-spiel/releases/tag/v0.2.3.1) einmal manuell herunter.
 
 ## 0.2.3 · 14. Dezember 2026
 

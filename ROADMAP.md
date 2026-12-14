@@ -2,7 +2,7 @@
 
 Diese Datei gehört dem **Maintainer**. Hier steht, wohin sich Rallye 3D entwickeln soll.
 
-**Stand [0.2.3](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #103](https://github.com/turboturke/rallye-spiel/issues/103)
+**Stand [0.2.3.1](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #117](https://github.com/turboturke/rallye-spiel/issues/117)
 
 **Status:** `[ ]` offen · `[~]` in Arbeit (Issue verlinken) · `[x]` erledigt
 **Priorität:** 🔴 hoch · 🟡 mittel · 🟢 niedrig
