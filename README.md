@@ -18,7 +18,17 @@ Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf As
 
 Version 0.2.3 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
-Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
+Zum Spielen brauchst du keine Internetverbindung. Unter **Updates** (in Version 0.2.3 **Nach Updates suchen**) prüft das Spiel auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
+
+## Hauptmenü im Entwicklungsstand
+
+![Der Gruppe-B-Wagen driftet durch eine Staubwolke. Am unteren Bildrand stehen die Menüpunkte nebeneinander, oben rechts ist die Eifel mit drei Runden ausgewählt.](docs/spielbilder/hauptmenue.jpg)
+
+Eray fand, das Spiel sehe wie ein Mobile Game aus. Vermutlich lag dieser Eindruck am bisherigen Hauptmenü. Janne hatte die Idee, die Menüpunkte nebeneinander am unteren Bildschirmrand anzuordnen. So bleibt die Sicht auf den Drift frei.
+
+Oben rechts siehst du die gewählte Strecke, die Distanz bei Rundkursen sowie Tageszeit und Wetter. Über der Menüleiste stehen die Daten deines Garagenwagens. Mit **← / →**, **A / D** oder dem linken Stick wechselst du die Auswahl. **Enter** oder **A / ✕** bestätigt sie. Die Steuerungshilfe öffnest du mit **F1**, **Y / △** oder per Klick auf **Steuerung**.
+
+Der [Schriftzug](godot/menu/rallye.svg) und die [Menüsymbole](godot/menu/main_navigation.gd) sind Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes.
 
 ## Vier Strecken
 
@@ -138,7 +148,9 @@ Bei Regen prasselt kurz Wasser aus der Krone auf den Wagen. Im Winter lösen sic
 | R                | Zurück zum letzten Checkpoint   |
 | P / Esc          | Pause                           |
 | M                | Ton an/aus                      |
-| ↑ ↓ + Enter (in Menüs) | Menüpunkt wählen (Fahren, Garage, Weiterfahren, Neustart, Hauptmenü) |
+| ← → oder A / D im Hauptmenü | Menüpunkt wählen |
+| F1 im Hauptmenü | Steuerungshilfe ein- oder ausblenden |
+| ↑ ↓ und Enter in Menüs | Menüpunkt wählen und bestätigen |
 | ← → (in der Garage) | Auto wählen                  |
 | Maus ziehen (in der Garage) | Um das Auto drehen     |
 | Q / E  | Herunter- / Hochschalten (Einstellung „Schaltung: Manuell“) |
@@ -234,7 +246,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
 - Auskuppeln beim Bremsen (Einstellungen, Gameplay): An (Standard) wie bisher, blockierende Räder lassen den Motor in den Leerlauf fallen. Aus: Bei Bremse oder Handbremse bleibt die Drehzahl beim Tempo des Wagens, mit Gas dreht der Motor bis zur Schaltdrehzahl hoch und schiebt über die schleifende Kupplung mit (`Car.holding_revs`)
 - Schadensmodell (Einstellungen, Gameplay): Aus: Zusammenstöße prallen weiter ab, verformen aber nichts und schwächen weder Spur, Bremsen noch Motor; harte Landungen nutzen die Reifen nicht ab. Beim Ausschalten wird vorhandener Schaden repariert
-- Hauptmenü mit Fahren, Garage, Einstellungen, Streckenauswahl und Spiel beenden. Im Desktop-Paket kannst du zusätzlich nach Updates suchen.
+- Hauptmenü mit Fahren, Garage, Einstellungen, Streckenauswahl und Beenden. Im Desktop-Paket kannst du zusätzlich nach Updates suchen.
 - Vier Fahrzeuge in der Garage. Der Kompakt 16V hat Frontantrieb. Der Gruppe-B-Wagen, der WRC 2017 und der WRC 27 haben Allradantrieb.
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
 - Der Gruppe-B-Wagen fährt in Weiß, Gelb und Grau. Beim WRC 2017 und WRC 27 kannst du die Lackierung in der Garage wechseln.

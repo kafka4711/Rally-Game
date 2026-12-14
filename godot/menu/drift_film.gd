@@ -87,7 +87,6 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if water and not water.snow else null
 	lights = preload("res://rendering/vehicle_lights.gd").new(hero,spec.id,true)
 	steering = hero.find_child("Steering")
-	$Wagen/Bodenkontakt.scale = Vector3(spec.length/44.0,1.0,spec.width/20.0)
 	wheels.clear()
 	pivots.clear()
 	for i in 4:
@@ -142,6 +141,12 @@ func advance(dt):
 	clock = simulation_time-Driver.STEP+remaining
 	rig.transform = previous_pose.interpolate_with(current_pose,blend)
 	var car = driver.car
+	# Der Kontaktschatten folgt der Straße, auch wenn die Karosserie im Drift wankt.
+	var ground = driver.ground_at(rig.position.x,rig.position.z)
+	var up = Vector3(-ground.x,1,-ground.z).normalized()
+	var side = rig.basis.x.cross(up).normalized()
+	$Wagen/Bodenkontakt.global_transform = global_transform*Transform3D(Basis(up.cross(side)*car.spec.length/44.0,up,side*car.spec.width/20.0),
+		Vector3(rig.position.x,ground.y+.35,rig.position.z))
 	for i in 4:
 		wheels[i].rotation.z = wheel_angles[i]+car.wheel_omega[i]*(Driver.STEP-remaining)
 		pivots[i].position.y = car.spec.wheelRadius+car.travel[i]*S
@@ -155,11 +160,11 @@ func advance(dt):
 	# Wagen und Kamerakran werden auf denselben Aufnahmezeitpunkt interpoliert.
 	var eye = rig.position+previous_arm.lerp(camera_arm,blend)
 	eye.y = maxf(eye.y,road.elevation(eye.x/S,eye.z/S)*S+1.4*S)
-	var target = rig.position+Vector3.UP*(0.78*S)
+	var target = rig.position+Vector3.UP*(0.48*S)
 	var right = (target-eye).cross(Vector3.UP).normalized()
 	var aspect = get_viewport().get_visible_rect().size.aspect()
-	# Bei Dämmerung mehr Platz für den Lichtkegel rechts neben dem Menü freihalten.
-	var offset = 0.46 if lights.enabled else 0.44
+	# Den Wagen oberhalb der Menüleiste halten und vor den Scheinwerfern Platz lassen.
+	var offset = 0.18 if lights.enabled else 0.08
 	target -= right*eye.distance_to(target)*tan(deg_to_rad(lens.fov)*0.5)*aspect*offset
 	lens.position = eye
 	lens.basis = Basis.looking_at(target-eye)
@@ -171,7 +176,7 @@ func step_camera(s: float):
 	var side = ahead.cross(Vector3.UP)
 	var sweep = cos(TAU*s/road.length)
 	var reveal = pow(0.5+0.5*cos(TAU*(s/road.length-0.65)),3.0)
-	# Etwas weiter voraus filmen, damit die Zuschauer vor dem Wagen neben dem Menü zu sehen sind.
+	# Etwas weiter voraus filmen, damit die Zuschauer vor dem Wagen zu sehen sind.
 	var goal = (ahead*(11.2-2.0*sweep+4.0*reveal)-side*(6.5+1.4*sweep+2.6*reveal)
 		+Vector3.UP*(2.8+1.05*sweep+6.6*reveal))*S
 	if simulation_time == 0.0: camera_arm = goal

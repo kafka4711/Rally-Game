@@ -54,4 +54,4 @@ cast_shadow = 0
 [node name="Filmkamera" type="Camera3D" parent="."]
 near = 0.6
 far = 6200.0
-fov = 40.0
+fov = 31.0

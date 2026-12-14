@@ -30,7 +30,7 @@ const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
 const FOV = [62.0,62.0,72.0,66.0]
 const BOOST = [14.0,14.0,8.0,12.0]
-const MAIN = [["drive","Fahren"],["garage","Garage"],["settings","Einstellungen"],["tracks","Streckenauswahl"],["quit","Spiel beenden"]]
+const MAIN = [["drive","Fahren"],["garage","Garage"],["settings","Einstellungen"],["tracks","Streckenauswahl"],["quit","Beenden"]]
 const PAUSE = [["resume","Weiterfahren"],["drive","Neustart"],["settings","Einstellungen"],["main","Hauptmenü"]]
 const HELP = "↑ / %s   Gas     ↓ / %s   Bremsen und rückwärts\n← → / %s %s   Lenken     %s   Handbremse\nC   Kamera     V halten   Rückblick     M   Ton\nQ / E   Schalten (Manuell)     R   Checkpoint     P / Esc   Pause\nGamepad   R2 / L2 Gas und Bremse · R1 / L1 Schalten · ✕ Handbremse\nKreuz ← → Kamera · ↓ Rückblick · ↑ Einstellungen"
 
@@ -80,6 +80,7 @@ var state = "menu":
 			settings_screen.hide()
 			$Sound.sample_time = 0
 			get_viewport().disable_3d = previous_disable_3d
+		if state == "menu" and value != "menu": ui.home.hide()
 		if state in ["menu","updates"] and value not in ["menu","updates"] and menu_film:
 			menu_film.hide()
 			$Sun.show()
@@ -451,12 +452,11 @@ func main_menu(selected = 0):
 	ui.set_hud(false)
 	var kind = catalog.entries[course.id].get("kind","Bergprüfung")
 	var title = catalog.entries[course.id].title+(" · "+kind if course.open_stage else " · "+lap_label())
-	if dusk: title += " · Dämmerung"
-	if water: title += " · "+WEATHER_NAMES[weather]
+	var conditions = ("Dämmerung" if dusk else "Tag")+"  /  "+WEATHER_NAMES[weather]
 	var entries = MAIN.duplicate()
-	if updater.available(): entries.insert(4,["update","Nach Updates suchen"])
-	ui.menu("RALLYE 3D",title,entries,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
-		Controls.key_name(controls.keys.key_brake),Controls.key_name(controls.keys.key_left),Controls.key_name(controls.keys.key_right),Controls.key_name(controls.keys.key_handbrake)]],selected)
+	if updater.available(): entries.insert(4,["update","Updates"])
+	ui.main_menu(entries,car.spec,title,conditions,HELP % [Controls.key_name(controls.keys.key_gas),
+		Controls.key_name(controls.keys.key_brake),Controls.key_name(controls.keys.key_left),Controls.key_name(controls.keys.key_right),Controls.key_name(controls.keys.key_handbrake)],selected)
 
 func start_race():
 	preview.hide()
@@ -613,7 +613,10 @@ func record_section():
 
 func _input(event):
 	if not is_node_ready(): return
-	var stick_step = controls.track(event)
+	var stick_step = controls.track(event, state=="menu")
+	if state=="menu":
+		if event is InputEventJoypadButton or stick_step!=KEY_NONE: ui.home.set_pad(true)
+		elif event is InputEventKey or event is InputEventMouseMotion: ui.home.set_pad(false)
 	if iris.busy:
 		get_viewport().set_input_as_handled()
 		return
@@ -639,6 +642,9 @@ func _input(event):
 		return
 	if event is InputEventJoypadButton:
 		if not event.pressed: return
+		if state=="menu" and event.button_index==JOY_BUTTON_Y:
+			ui.home.toggle_help()
+			return
 		var mapped = controls.action(event.button_index,in_menu)
 		if mapped is String: pad_action(mapped)
 		elif mapped != KEY_NONE: handle_key(mapped)
@@ -692,6 +698,10 @@ func handle_key(key):
 		else:
 			paused_from = state
 			pause_menu()
+	elif state == "menu" and (key==KEY_F1 or (key==KEY_ESCAPE and ui.home.info.visible)):
+		ui.home.toggle_help()
+	elif state == "menu" and key in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
+		ui.select(ui.selected+(-1 if key in [KEY_LEFT,KEY_A] else 1))
 	elif state == "tracks" and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
 		var action = ui.buttons[ui.selected].get_meta("action")
 		if action=="weather": cycle_weather(-1 if key in [KEY_LEFT,KEY_A] else 1)

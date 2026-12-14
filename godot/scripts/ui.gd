@@ -8,6 +8,7 @@ const GOLD = Color("#f5c542")
 const INK = Color("#172125")
 const LIGHT = Color("#cdd5d3")
 var root = Control.new()
+var home = preload("res://menu/main_navigation.gd").new()
 var panel = PanelContainer.new()
 var stack = VBoxContainer.new()
 var buttons: Array[Button] = []
@@ -62,6 +63,7 @@ func _ready():
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(home)
 	root.add_child(panel)
 	root.add_child(results)
 	panel.add_theme_stylebox_override("panel",box(Color(0.05,0.08,0.09,0.94),24))
@@ -131,12 +133,33 @@ func pacenote(text):
 	codriver_panel.reset_size()
 	codriver_panel.show()
 
-func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
+func clear_menu():
+	home.clear()
+	panel.hide()
 	parameter_help = null
 	for child in stack.get_children():
 		stack.remove_child(child)
 		child.queue_free()
 	buttons.clear()
+
+func make_button(entry):
+	var b = Button.new()
+	b.text = entry[1]
+	b.set_meta("action",entry[0])
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_entered.connect(select.bind(buttons.size()))
+	b.pressed.connect(action.emit.bind(entry[0]))
+	buttons.append(b)
+	return b
+
+func main_menu(entries, car, track, weather, help, preferred):
+	clear_menu()
+	for entry in entries: make_button(entry)
+	home.configure(buttons,car,track,weather,help)
+	select(preferred)
+
+func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
+	clear_menu()
 	selected = preferred
 	panel.show()
 	panel.custom_minimum_size = Vector2(370,0)
@@ -145,18 +168,13 @@ func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
 	var subtitle_label = label(stack,subtitle,19) if subtitle else null
 	if detail: label(stack,detail,15,LIGHT)
 	for entry in entries:
-		var b = Button.new()
-		b.text = entry[1]
-		b.set_meta("action",entry[0])
+		var number = buttons.size()
+		var b = make_button(entry)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size.y = 37
-		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size",17)
 		b.add_theme_stylebox_override("hover",box(GOLD,7))
 		b.add_theme_color_override("font_hover_color",INK)
-		var number = buttons.size()
-		b.mouse_entered.connect(select.bind(number))
-		b.pressed.connect(func(): action.emit(b.get_meta("action")))
 		if entry.size() > 2:
 			var row = HBoxContainer.new()
 			stack.add_child(row)
@@ -172,7 +190,6 @@ func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
 				stepper.pressed.connect(action.emit.bind(entry[2+i]))
 				row.add_child(stepper)
 		else: stack.add_child(b)
-		buttons.append(b)
 	if not garage: label(stack,"↑ ↓ wählen   ·   Enter bestätigen",13,LIGHT)
 	select(preferred)
 	panel.reset_size()
@@ -198,6 +215,9 @@ func select(index):
 	if buttons.is_empty(): return
 	selected = posmod(index,buttons.size())
 	selection_changed.emit(buttons[selected].get_meta("action"))
+	if home.visible:
+		home.choose(selected)
+		return
 	if parameter_help:
 		parameter_help.text = hint_provider.call(buttons[selected].get_meta("action"))
 		fit_garage.call_deferred()
