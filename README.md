@@ -1,12 +1,14 @@
 # Rallye 3D – Schotterpiste
 
-Fahre mit vier Rallyeautos durch den Wald, über die Asphaltkehren von Maryhill oder hinauf zum Pikes Peak. In **Version 0.2.2** kannst du bei Regen in die Dämmerung starten. Das Licht der Scheinwerfer spiegelt sich in Pfützen, und vor der nächsten Kurve springen Zuschauer von der Fahrbahn.
+Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf Asphalt an und finde im Schnee die griffigste Linie. **Rallye 3D 0.2.3** bringt dich mit vier Rallyeautos auf zwei Rundkurse und zwei Bergprüfungen.
 
-**[Für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Neu in 0.2.2](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
+**[Für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
 
-![Der WRC 2017 wirbelt in der nassen Schieferkehre Wasser auf. Ein Zuschauer läuft von der Strecke, andere stehen unter Schirmen.](docs/spielbilder/schieferkehre.jpg)
+![Der weiß-gelbe Gruppe-B-Wagen driftet vor Zuschauern durch die Schotterkehre. Eine dichte Staubfahne zieht bis an den Waldrand.](docs/spielbilder/staubfahne.jpg)
 
-*Im Menüfilm fährt dein Garagenwagen mit deiner Lackierung und Abstimmung. Der Fahrer bremst auf nassem Schotter früher und lenkt im Drift gegen.* [Die Kehre bei trockenem Wetter in Bewegung](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
+*Die Schieferkehre im Trockenen. Im Menüfilm fährt der Wagen aus deiner Garage mit deiner Lackierung und Abstimmung.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
+
+**Neu in 0.2.3** · [Eifel-Rundkurs](#eifel-rundkurs-bei-mühlenbach) · [Rennstart und Auswertung](#vom-start-bis-ins-ziel) · [Schnee](#fahren-im-schnee) · [Schmutz auf dem Lack](#wie-sich-der-wagen-im-regen-verändert)
 
 ## Losfahren
 
@@ -14,32 +16,52 @@ Fahre mit vier Rallyeautos durch den Wald, über die Asphaltkehren von Maryhill 
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
 3. Bestätige die Strecke in der **Streckenauswahl** mit Enter oder per Klick. Stelle Tageszeit, Wetter und bei Rundkursen 1 bis 99 Runden ein. Wähle **Rennen starten**. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.2.2 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.3 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
 Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
-## Vier Strecken im Entwicklungsstand
+## Vier Strecken
 
 | Strecke | Distanz und Belag | Was dich erwartet |
 | --- | --- | --- |
 | **Schotterpiste** | 1–99 Runden · Schotter und Asphalt | Kuppen, Waldpassagen und schnelle Richtungswechsel. Eine Runde zählt, wenn du alle Checkpoints in der richtigen Reihenfolge passiert hast. |
 | **Maryhill Loops** · Washington | 2,75 km · Asphalt · 135 m Anstieg | Ein kurzer Sprint auf dem oberen Teil der historischen Loops Road. Die engen Kehren liegen im offenen Grasland über dem Columbia River. |
 | **Pikes Peak · Klassik** · Colorado | 19,68 km · Schotter · 1.433 m Anstieg | Vom Fahrerlager durch den Bergwald bis ins offene Granitgelände. Die kartierte Passstraße trägt im Spiel den Schotterbelag der klassischen Bergprüfung. |
-| **Eifel · Mühlenbach** · Deutschland | 5,20 km je Runde · Schotter und Asphalt | Über die Feldkuppe ins Dorf, an der Kapelle rechts und nach der Ortsausfahrt wieder auf Schotter durch den Mischwald. Die Südschleife führt zurück zum Start. Eigener Streckenentwurf ab dem Entwicklungsstand nach Version 0.2.2. |
-
-| Feldweg vor Mühlenbach | Ortseingang | An der Kapelle | Mischwald |
-| --- | --- | --- | --- |
-| [![Schotterweg zwischen Getreidefeld und Rundballen.](docs/spielbilder/eifel-feldweg.jpg)](docs/spielbilder/eifel-feldweg.jpg) | [![Gelbe Ortstafel am Wechsel auf Asphalt.](docs/spielbilder/eifel-ort.jpg)](docs/spielbilder/eifel-ort.jpg) | [![Gepflasterte Bürgersteige und Richtungstafeln im Dorf.](docs/spielbilder/eifel-dorf.jpg)](docs/spielbilder/eifel-dorf.jpg) | [![Schotter im Mischwald der Eifel.](docs/spielbilder/eifel-wald.jpg)](docs/spielbilder/eifel-wald.jpg) |
+| **Eifel · Mühlenbach** · Deutschland | 5,20 km je Runde · Schotter und Asphalt | Über die Feldkuppe ins Dorf, an der Kapelle rechts und nach der Ortsausfahrt wieder auf Schotter durch den Mischwald. Die Südschleife führt zurück zum Start. |
 
 | Maryhill vor dem Start | Pikes Peak oberhalb der Baumgrenze |
 | --- | --- |
 | [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des WRC 27 auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
 
+Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
+
+### Eifel-Rundkurs bei Mühlenbach
+
+Der neue Rundkurs ist ein eigener Entwurf. Auf dem Feldweg zwischen den Äckern hast du Platz für einen weiten Drift. Am Ortsschild wechselt der Belag auf Asphalt. Achte vor der Kapelle auf den Bordstein und halte beim Herausbeschleunigen Abstand zu den Schildern. Ein leichter Treffer knickt sie um, bei hohem Tempo fliegen sie über den Wagen.
+
+| Feldweg vor Mühlenbach | Ortseingang | An der Kapelle | Mischwald |
+| --- | --- | --- | --- |
+| [![Schotterweg zwischen Getreidefeld und Rundballen.](docs/spielbilder/eifel-feldweg.jpg)](docs/spielbilder/eifel-feldweg.jpg) | [![Gelbe Ortstafel am Wechsel auf Asphalt.](docs/spielbilder/eifel-ort.jpg)](docs/spielbilder/eifel-ort.jpg) | [![Gepflasterte Bürgersteige und Richtungstafeln im Dorf.](docs/spielbilder/eifel-dorf.jpg)](docs/spielbilder/eifel-dorf.jpg) | [![Schotter im Mischwald der Eifel.](docs/spielbilder/eifel-wald.jpg)](docs/spielbilder/eifel-wald.jpg) |
+
+| Treffer am Ortseingang | Die Kirchenkurve im Winter |
+| --- | --- |
+| [![Die gelbe Ortstafel fliegt mit beiden Pfosten über den Gruppe-B-Wagen.](docs/spielbilder/eifel-ortsschild.jpg)](docs/spielbilder/eifel-ortsschild.jpg) | [![Reifenspuren führen auf der verschneiten Dorfstraße an der Kapelle vorbei.](docs/spielbilder/eifel-winter.jpg)](docs/spielbilder/eifel-winter.jpg) |
+
+### Vom Start bis ins Ziel
+
+Mit **Enter** wählst du die Strecke aus. Jetzt kannst du Wetter und Tageszeit ändern und auf beiden Rundkursen unter **Distanz** zwischen 1 und 99 Runden wählen. Erst **Rennen starten** bringt dich an die Startlinie unter dem neuen Banner.
+
+| Zwei Runden durch die Eifel | Start zwischen Getreidefeldern |
+| --- | --- |
+| [![Streckenauswahl mit Karte, Höhenprofil und eingestellter Distanz von zwei Runden.](docs/spielbilder/rennwahl.jpg)](docs/spielbilder/rennwahl.jpg) | [![Der Gruppe-B-Wagen wartet am rot-schwarzen Start- und Zielbogen.](docs/spielbilder/eifel-start.jpg)](docs/spielbilder/eifel-start.jpg) |
+
 In beiden Verfolgeransichten und auf der Motorhaube zeigen die Instrumente Tempo, Gang und Drehzahl. Die Schaltleuchten und der rote Bereich passen sich dem jeweiligen Motor an. Im Cockpit bleibt die kompakte Anzeige.
 
-Im Ziel hält der Wagen an. Mit ← und → blätterst du durch die Runden und Checkpoints. Jede Seite zeigt die Abschnittszeit und die Zeit seit Rundenstart. Der Schnitt ergibt sich aus dem gefahrenen Weg und der gesamten Rennzeit. Der Abstand bezieht sich auf die bisherige Bestzeit für Fahrzeug, Strecke, Wetter und Renndistanz. Die schnellste Runde und der Geist gelten für alle Rundenzahlen. Voreingestellt sind drei Runden.
+Im Ziel hält der Wagen an. Die Auswertung zeigt Gesamtzeit, Rundenzeiten, Durchschnitts- und Höchsttempo. Mit ← und → blätterst du durch die Runden und Checkpoints. Jede Seite zeigt die Abschnittszeit und die Zeit seit Rundenstart. Der Schnitt ergibt sich aus dem gefahrenen Weg und der gesamten Rennzeit. Der Abstand bezieht sich auf die bisherige Bestzeit für Fahrzeug, Strecke, Wetter und Renndistanz. Die schnellste Runde und der Geist gelten für alle Rundenzahlen. Voreingestellt sind drei Runden.
 
-Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
+| Tacho und Drehzahlmesser | Testfahrt mit hinterlegter Vergleichszeit |
+| --- | --- |
+| [![Analoge Instrumente in der Verfolgeransicht vor der Rechtskurve an der Kapelle.](docs/spielbilder/instrumente.jpg)](docs/spielbilder/instrumente.jpg) | [![Die Zieltafel zeigt zwei Runden, die einzelnen Zwischenzeiten und 4,233 Sekunden Vorsprung.](docs/spielbilder/auswertung.jpg)](docs/spielbilder/auswertung.jpg) |
 
 ## Publikum am Streckenrand
 
@@ -55,17 +77,17 @@ In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 
 ## Fahren bei Dämmerung
 
-Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend eine Strecke oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle vier Strecken und bleibt nach dem Neustart gespeichert.
+Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend **Rennen starten** oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle vier Strecken und bleibt nach dem Neustart gespeichert.
 
 | Wetter und Tageszeit kombinieren | Gruppe B in der Schieferkehre |
 | --- | --- |
-| [![Streckenauswahl mit Dämmerung und Regen. Die Scheinwerfer beleuchten die Startgerade.](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Die Zusatzscheinwerfer des Gruppe-B-Wagens spiegeln sich in der Pfütze vor der Kurve.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
+| [![Drei Runden in der Eifel bei Dämmerung und Regen.](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Die Zusatzscheinwerfer des Gruppe-B-Wagens spiegeln sich in der Pfütze vor der Kurve.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
 
 Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
 
 ## Fahren im Regen
 
-Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** oder einem Klick zwischen **Trocken**, **Regen** und **Schnee**. Die Auswahl bleibt gespeichert und lässt sich mit der Dämmerung kombinieren. Über **Zurück** siehst du das Wetter auch in der [Schieferkehre im Hauptmenü](docs/spielbilder/regen-menue.jpg). Bestzeiten und Geister werden für alle drei Wetterlagen getrennt geführt.
+Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** oder einem Klick zwischen **Trocken**, **Regen** und **Schnee**. Die Auswahl bleibt gespeichert und lässt sich mit der Dämmerung kombinieren. Über **Zurück** siehst du das Wetter auch in der [Schieferkehre im Hauptmenü](docs/spielbilder/schieferkehre.jpg). Bestzeiten und Geister werden für alle drei Wetterlagen getrennt geführt.
 
 | Schotterpiste | Maryhill Loops |
 | --- | --- |
@@ -85,7 +107,7 @@ Die Radlast, das Tempo, der Schlupf und die Wassertiefe beeinflussen, wie viel S
 
 ## Fahren im Schnee
 
-Wähle im aktuellen Entwicklungsstand unter **Streckenauswahl → Wetter → Schnee** eine der vier Strecken. Auch in der Schieferkehre im Hauptmenü schneit es dann. Die dunkleren Rinnen zeigen die festgefahrene Linie. Wo der Schnee tiefer liegt, verzögert er den Wagen und die Räder schleudern mehr Pulver zur Seite. Bremse vor der Kurve und gib beim Herausbeschleunigen behutsam Gas.
+Wähle eine Strecke und stelle **Wetter** auf **Schnee**. Auch in der Schieferkehre im Hauptmenü schneit es dann. Die dunkleren Rinnen zeigen die festgefahrene Linie. Wo der Schnee tiefer liegt, verzögert er den Wagen und die Räder schleudern mehr Pulver zur Seite. Bremse vor der Kurve und gib beim Herausbeschleunigen behutsam Gas.
 
 | Pikes Peak im Pulverschnee | Die Schieferkehre bei Dämmerung |
 | --- | --- |
@@ -175,11 +197,13 @@ Die fünf Zuschauermodelle samt Kleidung und Zubehör, die prozeduralen Regensch
 
 **Start- und Zielbögen** in `godot/stages/gantry.gd` sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes. Als visuelle Orientierung dienten das [Startfoto der Osterrallye Zerf](https://presse.adac.de/regionalclubs/saarland/saarlaendische-adac-rallye-meisterschaft-2024-dennis-rostek-bei-der-osterrallye-nicht-zu-stoppen.html) und [Beispiele für Aluminiumtraversen im Veranstaltungsbau](https://taisei-pro.net/event.html?no=190). Die Konstruktion mit Schutzmanschetten, Fachwerk und gespannten Bannern hat eigene Farben und Grafiken.
 
-**Eifel · Mühlenbach** ist ein fiktiver Rundkurs. Streckenverlauf und Geländehöhen, Getreidetextur, Verwitterungsmasken, Hofmodelle, Kapelle, Einfriedungen, Rundballen, Laternen, Ortstafeln, Verkehrszeichen und Materialien sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Das Vorschaubild und die vier Fahraussichten stammen aus dem Spiel. Die [Bauanleitung](docs/streckenbau.md#eifel--mühlenbach) beschreibt die Bildvorlagen, den Generator und die Übergänge zwischen Asphalt und Schotter.
+**Eifel · Mühlenbach** ist ein fiktiver Rundkurs. Streckenverlauf und Geländehöhen, Getreidetextur, Verwitterungsmasken, Hofmodelle, Kapelle, Einfriedungen, Rundballen, Laternen, Ortstafeln, Verkehrszeichen und Materialien sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Das Vorschaubild und die vier Fahraussichten stammen aus dem Spiel. Die [Bauanleitung](docs/streckenbau.md#eifel-rundkurs-bei-mühlenbach) beschreibt die Bildvorlagen, den Generator und die Übergänge zwischen Asphalt und Schotter.
 
 Die Mittellinien und Geländemodelle der beiden US-Prüfungen beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 ## Grafikpipeline und Farbabstimmung
+
+Auf allen Strecken und im Menüfilm verlieren entfernte Bäume und Hügel im Dunst an Kontrast. Wie weit du ins Tal sehen kannst, hängt vom Wetter und der Tageszeit ab. [Luftperspektive im Bildvergleich](docs/technik.md#luftperspektive)
 
 Wenn die Fahrt ruckelt, wähle im Hauptmenü oder in der Rennpause **Einstellungen → Grafik → Grafikprofil → Leistung**. Das Profil **Ausgewogen** bietet mehr Details und glattere Kanten. **Hoch** entspricht der bisherigen Standardgrafik. Du kannst Grasdichte, Sichtweite, Schatten und weitere Effekte auch einzeln ändern. [Profile und gemessene Bildzeiten vergleichen](docs/technik.md#grafikprofile)
 
@@ -204,7 +228,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Prozeduraler Mischwald aus Fichten, Kiefern und Birken. Wind bewegt die Wipfel und Zweige. Das Gras am Straßenrand biegt sich unter dem Auto und richtet sich danach wieder auf.
 - 3D-Grafik mit Echtzeit-Schatten, Nebel und Bergpanorama
 - Hügeliges Gelände mit Kuppen, über die das Auto springt
-- Leitpfosten, die beim Anfahren umfliegen
+- Umfahrbare Leitpfosten und Verkehrsschilder
 - Auf der Schotterpiste jubeln die Zuschauer an Start, Checkpoints und engen Kurven. Wer in deiner Fahrlinie steht, weicht aus. Richtungstafeln, Strohballen und Pavillons markieren die Zuschauerplätze.
 - Rallyeauto mit lenkenden, drehenden Rädern, das in Kurven wankt und beim Bremsen nickt
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
@@ -219,7 +243,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Reifenspuren und bodennahe Staubwolken, die sich gegenseitig abschatten und weiche Schatten auf die Strecke werfen. Die räumliche Dichtetextur wird mit einem eigenen prozeduralen Generator gebacken. [Generator](tools/godot/bake_dust_cells.gd) · [Selbstverschattung](docs/spielbilder/staub-eigenverschattung.jpg) · [Staubschatten ein und aus](docs/spielbilder/staubschatten.jpg)
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
-- Rundenzeiten, Falschfahr-Warnung und Minikarte
+- Runden- und Zwischenzeiten, Bestzeitvergleich, Falschfahr-Warnung und Minikarte
 - Eigene Motorakustik für Fünfzylinder-Turbo und Vierzylinder-Sauger. Lastwechsel und Schaltpausen folgen dem Antrieb, die Kameraperspektive verändert die Mischung aus Auspuff und Ansaugung. [Hörbeispiele, Recherche und Klangmodell](docs/motorklang.md)
 - Getrennte Bestzeiten und Geister je Auto, Strecke und Wetter im lokalen Spielstand
 

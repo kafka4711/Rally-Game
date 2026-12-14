@@ -1,6 +1,6 @@
 # Wertungsprüfungen in Godot
 
-Im Hauptmenü öffnet **Streckenauswahl** die Karten mit Fahrbahn, Streckenlänge, Höhenprofil und Start/Ziel. Enter, die Bestätigungstaste am Gamepad oder ein Mausklick startet die markierte Strecke. **Fahren** startet die zuletzt gewählte Strecke. Die Schotterpiste bleibt ein Rundkurs über drei Runden. Auf den offenen Prüfungen zählt die Zeit vom Startsignal bis zum Überqueren der Ziellinie. Ein Reset setzt das Auto an das letzte gültige Tor, während die Uhr weiterläuft.
+Im Hauptmenü öffnet **Streckenauswahl** die Karten mit Fahrbahn, Streckenlänge, Höhenprofil und Start/Ziel. Enter, die Bestätigungstaste am Gamepad oder ein Mausklick wählt die markierte Strecke aus. Nach der Wahl von Wetter, Tageszeit und gegebenenfalls Distanz beginnt die Fahrt mit **Rennen starten**. **Fahren** startet die zuletzt gewählte Strecke. Auf der Schotterpiste und in der Eifel sind 1 bis 99 Runden möglich. Voreingestellt sind drei. Auf den offenen Prüfungen zählt die Zeit vom Startsignal bis zum Überqueren der Ziellinie. Ein Reset setzt das Auto an das letzte gültige Tor, während die Uhr weiterläuft.
 
 ![Die Auswahl zeigt Pikes Peak mit Streckenkarte, Landsat-Aufnahme und Höhenprofil.](streckenauswahl.jpg)
 
