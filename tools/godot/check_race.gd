@@ -395,6 +395,11 @@ func run():
 	tap(KEY_C)
 	tap(KEY_M)
 	check(game.camera_mode == 1 and game.get_node("Sound").muted,"Kamera und Ton umgeschaltet")
+	for camera in 4:
+		game.camera_mode = camera
+		game.ui.race_hud(game)
+		check(game.ui.instruments.visible==(camera!=2) and game.ui.dash_panel.visible==(camera==2),"Instrumente in "+game.CAMERAS[camera])
+	game.camera_mode = 1
 	check_gamepad()
 	check_track_features()
 	check_pacenotes()

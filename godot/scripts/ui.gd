@@ -26,6 +26,7 @@ var codriver_panel: PanelContainer
 var touch = Touch.new()         # Touch-Steuerung (Handy, Tablet)
 var times_panel: PanelContainer
 var dash_panel: PanelContainer
+var instruments = preload("res://scripts/instruments.gd").new()
 
 func box(color, margin):
 	var style = StyleBoxFlat.new()
@@ -80,6 +81,8 @@ func _ready():
 	rpm.custom_minimum_size.y = 7
 	rpm.add_theme_stylebox_override("fill",box(GOLD,0))
 	dash.add_child(surface)
+	root.add_child(instruments)
+	anchor(instruments,0,1,16,-253)
 	root.add_child(map)
 	map.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(notice)
@@ -115,7 +118,9 @@ func set_touch(on):
 
 func set_hud(on):
 	for item in [times_panel,dash_panel,map]: item.visible = on
-	if not on: codriver_panel.hide()
+	if not on:
+		codriver_panel.hide()
+		instruments.hide()
 
 ## Beifahrer-Ansage oben in der Mitte anzeigen (blendet nach Pacenotes.SHOW_TIME aus).
 func pacenote(text):
@@ -250,6 +255,9 @@ func race_hud(game):
 		if car.damage.engine_loss >= 0.05: condition.append("Motor −%.0f %%" % (car.damage.engine_loss*100))
 		if bent: condition.append("Fahrwerk")
 		surface.text += "\n"+" · ".join(condition)
+	dash_panel.visible = game.camera_mode==2
+	instruments.visible = not dash_panel.visible
+	if instruments.visible: instruments.update(car,surface.text)
 	map.car = car
 	map.ghost = game.ghost
 	map.checkpoint = game.next_checkpoint

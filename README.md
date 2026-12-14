@@ -35,6 +35,8 @@ Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft
 | --- | --- |
 | [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des WRC 27 auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
 
+In beiden Verfolgeransichten und auf der Motorhaube zeigen die Instrumente Tempo, Gang und Drehzahl. Die Schaltleuchten und der rote Bereich passen sich dem jeweiligen Motor an. Im Cockpit bleibt die kompakte Anzeige.
+
 Im Ziel hält der Wagen an. Mit ← und → blätterst du durch die Runden und Checkpoints. Jede Seite zeigt die Abschnittszeit und die Zeit seit Rundenstart. Der Schnitt ergibt sich aus dem gefahrenen Weg und der gesamten Rennzeit. Der Abstand bezieht sich auf die bisherige Bestzeit für Fahrzeug, Strecke, Wetter und Renndistanz. Die schnellste Runde und der Geist gelten für alle Rundenzahlen. Voreingestellt sind drei Runden.
 
 Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
