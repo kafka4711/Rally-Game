@@ -47,6 +47,15 @@ func run():
 			g.ui.select(g.catalog.entries.size()+2)
 			g.handle_key(KEY_LEFT)
 			check(g.lap_count==2,"Rundenzahl vor dem Start wählbar")
+		if stage=="maryhill":
+			g.handle_key(KEY_RIGHT)
+			g.handle_key(KEY_DOWN)
+			g.handle_key(KEY_RIGHT)
+			check(g.state=="tracks" and g.dusk and g.weather==g.Weather.RAIN and g.pending_track==stage,
+				"Tageszeit und Wetter nach der Streckenauswahl vor dem ersten Start")
+			g.handle_key(KEY_LEFT)
+			g.handle_key(KEY_UP)
+			g.handle_key(KEY_LEFT)
 		g.ui.select(g.ui.buttons.size()-2)
 		g.handle_key(KEY_ENTER)
 		await g.iris.finished
@@ -95,6 +104,7 @@ func run():
 			g.car.z = c.height_at(p.x,p.y)
 			g.ghost.record(g.elapsed-g.lap_start,g.car)
 			g.stage_progress(c.points[i-1],p)
+		check(g.ui.results.visible and g.car.speed==0 and g.ui.results.splits==g.splits,"Ergebnis mit Zwischenzeiten und Stillstand · "+stage)
 		times[stage] = g.elapsed
 		check(g.state == "finished" and g.laps.size() == count and g.splits.size()==count*c.data.checkpoints.size() and g.next_checkpoint == c.data.checkpoints.size(),"Alle Tore bis ins Ziel · "+stage)
 		check(is_equal_approx(g.record("best_race"),g.elapsed) and g.ghost.best != null,"Prüfungsrekord und Geist gespeichert")
@@ -111,6 +121,11 @@ func run():
 	g.free()
 	open_game()
 	check(g.course.id == "eifel" and g.lap_count==2 and is_equal_approx(g.record("best_race"),times.eifel),"Auswahl und Bestzeit nach Neustart")
+	var best_lap = g.record("best_lap")
+	g.lap_count = 3
+	check(g.record("best_race")==0. and g.record("best_lap")==best_lap,"Andere Distanz trennt Gesamtzeiten und behält die beste Runde")
+	g.lap_count = 2
+	check(is_equal_approx(g.record("best_race"),times.eifel),"Zwei-Runden-Rekord bleibt erhalten")
 	g.select_course("maryhill")
 	check(is_equal_approx(g.record("best_race"),times.maryhill) and is_equal_approx(g.ghost.best.time,times.maryhill),"Rekord und Geist zwischen Strecken getrennt")
 	g.select_course("circuit")
