@@ -37,10 +37,10 @@ func run():
 	await g.iris.finished
 	check(g.course.id == "circuit" and not g.preview.visible,"Abbrechen behält Rundkurs bei")
 	var times = {}
-	for stage in ["maryhill","pikes_peak"]:
+	for stage in ["maryhill","pikes_peak","eifel"]:
 		g.options.change("graphics_profile","Leistung")
 		await g.menu_action("tracks")
-		g.ui.select(1 if stage == "maryhill" else 2)
+		g.ui.select(g.catalog.entries.keys().find(stage))
 		g.handle_key(KEY_ENTER)
 		await g.iris.finished
 		var c = g.course
@@ -70,6 +70,7 @@ func run():
 			if not is_finite(y) or y < c.meta.start_m-80 or y > c.meta.finish_m+80: failed = true
 		check(max_error < 0.1 and c.direction(end) == c.direction(end-1),"Mittellinie und offene Zielrichtung")
 		check(c.surface(c.nearest(c.points[2].x,c.points[2].y)).name == ("Asphalt" if stage=="maryhill" else "Schotter"),"Belag passt zur Beschreibung")
+		if stage=="eifel": check_eifel(c)
 		check_pacenotes(stage)
 		# Die vollständige Strecke segmentweise durch die reale Tor- und Ergebnislogik fahren.
 		g.state = "racing"
@@ -96,12 +97,47 @@ func run():
 		check(g.landscape.visible and not g.get_node("Track").visible and g.camera.environment == g.stage_environment,"Garage kehrt zur aktiven Landschaft zurück")
 	g.free()
 	open_game()
-	check(g.course.id == "pikes_peak" and is_equal_approx(g.record("best_race"),times.pikes_peak),"Auswahl und Bestzeit nach Neustart")
+	check(g.course.id == "eifel" and is_equal_approx(g.record("best_race"),times.eifel),"Auswahl und Bestzeit nach Neustart")
 	g.select_course("maryhill")
 	check(is_equal_approx(g.record("best_race"),times.maryhill) and is_equal_approx(g.ghost.best.time,times.maryhill),"Rekord und Geist zwischen Strecken getrennt")
 	g.select_course("circuit")
 	check(g.record("best_race") == 0 and g.ghost.best == null and g.get_node("Track").visible,"Rückkehr zur ursprünglichen Rundstrecke")
 	cleanup()
+
+func check_eifel(c):
+	g.set_dusk(true)
+	check(g.landscape.lamps.size()>0 and g.landscape.lamps[0].visible and g.landscape.lamp_material.get_shader_parameter("dusk"),
+		"Dorflaternen und Fensterlicht bei Dämmerung")
+	g.set_dusk(false)
+	check(not g.landscape.lamps[0].visible,"Dorflaternen am Tag ausgeschaltet")
+	var village = c.meta.asphalt_segments
+	var matches = true
+	for i in c.points.size()-1:
+		var p = c.points[i].lerp(c.points[i+1],.5)
+		var paved = i>=village[0] and i<village[1]
+		matches = matches and (c.surface_at_wheel(p).name=="Asphalt")==paved
+	check(matches and c.surfaces.size()==5 and c.surfaces[3].size()==64*4*3 and c.surfaces[4].size()==64*12*3,
+		"320 Meter Asphalt im Dorf, Schotter auf beiden Feldwegen")
+	var signs = ["town","exit","30","70","pedestrian","left","right","bend_left","bend_right"]
+	check(signs.all(func(key): return g.landscape.meshes.has("sign_"+key)),
+		"Ortstafeln, Tempolimits, Gefahrenzeichen und Richtungstafeln")
+	var kerb_ok = true
+	for sample in [[855,.12,-1],[855,.12,1],[845,.02,-1],[865,.02,1],[825,0.,1],[1160,0.,-1]]:
+		var index = int(sample[0]/5)
+		var center = c.points[index]
+		var along = Vector2.from_angle(c.direction(index))
+		var p = center+Vector2(-along.y,along.x)*sample[2]*3.35*c.SCALE
+		var lift = (c.height_at(p.x,p.y)-c.height_at(center.x,center.y))/c.SCALE
+		kerb_ok = kerb_ok and absf(lift-sample[1])<.005
+	check(kerb_ok,"Bürgersteig beidseitig zwölf Zentimeter hoch, an Einfahrten auf zwei Zentimeter abgesenkt")
+	var calls = g.pacenotes.notes.filter(func(note): return note.kind=="surface")
+	check(calls.size()==2 and calls[0].text=="Asphalt" and calls[1].text=="Schotter",
+		"Beifahrer kündigt beide Belagwechsel an")
+	var clear = true
+	for cell in c.obstacles.values():
+		for obj in cell:
+			if c.nearest(obj.x,obj.y).y-obj.z < c.data.roadWidth*.5: clear = false
+	check(clear,"Höfe, Zäune und Bäume lassen die Fahrbahn frei")
 
 func check_circuit_ground():
 	var track = g.get_node("Track")

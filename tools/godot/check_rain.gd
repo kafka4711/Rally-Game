@@ -126,7 +126,7 @@ func run():
 	check(g.water and g.dusk and g.ghost.best and g.ghost.best.time==94 and g.record("lap")==94,"Regen, Dämmerung, Bestzeit und Geist nach Neustart")
 	await g.menu_action("tracks")
 	g.menu_action("daytime")
-	for id in ["maryhill","pikes_peak"]:
+	for id in ["maryhill","pikes_peak","eifel"]:
 		await g.menu_action("stage/"+id)
 		g._process(DT)
 		check(g.car.water==g.water and g.stage_environment.fog_depth_end<10000 and g.rain.visible,"Regen auf "+id)

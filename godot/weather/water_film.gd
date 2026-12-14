@@ -38,7 +38,8 @@ func animate(seconds):
 		else: roads.remove_at(i)
 
 # Die Gelände- und Straßenabschnitte besitzen eigene Materialien pro Szene.
-const WINTER_SHADERS = [preload("res://landscape/tree_lod.gdshader"),
+const WINTER_SHADERS = [preload("res://stages/eifel/farm.gdshader"),
+	preload("res://stages/eifel/wheat.gdshader"),preload("res://landscape/tree_lod.gdshader"),
 	preload("res://landscape/blades.gdshader"),preload("res://landscape/leaves.gdshader"),
 	preload("res://landscape/scree.gdshader"),preload("res://landscape/boulder.gdshader")]
 

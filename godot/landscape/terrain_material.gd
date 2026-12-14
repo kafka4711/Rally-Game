@@ -13,6 +13,10 @@ static func create(stage = null):
 	mat.set_shader_parameter("relief_tile",preload("res://landscape/bodenrelief.png"))
 	mat.set_shader_parameter("woodland",stage == null)
 	if stage:
+		if stage.meta.biome == "eifel":
+			mat.set_shader_parameter("woodland",true)
+			mat.set_shader_parameter("farmland",true)
+			mat.set_shader_parameter("village",Vector2(stage.meta.asphalt_segments[0],stage.meta.asphalt_segments[1])*5.0)
 		mat.set_shader_parameter("alpine",stage.meta.biome == "alpine")
 		mat.set_shader_parameter("extent",Vector2(stage.meta.extent[0],stage.meta.extent[1]))
 		var path = "res://stages/%s_land.jpg" % stage.id

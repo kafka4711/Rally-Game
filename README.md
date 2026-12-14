@@ -18,13 +18,18 @@ Version 0.2.2 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung verö
 
 Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
-## Drei Strecken
+## Vier Strecken im Entwicklungsstand
 
 | Strecke | Distanz und Belag | Was dich erwartet |
 | --- | --- | --- |
 | **Schotterpiste** | 3 Runden · Schotter und Asphalt | Kuppen, Waldpassagen und schnelle Richtungswechsel. Eine Runde zählt, wenn du alle Checkpoints in der richtigen Reihenfolge passiert hast. |
 | **Maryhill Loops** · Washington | 2,75 km · Asphalt · 135 m Anstieg | Ein kurzer Sprint auf dem oberen Teil der historischen Loops Road. Die engen Kehren liegen im offenen Grasland über dem Columbia River. |
 | **Pikes Peak · Klassik** · Colorado | 19,68 km · Schotter · 1.433 m Anstieg | Vom Fahrerlager durch den Bergwald bis ins offene Granitgelände. Die kartierte Passstraße trägt im Spiel den Schotterbelag der klassischen Bergprüfung. |
+| **Eifel · Mühlenbach** · Deutschland | 2,40 km · Schotter und Asphalt · 24 m Höhenunterschied | Über die Feldkuppe ins Dorf, an der Kapelle rechts und nach der Ortsausfahrt wieder auf Schotter durch den Mischwald. Eigener Streckenentwurf ab dem Entwicklungsstand nach Version 0.2.2. |
+
+| Feldweg vor Mühlenbach | Ortseingang | An der Kapelle | Mischwald |
+| --- | --- | --- | --- |
+| [![Schotterweg zwischen Getreidefeld und Rundballen.](docs/spielbilder/eifel-feldweg.jpg)](docs/spielbilder/eifel-feldweg.jpg) | [![Gelbe Ortstafel am Wechsel auf Asphalt.](docs/spielbilder/eifel-ort.jpg)](docs/spielbilder/eifel-ort.jpg) | [![Gepflasterte Bürgersteige und Richtungstafeln im Dorf.](docs/spielbilder/eifel-dorf.jpg)](docs/spielbilder/eifel-dorf.jpg) | [![Schotter im Mischwald der Eifel.](docs/spielbilder/eifel-wald.jpg)](docs/spielbilder/eifel-wald.jpg) |
 
 | Maryhill vor dem Start | Pikes Peak oberhalb der Baumgrenze |
 | --- | --- |
@@ -46,7 +51,7 @@ In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 
 ## Fahren bei Dämmerung
 
-Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend eine Strecke oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle drei Strecken und bleibt nach dem Neustart gespeichert.
+Öffne **Streckenauswahl → Tageszeit** und wechsle mit **← / →**, **Enter** oder einem Klick zwischen **Tag** und **Dämmerung**. Mit dem Gamepad funktionieren Steuerkreuz und Bestätigungstaste. Wähle anschließend eine Strecke oder gehe mit **Zurück** zum Menüfilm. Die Tageszeit gilt für alle vier Strecken und bleibt nach dem Neustart gespeichert.
 
 | Wetter und Tageszeit kombinieren | Gruppe B in der Schieferkehre |
 | --- | --- |
@@ -76,7 +81,7 @@ Die Radlast, das Tempo, der Schlupf und die Wassertiefe beeinflussen, wie viel S
 
 ## Fahren im Schnee
 
-Wähle im aktuellen Entwicklungsstand unter **Streckenauswahl → Wetter → Schnee** eine der drei Strecken. Auch in der Schieferkehre im Hauptmenü schneit es dann. Die dunkleren Rinnen zeigen die festgefahrene Linie. Wo der Schnee tiefer liegt, verzögert er den Wagen und die Räder schleudern mehr Pulver zur Seite. Bremse vor der Kurve und gib beim Herausbeschleunigen behutsam Gas.
+Wähle im aktuellen Entwicklungsstand unter **Streckenauswahl → Wetter → Schnee** eine der vier Strecken. Auch in der Schieferkehre im Hauptmenü schneit es dann. Die dunkleren Rinnen zeigen die festgefahrene Linie. Wo der Schnee tiefer liegt, verzögert er den Wagen und die Räder schleudern mehr Pulver zur Seite. Bremse vor der Kurve und gib beim Herausbeschleunigen behutsam Gas.
 
 | Pikes Peak im Pulverschnee | Die Schieferkehre bei Dämmerung |
 | --- | --- |
@@ -148,7 +153,7 @@ Der Beifahrer sagt die Strecke an: Kurven mit Richtung und Schwierigkeit von **1
 
 Der Aufschrieb entsteht beim Laden einer Strecke aus der Streckengeometrie, auf dem Rundkurs wie auf den Bergprüfungen (`godot/scripts/pacenotes.gd`): Kurvenradius aus den Stützpunkten, Kuppen aus der Krümmung des Höhenprofils mit derselben Abhebebedingung wie die Fahrphysik. Die Ansage erscheint oben im Bild und wird mit der Sprachausgabe des Betriebssystems gesprochen (deutsche Stimme nötig, offline, z. B. „Anna“ unter macOS). In den **Einstellungen** (Reiter **Gameplay**) unter **Beifahrer**: „Stimme und Text“, „Nur Text“ oder „Aus“. **M** schaltet auch die Stimme stumm.
 
-## Bergprüfungen in Godot
+## Wertungsprüfungen in Godot
 
 **Maryhill Loops** führt auf 2,75 km Asphalt durch die engen Kehren der historischen Straße in Washington. **Pikes Peak · Klassik** verbindet auf 19,68 km den Start beim Fahrerlager mit dem Gipfel, auf Schotter und mit 1.433 m Höhenunterschied. Beide Prüfungen haben einen eigenen Start, ein Ziel und Zwischenzeiten. [Recherche, Datenquellen und Anleitung für weitere Strecken](docs/streckenbau.md)
 
@@ -164,7 +169,9 @@ Die Zweigtexturen und die acht Fernansichten je Baumart sind Eigenarbeiten des R
 
 Die fünf Zuschauermodelle samt Kleidung und Zubehör, die prozeduralen Regenschirme und die Wettereffekte in `godot/weather/` sind Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Der [Godot-Generator](tools/godot/bake_spectators.gd) erzeugt für jede Figur eine Nah- und eine Fernansicht. Das gemeinsame [Godot-Skelett](tools/godot/spectator_rig.gd) hat 15 Knochen. Der Generator speichert neun Bewegungsabläufe mit je 97 Posen in `fan_poses.res`. Der [Shader](godot/landscape/spectator.gdshader) interpoliert die Posen und gewichtet an den Gelenken jeweils zwei Knochen. Die Schritte richten sich nach dem zurückgelegten Weg. Mit `godot --headless --path godot --script ../tools/godot/bake_spectators.gd` lassen sich die Modelle neu erzeugen.
 
-Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+**Eifel · Mühlenbach** ist eine fiktive Wertungsprüfung. Streckenverlauf und Geländehöhen, Getreidetextur, Hofmodelle, Kapelle, Einfriedungen, Rundballen, Laternen, Ortstafeln, Verkehrszeichen und Materialien sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter denselben Lizenzbedingungen wie der Projektcode. Das Vorschaubild und die vier Fahraussichten stammen aus dem Spiel. Die [Bauanleitung](docs/streckenbau.md#eifel--mühlenbach) beschreibt die Bildvorlagen, den Generator und die Übergänge zwischen Asphalt und Schotter.
+
+Die Mittellinien und Geländemodelle der beiden US-Prüfungen beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
 
 ## Grafikpipeline und Farbabstimmung
 

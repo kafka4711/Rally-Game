@@ -1,6 +1,7 @@
 shader_type spatial;
 #include "res://landscape/road_surface.gdshaderinc"
 uniform bool asphalt = false;
+uniform bool curbed = false;
 varying vec2 meters;
 
 void vertex() {
@@ -9,7 +10,9 @@ void vertex() {
 void fragment() {
 	vec3 base_normal = NORMAL;
 	vec3 color, relief;
-	road_sample(meters,UV,abs(UV.x)-half_width+edge_offset(meters),float(asphalt),false,color,relief);
+	// An einer Rinne reicht der Asphalt ohne ausgefransten Schotterrand bis zur Naht.
+	float edge = curbed ? -1. : abs(UV.x)-half_width+edge_offset(meters);
+	road_sample(meters,UV,edge,float(asphalt),false,color,relief);
 	ALBEDO=color;
 	ROUGHNESS=relief.g;
 	AO=relief.b;

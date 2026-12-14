@@ -221,6 +221,7 @@ func set_weather(mode: int):
 func set_dusk(on: bool):
 	dusk = on
 	twilight.apply(on,stage_environment,water!=null)
+	if landscape: landscape.set_dusk(on)
 	menu_film.twilight.apply(on,null,water!=null)
 	menu_film.lights.set_active(on)
 	lights.set_active(on and state not in ["menu","updates","garage"])
@@ -317,6 +318,7 @@ func select_course(track_id, feedback = Callable()):
 		landscape = Landscape.new()
 		add_child(landscape)
 		await landscape.setup(course,$Track,feedback)
+		landscape.set_dusk(dusk)
 		stage_environment = $WorldEnvironment.environment.duplicate()
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
@@ -420,7 +422,8 @@ func main_menu(selected = 0):
 	menu_film.lens.make_current()
 	reset_race()
 	ui.set_hud(false)
-	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
+	var kind = catalog.entries[course.id].get("kind","Bergprüfung")
+	var title = catalog.entries[course.id].title+(" · "+kind if course.open_stage else " · 3 Runden")
 	if dusk: title += " · Dämmerung"
 	if water: title += " · "+WEATHER_NAMES[weather]
 	var entries = MAIN.duplicate()
