@@ -189,6 +189,24 @@ Der Grafiktest `tools/godot/check_dust_wake.gd` misst den Helligkeitsverlauf üb
 
 Auf derselben 260 Bilder langen Testfahrt mit allen Effekten betrug die mediane Bildzeit vor diesem Schritt 10,44 ms und danach 10,52 ms. Das 90. Perzentil lag bei 10,77 bzw. 11,16 ms (M5 Pro, Forward+, 1280 × 720, VSync aus).
 
+### Luftperspektive
+
+Der [Tiefennebel von Godot 4.7](https://docs.godotengine.org/en/4.7/classes/class_environment.html#class-environment-property-fog-density) mischt mit wachsender Entfernung die Farbe des Himmels in die Landschaft. Dadurch verlieren entfernte Bäume und Hügel Kontrast. Das HUD bleibt klar. Diese Einstellung funktioniert auch im Profil Leistung. [Volumetrischer Nebel](https://docs.godotengine.org/en/4.7/tutorials/3d/volumetric_fog.html) bleibt für die Lichtstreuung in Forward+ auf der hohen Stufe zuständig.
+
+| Am Tag bei trockenem Wetter | Beginn | Ende des Übergangs | Maximale Beimischung |
+| --- | ---: | ---: | ---: |
+| Menüfilm | 10 m | 460 m | 78 % |
+| Rundkurs | 16 m | 660 m | 90 % |
+| Offene Prüfungen | 16 m | 1.050 m | 90 % |
+
+Die Parameter sind für die Spielkameras abgestimmt. In [twilight.gd](../godot/rendering/twilight.gd) rechnet `apply_haze` die Meter in Welteinheiten um. Die Intensitätskurve mit Exponent 0,48 lässt auch mittlere Entfernungen sichtbar zurücktreten. Der [Forward+-Shader](https://github.com/godotengine/godot/blob/4.7/servers/rendering/renderer_rd/shaders/forward_clustered/scene_forward_clustered.glsl#L1057-L1060) wendet diesen Exponenten nach dem weichen Übergang zwischen Anfang und Ende an. Bei Regen liegt das Ende auf der Strecke bei 510 m, bei Schnee bei 340 m. In der Dämmerung verkürzt sich die Übergangsdistanz auf 78 %. Die Garage behält ihre eigene Umgebung.
+
+| Vorher | Mit Dunst |
+| --- | --- |
+| ![Feldweg mit kräftigen Farben bis zum Horizont](spielbilder/feldweg-vor-dunst.jpg) | ![Die Hügel hinter dem Getreidefeld treten zurück](spielbilder/eifel-feldweg.jpg) |
+| ![Menüfilm mit scharfem Hintergrund](spielbilder/menue-vor-dunst.jpg) | ![Menüfilm mit gestaffelten Baumreihen](spielbilder/menue-dunst.jpg) |
+
+
 ## Gruppe B · Vorbild S1 E2, 1985
 
 | Wert | Im Spiel |

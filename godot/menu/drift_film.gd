@@ -46,10 +46,9 @@ func build(original, daylight):
 	lens.environment = daylight.duplicate()
 	lens.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	lens.environment.tonemap_white = 4.5
-	lens.environment.fog_light_color = Color("#d8c8ae")
 	lens.environment.ambient_light_color = Color("#dce4ef")
 	trail.set_sun($Abendsonne)
-	twilight = preload("res://rendering/twilight.gd").new(lens.environment,$Abendsonne,trail)
+	twilight = preload("res://rendering/twilight.gd").new(lens.environment,$Abendsonne,trail,true)
 	trail.bind_ground(original)
 	road.build(original)
 	crowd = road.place_spectators()

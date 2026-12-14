@@ -220,9 +220,9 @@ func set_weather(mode: int):
 
 func set_dusk(on: bool):
 	dusk = on
-	twilight.apply(on,stage_environment,water!=null)
+	twilight.apply(on,stage_environment,water)
 	if landscape: landscape.set_dusk(on)
-	menu_film.twilight.apply(on,null,water!=null)
+	menu_film.twilight.apply(on,null,water)
 	menu_film.lights.set_active(on)
 	lights.set_active(on and state not in ["menu","updates","garage"])
 
@@ -320,12 +320,10 @@ func select_course(track_id, feedback = Callable()):
 		await landscape.setup(course,$Track,feedback)
 		landscape.set_dusk(dusk)
 		stage_environment = $WorldEnvironment.environment.duplicate()
-		stage_environment.fog_depth_begin = 3500
-		stage_environment.fog_depth_end = 85000
+		twilight.apply_haze(stage_environment,dusk,water,true)
 		if water:
 			WaterFilm.dress(landscape,water,course)
 			if landscape.ridge: landscape.ridge.hide()
-			twilight.apply(dusk,stage_environment,true)
 	tree_shower.bind(landscape if landscape else forest_cover)
 	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
 	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground

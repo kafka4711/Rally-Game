@@ -129,14 +129,19 @@ func run():
 	for id in ["maryhill","pikes_peak","eifel"]:
 		await g.menu_action("stage/"+id)
 		g._process(DT)
-		check(g.car.water==g.water and g.stage_environment.fog_depth_end<10000 and g.rain.visible,"Regen auf "+id)
+		var rain_range = g.stage_environment.fog_depth_end
+		var film_range = g.menu_film.lens.environment.fog_depth_end
+		check(g.car.water==g.water and rain_range<10000 and g.rain.visible,"Regen auf "+id)
 		await g.menu_action("tracks")
 		g.ui.select(g.catalog.entries.size()+1)
 		g.handle_key(KEY_RIGHT)
 		check(g.water.snow and g.car.water==g.water and g.rain.material_override.get_shader_parameter("snow"),"Schneefall auf "+id)
+		check(g.stage_environment.fog_depth_end<rain_range and g.menu_film.lens.environment.fog_depth_end<film_range,
+			"Schneefall verdichtet den Dunst im Film und auf "+id)
 		var banks = g.landscape.get_node("Schneewaelle")
 		check(banks.visible and banks.mesh.get_surface_count()==1,"Schneewälle auf "+id)
 		g.handle_key(KEY_LEFT)
+		check(is_equal_approx(g.stage_environment.fog_depth_end,rain_range),"Regensicht wiederhergestellt")
 		check(not banks.visible and not g.water.snow,"Schneewälle im Regen verborgen")
 	await g.menu_action("stage/circuit")
 	g.state = "racing"
