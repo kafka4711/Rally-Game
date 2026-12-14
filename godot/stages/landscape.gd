@@ -296,6 +296,10 @@ func dress_circuit(track, feedback = Callable()):
 	loading_feedback = feedback
 	course = track
 	var original = get_parent()
+	# Vorhandene Bodenlinie und Kollisionen der Schotterpiste beibehalten.
+	for i in 4:
+		original.get_node("Teil%d"%(14+i*4)).hide()
+		gate(0 if i==0 else int(course.data.checkpoints[i-1]),"START / ZIEL" if i==0 else "CP  %02d"%i,true)
 	# Die Bergkette ersetzt die nummerierten Einzelkegel der gepackten Strecke.
 	for i in range(172,239):
 		var cone = original.get_node_or_null("Teil%d" % i)
@@ -378,25 +382,8 @@ func steppe_meadows():
 					var h = rng.randf_range(0.7,1.65) if kind == "grass" else rng.randf_range(0.75,1.4)
 					part(kind,ground_pos(foot),Vector3.ONE*h,Basis(Vector3.UP,az))
 
-func gate(i, caption):
-	var h = course.direction(i)
-	var side = Vector2.from_angle(h).orthogonal()
-	var width = course.meta.road_width+2.6
-	var pos = ground_pos(course.points[i])
-	var basis = Basis(Vector3.UP,-h)
-	for sign_side in [-1,1]:
-		var foot = ground_pos(course.points[i]+side*sign_side*width*0.5*S)
-		part("red",foot+Vector3.UP*2.35*S,Vector3(0.21,4.7,0.21))
-		course.add_obstacle(Vector3(foot.x,foot.z,0.12*S),4.7*S)
-	part("dark",pos+Vector3.UP*4.5*S,Vector3(0.24,0.80,width+0.3),basis)
-	var label = Label3D.new()
-	label.text = caption
-	label.outline_size = 0
-	label.font_size = 72
-	label.pixel_size = 0.008*S
-	label.position = pos+Vector3.UP*4.5*S-basis.x*0.14*S
-	label.rotation.y = -h-PI/2
-	add_child(label)
+func gate(i,caption,original = false):
+	preload("res://stages/gantry.gd").new().build(self,course,i,caption,original)
 
 func turbine(p):
 	var origin = ground_pos(p)
