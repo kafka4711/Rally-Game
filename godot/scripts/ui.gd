@@ -211,23 +211,27 @@ func confirm():
 
 func show_result(game, previous):
 	results.present(game)
-	var rows = PackedStringArray()
+	var rows = PackedStringArray([game.catalog.entries[game.course.id].title,""])
 	var average = 3.6*game.distance_m/maxf(game.elapsed,.001)
 	rows.append("Durchschnitt     %.1f km/h" % average)
 	rows.append("Maximum          %.1f km/h" % game.max_kmh)
 	if not game.course.open_stage:
-		rows.append("Beste Runde     "+time_text(game.laps.min()))
+		var best = game.laps.min()
+		if game.laps.size()<=3:
+			for i in game.laps.size():
+				rows.append("Runde %02d           %s%s" % [i+1,time_text(game.laps[i]),"   ★" if game.laps[i]==best else ""])
+		else: rows.append("Beste Runde     "+time_text(best))
 	rows.append("")
 	if previous>0:
-		var gap = game.elapsed-previous
+		var gap = (roundi(game.elapsed*1000)-roundi(previous*1000))*.001
 		rows.append("Bisherige Bestzeit   "+time_text(previous))
 		rows.append("Abstand    "+("−" if gap<0 else "+")+time_text(absf(gap)))
-		if gap<0: rows.append("Neue Bestzeit!")
+		if game.elapsed<previous: rows.append("Neue Bestzeit!")
 	else: rows.append("Erste Bestzeit auf dieser Distanz")
 	var entries = []
 	if results.pages>1:
-		entries.append(["prev","←   Vorige Seite"])
 		entries.append(["next","Nächste Seite   →"])
+		entries.append(["prev","←   Vorige Seite"])
 	entries.append_array([["drive","Erneut starten"],["tracks","Streckenauswahl"],["main","Hauptmenü"]])
 	menu("ZIEL!","Gesamtzeit   "+time_text(game.elapsed),entries,"\n".join(rows))
 
@@ -265,7 +269,7 @@ func race_hud(game):
 	if game.pacenotes.shown <= 0: codriver_panel.hide()
 
 static func time_text(seconds):
-	var ms = floori(seconds*1000)
+	var ms = roundi(seconds*1000)
 	return "%d:%02d.%03d" % [ms/60000,(ms/1000)%60,ms%1000]
 
 static func record_text(seconds):

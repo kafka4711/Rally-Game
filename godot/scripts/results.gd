@@ -50,7 +50,7 @@ func _draw():
 	draw_line(Vector2(24,68),Vector2(size.x-24,68),Color("425154"))
 	text_at(24,102,"MESSPUNKT",15,LIGHT)
 	text_at(size.x*.40,102,"ABSCHNITT",15,LIGHT)
-	text_at(size.x-184,102,"AB START",15,LIGHT)
+	text_at(size.x-184,102,"RUNDENZEIT" if circuit else "AB START",15,LIGHT)
 	for i in range(first,mini(first+ROWS,gates+1)):
 		var y = 142+(i-first)*39
 		var final = i==gates
