@@ -16,6 +16,7 @@ var material = ShaderMaterial.new()
 func _init():
 	material.shader = preload("res://stages/eifel/farm.gdshader")
 	material.set_shader_parameter("grain",preload("res://landscape/bodenrelief.png"))
+	material.set_shader_parameter("patina",preload("res://stages/eifel/patina.png"))
 
 func begin():
 	tool = SurfaceTool.new()
@@ -219,6 +220,14 @@ func wall():
 	box(Y*.84,Vector3(2.55,.14,.56),"504d45",1)
 	box(Y*.40-X*1.07,Vector3(.47,1.38,.58),"92887a",2)
 	box(Y*1.13-X*1.07,Vector3(.57,.14,.66),"625c55",1)
+	return finish()
+
+func signpost():
+	begin()
+	for i in 12:
+		var a = Basis(Y,i*TAU/12)*Z*.0375
+		var b = Basis(Y,(i+1)*TAU/12)*Z*.0375
+		face(a-Y*.15,b-Y*.15,b+Y,a+Y,"999e9b",7)
 	return finish()
 
 func lantern():

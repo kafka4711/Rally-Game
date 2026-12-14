@@ -5,6 +5,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import CubicHermiteSpline, CubicSpline, RBFInterpolator
+from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 import triangle
 
@@ -149,6 +150,24 @@ def wheat():
     im.resize((768,384),Image.Resampling.LANCZOS).save(OUT/"eifel/aehren.png")
 
 
+def weathering():
+    """Kachelbare Masken für Verfärbungen, senkrechte Ablaufspuren und Spritzer."""
+    rng = np.random.default_rng(814)
+    shape = (512, 512)
+
+    def noise(radius):
+        field = gaussian_filter(rng.standard_normal(shape),radius,mode="wrap")
+        return (field-field.mean())/field.std()
+
+    stains = .5 + .13*noise(35) + .105*noise(9) + .08*noise(2) + .06*noise(.5)
+    runs = .8*noise((43,1.5)) + .5*noise((16,.6)) + .32*noise((6,.5))
+    runs = np.maximum(0,runs-.55)*(.28+.38*stains)
+    drops = np.maximum(0,noise(1.7)-1.65)*.78 + np.maximum(0,noise(.55)-1.38)*.7
+    rgb = np.stack((stains,runs,drops),axis=2)
+    Image.fromarray((np.clip(rgb,0,1)*255).round().astype("uint8")).save(OUT/"eifel/patina.png")
+
+
 if __name__ == "__main__":
     build()
     wheat()
+    weathering()
