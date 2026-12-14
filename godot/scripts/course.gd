@@ -1,5 +1,7 @@
 extends RefCounted
 
+signal obstacle_hit(foot: Vector2, height: float, speed: float, snow: bool)
+
 const DATA = preload("res://assets/course.json")
 var data: Dictionary = DATA.data
 var id = "circuit"
@@ -176,4 +178,6 @@ func circle_contact(car, obstacle):
 	var correction = normal.rotated(car.heading)*(radius-distance)*car.SCALE
 	car.x += correction.x
 	car.y += correction.y
-	car.damage.contact(car,point,normal)
+	var impact = car.damage.contact(car,point,normal)
+	if impact>.35 and car.water:
+		obstacle_hit.emit(Vector2(obstacle.x,obstacle.y),obstacle.w,impact,car.snowy)

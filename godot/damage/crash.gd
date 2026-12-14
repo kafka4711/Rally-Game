@@ -44,13 +44,14 @@ func inset(point, end_hit):
 		result += axis*dents[i].w*weight*weight
 	return minf(result,0.78 if end_hit else 0.42)
 
-func contact(car, point, normal, obstacle_inverse_mass = 0.0):
+## Rückgabe ist die normale Geschwindigkeitsänderung des Schwerpunkts in m/s.
+func contact(car, point, normal, obstacle_inverse_mass = 0.0) -> float:
 	# Der Hebelarm reduziert die wirksame Masse bei einem außermittigen Treffer.
 	var arm = point.rotated(car.heading)
 	var n = normal.rotated(car.heading)
 	var velocity = Vector2(car.vx,car.vy)/car.SCALE+Vector2(-arm.y,arm.x)*car.yaw_rate
 	var vn = velocity.dot(n)
-	if vn >= 0: return
+	if vn >= 0: return 0.0
 	var lever = arm.cross(n)
 	var inverse_mass = 1.0/car.spec.mass+obstacle_inverse_mass
 	var mass = 1.0/(inverse_mass+lever*lever/car.spec.inertia)
@@ -67,6 +68,7 @@ func contact(car, point, normal, obstacle_inverse_mass = 0.0):
 	var energy = 0.5*mass*maxf(0,vn*vn-ELASTIC_SPEED*ELASTIC_SPEED)*(1-RESTITUTION*RESTITUTION)
 	if obstacle_inverse_mass > 0: energy *= mass/car.spec.mass
 	if energy > 0 and enabled: crush(car,point,normal,energy)
+	return impulse/car.spec.mass
 
 func crush(car, point, normal, energy):
 	var end_hit = absf(normal.x) >= absf(normal.y)

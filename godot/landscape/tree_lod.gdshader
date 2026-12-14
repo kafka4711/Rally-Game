@@ -10,6 +10,7 @@ uniform float roughness = 1.0;
 uniform float specular = 0.5;
 uniform vec2 transition;
 uniform float forest_end;
+varying flat float shed;
 varying flat float far_weight;
 varying flat float azimuth;
 varying flat vec3 pigment;
@@ -22,6 +23,7 @@ uniform bool snow = false;
 
 void vertex() {
 	vec3 stem = MODEL_MATRIX[3].xyz;
+	shed = distant_only ? 0. : INSTANCE_CUSTOM.x;
 	vec3 eye = MAIN_CAM_INV_VIEW_MATRIX[3].xyz-stem;
 	float distance_to_eye = length(eye);
 	far_weight = distant_only ? 1.0 : smoothstep(transition.x,transition.y,distance_to_eye);
@@ -39,7 +41,7 @@ void vertex() {
 		// Dieselbe Biegung für Stamm, Krone und Fernansicht. Die Wurzel bleibt fest.
 		float gust = sin(dot(field,vec2(0.17,0.23))+TIME*0.9)+0.4*sin(TIME*1.72+seed*TAU);
 		float size_y = length(MODEL_MATRIX[1].xyz);
-		vec3 sway = vec3(0.81,0.0,0.49)*size_y*height*height*(0.006*gust+0.046*(seed-0.5));
+		vec3 sway = vec3(0.81,0.0,0.49)*size_y*height*height*(0.006*gust+0.046*(seed-0.5)+(distant_only ? 0. : .035*INSTANCE_CUSTOM.y));
 		if (billboard) {
 			vec3 up = vec3(0,1,0);
 			vec3 front = normalize(vec3(eye.x,0.0,eye.z)+vec3(0.00001,0,0));
@@ -96,7 +98,9 @@ void fragment() {
 		float cap = smoothstep(.03,.81,top+.15+lightness*.48);
 		if (!vertex_tint && !billboard) cap *= .24;
 		vec3 frost = vec3(.68,.76,.83)*(.52+.39*height+.35*lightness);
-		ALBEDO = mix(ALBEDO*vec3(.62,.67,.91),frost,cap);
+		// Auf flacheren Zweigen bleiben nach dem Stoß kleine Schneekappen.
+		float residue = 1.-smoothstep(.0,1.,shed+(.54-top)*shed*(1.-shed)*2.);
+		ALBEDO = mix(ALBEDO*vec3(.62,.67,.91),frost,cap*residue);
 	}
 	NORMAL = n;
 	if (billboard || vertex_tint) {

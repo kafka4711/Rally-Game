@@ -84,6 +84,16 @@ Wähle im aktuellen Entwicklungsstand unter **Streckenauswahl → Wetter → Sch
 
 Die verschneiten Zweige, Schneewälle und Pulverwolken orientieren sich an [Aufnahmen der Rallye Schweden bei der FIA](https://www.fia.com/news/wrc-swedens-winter-wonderland-next-wrc-stars). Die Reifen hinterlassen eigene Profilspuren mit erhöhten Rändern. Die Schneedecke bleibt während der Fahrt gleich tief. Die Wälle liegen auf dem weichen Bankett und sind keine festen Hindernisse.
 
+### Wenn der Wagen einen Baum trifft
+
+Bei Regen prasselt kurz Wasser aus der Krone auf den Wagen. Im Winter lösen sich Pulverschnee und schwere Schneeklumpen von den Ästen. Wie viel fällt, hängt von der Stärke des Stoßes und vom verbliebenen Schnee ab. Der getroffene Baum bleibt auch aus der Ferne und nach einem Checkpoint-Reset erkennbar. Beim Rennneustart sind die Äste wieder bedeckt.
+
+| Schnee fällt aus der Krone | Derselbe Standort im Regen |
+| --- | --- |
+| ![Die getroffene Kiefer verliert Schnee.](docs/spielbilder/baum-schnee.jpg) | ![Ein kurzer Schauer aus der Kiefer im Regen.](docs/spielbilder/baum-regen.jpg) |
+
+[Schneedecke vor dem Treffer](docs/spielbilder/baum-vorher.jpg) · [Die Kiefer nach dem Abschütteln](docs/spielbilder/baum-nachher.jpg)
+
 ## Steuerung
 
 | Taste            | Aktion                          |
