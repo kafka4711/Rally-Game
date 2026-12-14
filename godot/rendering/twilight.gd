@@ -6,6 +6,8 @@ var field: Environment
 var sky: ShaderMaterial
 var daylight = {}
 var direction: Vector3
+var sun_range: float
+var cascade_mode: int
 var sunlight: Color
 var energy: float
 var ambient: float
@@ -18,6 +20,8 @@ func _init(environment, source, particles):
 	sky = field.sky.sky_material.duplicate()
 	field.sky.sky_material = sky
 	direction = sun.rotation
+	sun_range = sun.directional_shadow_max_distance
+	cascade_mode = sun.directional_shadow_mode
 	sunlight = sun.light_color
 	energy = sun.light_energy
 	ambient = field.ambient_light_energy
@@ -32,6 +36,17 @@ func changes():
 	}
 
 func apply(dusk: bool, stage: Environment = null, rain = false):
+	# Bei tiefem Sonnenstand oder Wolkendecke ist der Schlagschatten schwach.
+	# Beide Scheinwerfer behalten ihre eigenen Schattenkarten und die volle Reichweite.
+	if dusk:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		sun.directional_shadow_max_distance = minf(sun_range,42.0*10.5)
+	elif rain:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = minf(sun_range,70.0*10.5)
+	else:
+		sun.directional_shadow_mode = cascade_mode
+		sun.directional_shadow_max_distance = sun_range
 	sun.rotation = Vector3(-0.109,-1.92,0) if dusk else direction
 	sun.light_color = Color("#ff9962") if dusk else sunlight
 	sun.light_energy = energy*0.25 if dusk else energy

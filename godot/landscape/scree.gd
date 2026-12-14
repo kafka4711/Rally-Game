@@ -28,9 +28,10 @@ static func stone_mesh() -> ArrayMesh:
 			var edge = Vector3(cos(azimuth),0,sin(azimuth))*forms.randf_range(0.76,1.14)
 			lower.append(edge-Vector3.UP*0.17)
 			upper.append(edge*forms.randf_range(0.51,0.88)+Vector3.UP*forms.randf_range(0.17,0.46))
+		# Die Unterseite liegt vollständig unter dem tragenden Geländedreieck.
 		for j in count:
 			var k = (j+1)%count
-			for p in [lower[j],lower[k],upper[j],lower[k],upper[k],upper[j],upper[j],upper[k],crown,lower[k],lower[j],Vector3.DOWN*0.18]:
+			for p in [lower[j],lower[k],upper[j],lower[k],upper[k],upper[j],upper[j],upper[k],crown]:
 				surface.set_uv(Vector2(stone+0.5,0))
 				surface.add_vertex(p)
 	surface.index()

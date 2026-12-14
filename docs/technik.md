@@ -128,6 +128,21 @@ godot --path godot --audio-driver Dummy --script ../tools/godot/benchmark_graphi
 godot --path godot --audio-driver Dummy --script ../tools/godot/benchmark_graphics.gd -- Hoch
 ```
 
+### Bildzeiten bei Niederschlag
+
+Auf demselben Rechner und derselben Messfahrt mit **Hoch** bei 1280 × 720 ergaben sich folgende Werte. Die FPS sind die Anzahl der gezeichneten Bilder geteilt durch die gesamte Messzeit. Für 60 FPS darf ein Bild im Mittel 16,67 ms dauern.
+
+| Wetter | Vor der Optimierung | Danach | 90. Perzentil danach |
+| --- | ---: | ---: | ---: |
+| Regen am Tag | 48,5 FPS | 74,6 FPS | 14,72 ms |
+| Schnee am Tag | 38,0 FPS | 73,3 FPS | 14,67 ms |
+| Regen bei Dämmerung | – | 65,1 FPS | 16,52 ms |
+| Schnee bei Dämmerung | – | 64,1 FPS | 16,62 ms |
+
+Bei Schnee in der Dämmerung brauchten 18 der 260 Bilder länger als 16,67 ms. Andere Kameras, Bildschirmgrößen und Strecken können abweichen. Für die Wiederholung dem Benchmark hinter `Hoch` die Option `--regen` oder `--schnee` und bei Bedarf `--daemmerung` mitgeben.
+
+Die Sprühfahne verwendet pro Ausstoß zwei weich auslaufende Achtecke mit höherer Deckkraft anstelle von 14 großen überlappenden Flächen. Alle 46 Tropfen und Klumpen bleiben erhalten. Bei bedecktem Himmel reichen die beiden Sonnenkaskaden bis 70 m. In der Dämmerung deckt eine Schattenkarte der tief stehenden Sonne die nächsten 42 m ab. Beide Scheinwerfer behalten ihre eigenen Schattenkarten mit 85 m Reichweite. Unter der geschlossenen Schneedecke entfällt die aufwendige Mischung der Bodenmaterialien. An Steilhängen bleiben Fels und Boden sichtbar.
+
 ### Reifenstaub und Grafikoptionen
 
 Unter **Einstellungen → Grafik** lässt sich das dichte 3D-Gras einschließlich seiner Schatten während der Fahrtpause abschalten. In Forward+ gibt es einen eigenen Schalter für die Screen-Space-Schatten. Die Einstellungen gelten sofort und werden beim nächsten Start geladen.

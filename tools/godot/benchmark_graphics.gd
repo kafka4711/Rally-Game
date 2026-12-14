@@ -7,8 +7,14 @@ func _initialize():
 
 func run():
 	var args = OS.get_cmdline_user_args()
-	var dusk = args.size()==2 and args[1]=="--daemmerung"
-	if dusk: args.resize(1)
+	var dusk = args.has("--daemmerung")
+	if dusk: args.remove_at(args.find("--daemmerung"))
+	var weather = 0
+	for flag in ["--regen","--schnee"]:
+		if args.has(flag):
+			weather = 1 if flag=="--regen" else 2
+			args.remove_at(args.find(flag))
+			break
 	if DisplayServer.get_name()=="headless" or args.size()!=1 or args[0] not in Preferences.PROFILES:
 		push_error("Grafikfenster und Profil als Argument erforderlich (Leistung, Ausgewogen oder Hoch).")
 		quit(1)
@@ -22,6 +28,7 @@ func run():
 	Engine.max_fps = 0
 	game.options.change("graphics_profile",args[0])
 	game.get_node("Sound").muted = true
+	if weather: game.set_weather(weather)
 	if dusk: game.set_dusk(true)
 	game.ui.root.hide()
 	await game.menu_action("drive")
@@ -50,7 +57,13 @@ func run():
 		var now = Time.get_ticks_usec()
 		if tick>=70: samples.append((now-previous)/1000.0)
 		previous = now
+	var total = 0.0
+	var late = 0
+	for ms in samples:
+		total += ms
+		if ms>1000.0/60: late += 1
 	samples.sort()
+	print("%s · %.1f FPS · %d Bilder über 16,67 ms · P99 %.2f ms" % [game.WEATHER_NAMES[weather],1000*samples.size()/total,late,samples[257]])
 	if dusk: print("Abenddämmerung mit Fahrzeuglicht")
 	print("%s · %s · %d Bilder · Median %.2f ms · P90 %.2f ms" % [game.options.value("graphics_profile"),root.size,samples.size(),samples[130],samples[234]])
 	var path = game.save_path

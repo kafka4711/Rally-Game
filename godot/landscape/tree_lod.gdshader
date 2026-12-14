@@ -29,31 +29,33 @@ void vertex() {
 	if (billboard && !distant_only) {
 		far_weight *= 1.0-smoothstep(0.8*forest_end,forest_end,distance_to_eye);
 	}
-	height = clamp(VERTEX.y,0.0,1.0);
-	vec2 field = stem.xz/10.5;
-	float seed = fract(sin(dot(field,vec2(0.318,0.673)))*715.19);
-	pigment = mix(vec3(0.74,0.83,0.88),vec3(1.17,1.06,0.81),seed);
-	// Dieselbe Biegung für Stamm, Krone und Fernansicht. Die Wurzel bleibt fest.
-	float gust = sin(dot(field,vec2(0.17,0.23))+TIME*0.9)+0.4*sin(TIME*1.72+seed*TAU);
-	float size_y = length(MODEL_MATRIX[1].xyz);
-	vec3 sway = vec3(0.81,0.0,0.49)*size_y*height*height*(0.006*gust+0.046*(seed-0.5));
 	if ((billboard && far_weight<=0.0) || (!billboard && far_weight>=1.0)) {
 		VERTEX = vec3(0.0);
-	} else if (billboard) {
-		vec3 up = vec3(0,1,0);
-		vec3 front = normalize(vec3(eye.x,0.0,eye.z)+vec3(0.00001,0,0));
-		vec3 right = cross(up,front);
-		vec2 local = vec2(dot(front,normalize(MODEL_MATRIX[0].xyz)),dot(front,normalize(MODEL_MATRIX[2].xyz)));
-		azimuth = fract(atan(local.x,local.y)/TAU)*8.0;
-		MODELVIEW_MATRIX = VIEW_MATRIX*mat4(vec4(right*length(MODEL_MATRIX[0].xyz),0.0),
-			vec4(up*size_y,0.0),vec4(front,0.0),vec4(stem+sway,1.0));
-		view_right = mat3(VIEW_MATRIX)*right;
-		view_up = mat3(VIEW_MATRIX)*up;
 	} else {
-		MODELVIEW_MATRIX[3].xyz += mat3(VIEW_MATRIX)*sway;
-		if (vertex_tint) {
-			float flutter = sin(TIME*2.7+dot(VERTEX.xz,vec2(25.0,18.0))+seed*TAU);
-			VERTEX.y += flutter*length(VERTEX.xz)*0.016*fract(1.0-UV.y*3.0);
+		height = clamp(VERTEX.y,0.0,1.0);
+		vec2 field = stem.xz/10.5;
+		float seed = fract(sin(dot(field,vec2(0.318,0.673)))*715.19);
+		pigment = mix(vec3(0.74,0.83,0.88),vec3(1.17,1.06,0.81),seed);
+		// Dieselbe Biegung für Stamm, Krone und Fernansicht. Die Wurzel bleibt fest.
+		float gust = sin(dot(field,vec2(0.17,0.23))+TIME*0.9)+0.4*sin(TIME*1.72+seed*TAU);
+		float size_y = length(MODEL_MATRIX[1].xyz);
+		vec3 sway = vec3(0.81,0.0,0.49)*size_y*height*height*(0.006*gust+0.046*(seed-0.5));
+		if (billboard) {
+			vec3 up = vec3(0,1,0);
+			vec3 front = normalize(vec3(eye.x,0.0,eye.z)+vec3(0.00001,0,0));
+			vec3 right = cross(up,front);
+			vec2 local = vec2(dot(front,normalize(MODEL_MATRIX[0].xyz)),dot(front,normalize(MODEL_MATRIX[2].xyz)));
+			azimuth = fract(atan(local.x,local.y)/TAU)*8.0;
+			MODELVIEW_MATRIX = VIEW_MATRIX*mat4(vec4(right*length(MODEL_MATRIX[0].xyz),0.0),
+				vec4(up*size_y,0.0),vec4(front,0.0),vec4(stem+sway,1.0));
+			view_right = mat3(VIEW_MATRIX)*right;
+			view_up = mat3(VIEW_MATRIX)*up;
+		} else {
+			MODELVIEW_MATRIX[3].xyz += mat3(VIEW_MATRIX)*sway;
+			if (vertex_tint) {
+				float flutter = sin(TIME*2.7+dot(VERTEX.xz,vec2(25.0,18.0))+seed*TAU);
+				VERTEX.y += flutter*length(VERTEX.xz)*0.016*fract(1.0-UV.y*3.0);
+			}
 		}
 	}
 	crown_normal = MODELVIEW_NORMAL_MATRIX*NORMAL;
