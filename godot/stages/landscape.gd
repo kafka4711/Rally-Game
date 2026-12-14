@@ -7,6 +7,7 @@ var course
 var ridge
 var meshes = {}
 var batches = {}
+var sign_parts = {}
 var blade_material: ShaderMaterial
 var meadow_material: ShaderMaterial
 var outer_material: ShaderMaterial
@@ -139,7 +140,15 @@ func flush():
 		for key in batches[cell]:
 			var pieces = batches[cell][key]
 			var tree = key in Woods.Canopy.FORMS
-			var node = instance_batch(meshes[key],pieces,tree)
+			var plate = key.begins_with("sign_")
+			var node = instance_batch(meshes[key],pieces,tree or plate)
+			if plate or key=="signpost":
+				for i in pieces.size():
+					var origin = pieces[i].origin
+					sign_parts[origin].attach_instance(node.multimesh,i,pieces[i])
+					if plate:
+						# Beim Fliegen bleibt die Patina an derselben Stelle der Tafel.
+						node.multimesh.set_instance_custom_data(i,Color(fposmod(origin.x*.037,1.),fposmod(origin.z*.017,1.),0.))
 			if tree:
 				# Identische Zellgrenzen halten Nah- und Fernwechsel synchron.
 				var bounds = AABB(pieces[0].origin,Vector3.ZERO)
@@ -180,6 +189,7 @@ func flush():
 			elif key not in ["steel","dark"]: node.visibility_range_end = 720*S
 			add_child(node)
 	batches.clear()
+	sign_parts.clear()
 	if not tree_batches.is_empty():
 		add_to_group("tree_lod")
 		update_tree_ranges()

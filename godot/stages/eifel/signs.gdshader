@@ -6,7 +6,7 @@ varying flat vec2 offset;
 void vertex() {
 	// Zusammenhängende Spuren über Grundplatte, Rand und Piktogramm.
 	plate = VERTEX.xy;
-	offset = fract(MODEL_MATRIX[3].xz * vec2(.037, .017));
+	offset = INSTANCE_CUSTOM.xy;
 }
 
 void fragment() {

@@ -99,7 +99,7 @@ func mesh(kind):
 	tool.index()
 	return tool.commit()
 
-func lettering(world,pose,words,width,y):
+func lettering(board,world,pose,words,width,y):
 	var label = Label3D.new()
 	label.name = "Beschriftung"
 	label.text = words
@@ -111,6 +111,7 @@ func lettering(world,pose,words,width,y):
 	label.transform = pose.translated_local(Vector3(0,y,.031)*world.S)
 	label.visibility_range_end = 200*world.S
 	world.add_child(label)
+	board.attach_node(label)
 
 func place(stage,m,kind,side = 1):
 	var world = stage.world
@@ -125,20 +126,23 @@ func place(stage,m,kind,side = 1):
 	var ahead = stage.foot(m,0.)-stage.foot(m-18,0.)
 	var rot = Basis(Vector3.UP,-atan2(ahead.z,ahead.x)-PI*.5)
 	var pose = Transform3D(rot,pos+Vector3.UP*height*world.S)
+	var board = world.course.sign_board(pos,rot.x,height+(.6 if town else .46),38. if town else 14.)
+	world.sign_parts[pose.origin] = board
 	world.part(key,pose.origin,Vector3.ONE,rot)
 	for x in ([-.79,.79] if town else [0.]):
 		var base = pos+(rot.x*x-rot.z*.086)*world.S
 		world.part("signpost",base,Vector3(1.,height,1.),rot)
-		stage.solid(base,.06,height)
+		world.sign_parts[base] = board
+		board.post(world.course,base)
 	match kind:
 		"town":
-			lettering(world,pose,"Mühlenbach",1.98,.12)
-			lettering(world,pose,"Vulkaneifel",1.06,-.265)
+			lettering(board,world,pose,"Mühlenbach",1.98,.12)
+			lettering(board,world,pose,"Vulkaneifel",1.06,-.265)
 		"exit":
-			lettering(world,pose,"Höhenhof  2 km  ↑",1.83,.278)
-			lettering(world,pose,"Mühlenbach",1.72,-.237)
+			lettering(board,world,pose,"Höhenhof  2 km  ↑",1.83,.278)
+			lettering(board,world,pose,"Mühlenbach",1.72,-.237)
 		"30","70","end":
-			lettering(world,pose,"30" if kind=="end" else kind,.50,0.)
+			lettering(board,world,pose,"30" if kind=="end" else kind,.50,0.)
 
 func install(stage):
 	for entry in [[171,"right"],[418,"left"],[595,"left"],[735,"70"],[830,"town"],
