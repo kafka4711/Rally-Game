@@ -133,6 +133,21 @@ func run():
 	cleanup()
 
 func check_eifel(c):
+	# Wenige Zehntelmillimeter vor der Linie rundet Vector2 bereits auf die nächste Runde.
+	var start = c.points[0]
+	var valid = true
+	for t in [0.001,0.00006,0.00003,0.0,-0.00006,-0.001]:
+		var p = start.lerp(c.points[-1] if t>0 else c.points[1],absf(t))
+		var near = c.nearest(p.x,p.y)
+		var index = int(near.x)
+		if index<0 or index>=c.points.size():
+			valid = false
+			continue
+		valid = valid and index==(c.points.size()-1 if t==0.001 else 0)
+		valid = valid and c.surface(near)==c.data.surfaces.road
+		g.pacenotes.sync(index)
+		g.pacenotes.update(index,0.0,1.0/60)
+	check(valid,"Gültige Belags- und Beifahrerindizes beidseits der Eifel-Startlinie")
 	g.set_dusk(true)
 	check(g.landscape.lamps.size()>0 and g.landscape.lamps[0].visible and g.landscape.lamp_material.get_shader_parameter("dusk"),
 		"Dorflaternen und Fensterlicht bei Dämmerung")
