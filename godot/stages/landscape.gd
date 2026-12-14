@@ -14,6 +14,7 @@ var grass_batches = []
 var grass_scale = 1.0
 var grass_shadows = true
 var tree_batches = []
+var tree_slots = {}
 var rng = RandomNumberGenerator.new()
 
 var loading_feedback: Callable
@@ -102,12 +103,17 @@ func part(key, pos, dimensions, rot = Basis.IDENTITY):
 	if not batches[cell].has(key): batches[cell][key] = []
 	batches[cell][key].append(Transform3D(rot.scaled_local(dimensions*S),pos))
 
-func instance_batch(mesh, pieces):
+func instance_batch(mesh, pieces, custom = false):
 	var mm = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = custom
+	# Compatibility multipliziert die Zweigfarbe mit der Instanzfarbe.
+	mm.use_colors = custom and RenderingServer.get_current_rendering_method()=="gl_compatibility"
 	mm.mesh = mesh
 	mm.instance_count = pieces.size()
-	for i in pieces.size(): mm.set_instance_transform(i,pieces[i])
+	for i in pieces.size():
+		mm.set_instance_transform(i,pieces[i])
+		if mm.use_colors: mm.set_instance_color(i,Color.WHITE)
 	var node = MultiMeshInstance3D.new()
 	node.multimesh = mm
 	return node
@@ -119,17 +125,24 @@ func flush():
 	for cell in batches:
 		for key in batches[cell]:
 			var pieces = batches[cell][key]
-			var node = instance_batch(meshes[key],pieces)
-			if key in Woods.Canopy.FORMS:
+			var tree = key in Woods.Canopy.FORMS
+			var node = instance_batch(meshes[key],pieces,tree)
+			if tree:
 				# Identische Zellgrenzen halten Nah- und Fernwechsel synchron.
 				var bounds = AABB(pieces[0].origin,Vector3.ZERO)
 				for placement in pieces: bounds = bounds.expand(placement.origin)
 				var cell_radius = bounds.size.length()*0.5
 				bounds = bounds.grow(22*S)
 				node.custom_aabb = bounds
-				var far_node = instance_batch(meshes[key+"_lod"],pieces)
+				var far_node = instance_batch(meshes[key+"_lod"],pieces,true)
 				far_node.custom_aabb = bounds
-				tree_batches.append([node,far_node,cell_radius])
+				# Kollisionspunkte und Stammpositionen stammen aus derselben Platzierung.
+				# Der Menüfilm hat keine physischen Baumkontakte.
+				if course:
+					for i in pieces.size():
+						var foot = pieces[i].origin
+						tree_slots[Vector2(foot.x,foot.z)] = Vector2i(tree_batches.size(),i)
+				tree_batches.append([node,far_node,cell_radius,Woods.Canopy.FORMS.find(key)])
 				far_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				add_child(far_node)
 			elif key in ["blades","meadow"]:

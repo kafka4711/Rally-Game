@@ -39,6 +39,7 @@ var catalog
 var preview = Preview.new()
 var landscape
 var forest_cover
+var tree_shower = preload("res://weather/tree_shower.gd").new()
 var stage_environment: Environment
 var car
 var scenery
@@ -146,6 +147,8 @@ func prepare_landscape(feedback = Callable()):
 	$Track.add_child(forest_cover)
 	await forest_cover.dress_circuit(course,feedback)
 	scenery = Scenery.new(course,$Track)
+	$Effects.add_child(tree_shower)
+	tree_shower.bind(forest_cover)
 
 func prepare_vehicle():
 	var id = save_data.get_value("garage","car","groupB")
@@ -184,6 +187,7 @@ func prepare_menu(feedback = Callable()):
 
 func set_weather(mode: int):
 	if mode==weather: return
+	tree_shower.clear()
 	weather = mode
 	var on = mode!=Weather.DRY
 	var snow = mode==Weather.SNOW
@@ -299,6 +303,7 @@ func configure_physics(id):
 func select_course(track_id, feedback = Callable()):
 	if course.id == track_id: return
 	if landscape:
+		tree_shower.bind(null)
 		remove_child(landscape)
 		landscape.queue_free()
 		landscape = null
@@ -316,6 +321,7 @@ func select_course(track_id, feedback = Callable()):
 			WaterFilm.dress(landscape,water,course)
 			if landscape.ridge: landscape.ridge.hide()
 			twilight.apply(dusk,stage_environment,true)
+	tree_shower.bind(landscape if landscape else forest_cover)
 	$Effects.project_ground = Callable() if course.open_stage else circuit.rendered_ground
 	$Effects.wake.ground_at = course.ground_at if course.open_stage else circuit.rendered_ground
 	pacenotes = Pacenotes.new(course)
@@ -371,6 +377,7 @@ func place_car(index):
 	pose(0)
 
 func reset_race():
+	tree_shower.clear()
 	car.damage.repair()
 	$Effects.clear()
 	place_car(0 if course.open_stage else 3)
@@ -688,6 +695,7 @@ func _physics_process(dt):
 	if not course.open_stage:
 		scenery.update_posts(dt,car)
 		scenery.update_people(dt,car)
+	if water: tree_shower.advance(dt)
 	$Effects.update(dt,car)
 	pose(dt)
 	if racing:
