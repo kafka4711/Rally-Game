@@ -3,6 +3,7 @@ extends Node3D
 const DUST_LIMIT = 640
 const MAX_LIFE = 5.4
 var spray
+var sediment = Vector4.ZERO
 var wake = preload("res://scripts/dust_wake.gd").new()
 var tracks = preload("res://scripts/tire_trail.gd").new()
 var project_ground: Callable
@@ -70,6 +71,7 @@ func set_rain(on):
 	clear()
 
 func clear():
+	sediment = Vector4.ZERO
 	if spray: spray.clear()
 	tracks.clear()
 	wake.clear()
@@ -146,7 +148,10 @@ func update(dt, car):
 			var pool = car.wheel_pool[i]
 			var flow = .78*smoothstep(.6,12.0 if loose else 16.0,car.speed/car.SCALE)
 			var wet_force = minf(1.0,(flow+.60*scrub)*sqrt(loaded))
-			var amount = dt*wet_force*(34+32*pool)
+			# Feiner Straßenschmutz baut sich langsamer auf als Matsch.
+			var rate = (.22 if loose else .038)*wet_force*(1.0+.85*pool)
+			sediment[i] += (1.0-sediment[i])*(1.0-exp(-rate*dt))
+			var amount = dt*wet_force*(42+24*pool)
 			var velocity = Vector2(car.vx,car.vy)
 			if velocity.length()<car.SCALE*.1: velocity = front
 			for j in floori(carry[i]+amount):

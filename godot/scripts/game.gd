@@ -183,8 +183,9 @@ func set_rain(on: bool):
 		add_child(rain)
 	if rain: rain.visible = on
 	car.water = water
-	place_car(0 if course.open_stage else 3)
+	if on: bodywork.bind_wheels(wheels)
 	$Effects.set_rain(on)
+	place_car(0 if course.open_stage else 3)
 	scenery.crowd.set_rain(on)
 	WaterFilm.dress($Track,water)
 	forest_cover.ridge.visible = not on
@@ -223,6 +224,7 @@ func select_car(id):
 	for i in 4:
 		wheels.append(model.find_child("Wheel%d" % i))
 		pivots.append(model.find_child("Pivot%d" % i))
+	if water: bodywork.bind_wheels(wheels)
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])
@@ -351,10 +353,10 @@ func place_car(index):
 
 func reset_race():
 	car.damage.repair()
+	$Effects.clear()
 	place_car(0 if course.open_stage else 3)
 	if not course.open_stage: scenery.reset()
 	ghost.start_lap()
-	$Effects.clear()
 	laps.clear()
 	last_checkpoint = 0
 	next_checkpoint = 0
@@ -762,6 +764,7 @@ func finish():
 func pose(dt):
 	motion.capture(self,dt)
 	bodywork.update(car.damage)
+	bodywork.soil($Effects.sediment)
 	lights.brake(car.brake_level > 0.05)
 
 func _process(dt):

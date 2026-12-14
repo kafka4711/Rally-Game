@@ -9,9 +9,16 @@ uniform float roughness = 0.6;
 uniform float specular = 0.35;
 uniform float cutout = 0.0;
 
+#ifndef LENS
+varying vec3 shell_m;
+#endif
+
 void vertex() {
 	#ifdef LENS
 	longitudinal = (mesh_to_body * vec4(VERTEX,1.0)).x;
+	#else
+	// Die Schmutzmaske haftet auch bei einer Verformung am ursprünglichen Blech.
+	shell_m = (mesh_to_body * vec4(VERTEX,1.0)).xyz;
 	#endif
 	if (dent_count > 0) {
 		vec3 original = (mesh_to_body * vec4(VERTEX, 1.0)).xyz;
