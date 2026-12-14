@@ -17,6 +17,7 @@ func build(landscape):
 	world.meshes.fence = farm.fence()
 	world.meshes.wall = farm.wall()
 	world.meshes.lantern = farm.lantern()
+	world.meshes.signpost = farm.signpost()
 	world.meshes.bale = farm.bale()
 	world.meshes.wheat = wheat()
 	village()

@@ -52,6 +52,15 @@ godot --headless --path godot --script ../tools/godot/check_stages.gd -- --fahre
 4. Der Zufallsstartwert hält die Bepflanzung stabil. Die Nahreihen des Getreides verwenden eine selbst erzeugte Ährentextur. Bei großen Abständen übernimmt der Boden die Farbe der jeweiligen Parzelle. Die Bäume nutzen das bestehende LOD-System. Die Dorflichter leuchten bei Dämmerung und werden in der Entfernung ausgeblendet.
 5. Nach Änderungen an den Bögen auch Schildausrichtung, Gebäudeabstände und Hofzufahrten prüfen. Für das Menübild die Spielansicht bei 905 m aus `capture_landscapes.gd` als `godot/stages/eifel.jpg` ablegen. Bei Änderungen des Streckenverlaufs, die alte Geister ungültig machen, eine neue ID vergeben.
 
+#### Verwitterung der Dorfobjekte
+
+Die [FHWA beschreibt die Alterung von Schildfolien](https://highways.dot.gov/safety/other/visibility/minimum-sign-retroreflectivity-requirements) durch Sonne und Wetter und zeigt [verschmutzte Richtungstafeln](https://highways.dot.gov/safety/rwd/keep-vehicles-road/horizontal-curve/low-cost-treatments-horizontal-curve-safety-2016-4). Als Orientierung für den bodennahen Spritzwasserbereich dient die [Sockeldokumentation von Caparol, Seite 8](https://www.caparol.de/caparol_pim_import/caparol_de/broschueren/pdfs/296113_CAP-24183_BRO_Capatect_Sockel.pdf#page=8).
+
+Die Funktion `weathering()` in `tools/stages/eifel.py` erzeugt die nahtlos wiederholbare Textur `patina.png`. Rot enthält fleckige Verfärbungen, Grün senkrechte Ablaufspuren und Blau einzelne Spritzer. Die Mipmaps beim Import aktiviert lassen, damit feine Punkte in der Ferne ruhig bleiben.
+
+- Bei Schildern trägt UV2 die halben Abmessungen, bei Kreisen nur den Radius und bei Dreiecken zwei Nullen. Der Shader berechnet daraus den Abstand zu Rand und Unterkante. Die Platzierung verschiebt die Maske für jedes Schild. Die Beschriftung übernimmt das Szenenlicht und bleibt lesbar.
+- Gebäude, Mauern, Zäune, Laternen und Schilderpfosten erhalten eine gemeinsame Spritzwasserzone in den unteren rund 30 Zentimetern mit vereinzelten Spritzern darüber. Der lokale Ursprung der Modelle muss dafür auf Bodenhöhe liegen. Die Alterung ist statisch und benötigt keine Aktualisierung pro Bild.
+
 ## Werkzeug und Quelldaten der US-Prüfungen
 
 Die fertigen Godot-Ressourcen liegen unter `godot/stages/`. Python wird nur zum Erzeugen dieser Dateien gebraucht. Beide Straßenachsen liegen als lesbarer CSV im Repository. Für einen erneuten Bau reichen die zwei Höhenraster und die mitgelieferten CSV- und JSON-Dateien. Die verwendeten USGS-Raster haben eine Auflösung von einer Bogensekunde (rund 30 m), NAD83-Lagebezug und Höhenwerte in Metern. Die Straße wird alle fünf Meter abgetastet. Einzelne Bodenwellen, historische Querneigungen und Sprungkuppen lassen sich aus einem solchen Raster nur begrenzt ableiten. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)

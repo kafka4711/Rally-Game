@@ -6,12 +6,11 @@ const WHITE = "f1f0e9"
 const RED = "ca2225"
 const METAL = "868e89"
 var tool: SurfaceTool
-var finish = StandardMaterial3D.new()
+var finish = ShaderMaterial.new()
 
 func _init():
-	finish.vertex_color_use_as_albedo = true
-	finish.roughness = .46
-	finish.metallic_specular = .24
+	finish.shader = preload("res://stages/eifel/signs.gdshader")
+	finish.set_shader_parameter("patina",preload("res://stages/eifel/patina.png"))
 
 func disc(radius,center = Vector2.ZERO):
 	var points = PackedVector2Array()
@@ -53,7 +52,10 @@ func mesh(kind):
 	tool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_material(finish)
+	# Halbe Abmessungen für den Randabstand aller Farbschichten.
+	# Bei Kreisen und Dreiecken bleibt die zweite Komponente null.
 	if kind in ["town","exit"]:
+		tool.set_uv2(Vector2(1.18,.595))
 		plate(rounded(2.36,1.19,.095),YELLOW)
 		layer(rounded(2.29,1.12,.071),INK,.005)
 		layer(rounded(2.21,1.04,.045),YELLOW,.010)
@@ -61,6 +63,7 @@ func mesh(kind):
 			stripe(Vector2(-1.1,.035),Vector2(1.1,.035),.025,INK,.015)
 			stripe(Vector2(-.87,-.47),Vector2(.87,-.01),.075,RED,.052)
 	elif kind in ["30","70","end"]:
+		tool.set_uv2(Vector2(.46,0.))
 		plate(disc(.46),WHITE)
 		layer(disc(.446),RED if kind!="end" else INK,.005)
 		layer(disc(.354 if kind!="end" else .426),WHITE,.01)
@@ -70,6 +73,7 @@ func mesh(kind):
 				var offset = Vector2(.275,.275)
 				stripe(center-offset,center+offset,.028,INK,.05)
 	elif kind.begins_with("bend"):
+		tool.set_uv2(Vector2(.385,.425))
 		plate(rounded(.77,.85,.042),WHITE)
 		var sign_x = 1 if kind=="bend_right" else -1
 		var arrow = PackedVector2Array()
@@ -77,6 +81,7 @@ func mesh(kind):
 			arrow.append(Vector2(p.x*sign_x,p.y))
 		layer(arrow,RED,.007)
 	else:
+		tool.set_uv2(Vector2.ZERO)
 		var triangle = PackedVector2Array([Vector2(0,.69),Vector2(-.61,-.37),Vector2(.61,-.37)])
 		plate(triangle,WHITE)
 		layer(Transform2D.IDENTITY.scaled(Vector2.ONE*.959)*triangle,RED,.005)
@@ -98,10 +103,11 @@ func lettering(world,pose,words,width,y):
 	var label = Label3D.new()
 	label.name = "Beschriftung"
 	label.text = words
-	label.font_size = 128
+	label.font_size = 256
 	label.outline_size = 0
-	label.modulate = Color(INK)
-	label.pixel_size = width*world.S/ThemeDB.fallback_font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,128).x
+	label.shaded = true
+	label.modulate = Color("33312b")
+	label.pixel_size = width*world.S/ThemeDB.fallback_font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,label.font_size).x
 	label.transform = pose.translated_local(Vector3(0,y,.031)*world.S)
 	label.visibility_range_end = 200*world.S
 	world.add_child(label)
@@ -122,7 +128,7 @@ func place(stage,m,kind,side = 1):
 	world.part(key,pose.origin,Vector3.ONE,rot)
 	for x in ([-.79,.79] if town else [0.]):
 		var base = pos+(rot.x*x-rot.z*.086)*world.S
-		world.part("steel",base+Vector3.UP*(height-.15)*.5*world.S,Vector3(.075,height+.15,.075),rot)
+		world.part("signpost",base,Vector3(1.,height,1.),rot)
 		stage.solid(base,.06,height)
 	match kind:
 		"town":
