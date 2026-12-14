@@ -52,8 +52,8 @@ func setup(stage, original, feedback = Callable()):
 			await talus_fields()
 		else: await steppe_meadows()
 		await Woods.meadow(self)
-	gate(0,"START")
-	gate(course.points.size()-1,"ZIEL")
+	gate(0,"START" if course.open_stage else "START / ZIEL")
+	if course.open_stage: gate(course.points.size()-1,"ZIEL")
 	for landmark in stage.meta.landmarks:
 		if landmark[0] == "wind": turbine(Vector2(landmark[1],landmark[2])*S)
 	flush()

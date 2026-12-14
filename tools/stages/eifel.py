@@ -11,7 +11,7 @@ import triangle
 
 from build import OUT, STEP, packed, horizon_grid
 
-LENGTH = 2400
+OUTBOUND = 2400
 VILLAGE = (830, 1150)
 HALF = 2.65
 # Anfang und Ende des Bogens sowie neue Fahrtrichtung in Grad nach Osten.
@@ -28,7 +28,7 @@ PROFILE = [(-30,481),(0,482),(165,489),(300,485),(460,487),(590,481),
 
 
 def build():
-    s = np.arange(-30, LENGTH+31, STEP)
+    s = np.arange(0, OUTBOUND+1, STEP)
     angle = np.full(len(s), 7.)
     for start, end, heading in BENDS:
         t = np.clip((s-start)/(end-start), 0, 1)
@@ -37,9 +37,32 @@ def build():
     tangent = np.column_stack((np.cos(a), np.sin(a)))
     delta = tangent[1:]+tangent[:-1]
     axis = np.vstack([[0, 0], np.cumsum(delta*STEP/np.linalg.norm(delta, axis=1)[:, None], axis=0)])
+    # Südschleife über den Höhenrücken und den Bachgrund. Der Anschluss
+    # übernimmt an beiden Enden die Tangente des ursprünglichen Feldwegs.
+    guides = np.vstack([axis[-1], [1870,-55],[1860,45],[1770,135],[1640,145],
+                        [1530,95],[1420,142],[1350,228],[1200,255],[1090,192],
+                        [960,185],[845,280],[720,310],[605,270],[475,322],
+                        [382,280],[295,201],[165,235],[60,203],[-65,205],
+                        [-145,146],[-173,58],[-116,3],[-55,-6.75],axis[0]])
+    knots = np.r_[0,np.cumsum(np.linalg.norm(np.diff(guides,axis=0),axis=1))]
+    back = CubicSpline(knots,guides,bc_type=((1,tangent[-1]),(1,tangent[0])))
+    fine = np.linspace(0,knots[-1],12001)
+    arc = np.r_[0,np.cumsum(np.linalg.norm(np.diff(back(fine),axis=0),axis=1))]
+    count = round(arc[-1]/STEP)
+    samples = np.interp(np.linspace(0,arc[-1],count+1)[1:-1],arc,fine)
+    axis = np.vstack([axis,back(samples)])
+    tangents = back(samples,1)
+    tangent = np.vstack([tangent,tangents/np.linalg.norm(tangents,axis=1)[:,None]])
+    s = np.arange(len(axis))*STEP
+    length = len(axis)*STEP
     axis += 540-axis.min(axis=0)
     extent = np.ceil(axis.max(axis=0)+540)
-    profile = CubicSpline(*zip(*PROFILE))(s)
+    # Gleiche Höhe, Steigung und Krümmung am Rundenschluss.
+    heights = PROFILE[1:] + [(2550,511),(2730,498),(2900,493),(3130,504),
+                             (3460,495),(3660,482),(3910,489),(4140,481),
+                             (4360,469),(4580,476),(length-105,478),(length,482)]
+    elevation = CubicSpline(*zip(*heights),bc_type="periodic")
+    profile = elevation(s)
     # Das Dorf liegt in einer flachen Mulde. Dahinter steigen bewaldete Rücken auf.
     baseline = RBFInterpolator(axis[::16], profile[::16], smoothing=6000, degree=0,
                                kernel="linear")
@@ -54,7 +77,7 @@ def build():
     bends = [np.arange(start, end, .5) for start, end, _ in BENDS
              if VILLAGE[0] <= start and end <= VILLAGE[1]]
     road_s = np.unique(np.concatenate([s, *bends]))
-    path = CubicHermiteSpline(s, axis, tangent)
+    path = CubicHermiteSpline(np.r_[s,length], np.vstack([axis,axis[0]]), np.vstack([tangent,tangent[0]]))
     road_normal = path(road_s, 1)[:, ::-1]*[-1, 1]
     road_normal /= np.linalg.norm(road_normal, axis=1)[:, None]
     # Querschnitt von der Fahrbahn über die Rinne und den Schrägbord zum Gehweg.
@@ -64,7 +87,7 @@ def build():
     rows = np.arange(len(strip)).reshape(-1, len(widths))
     corners = np.array([[0,0],[extent[0],0],extent,[0,extent[1]]])
     # Zwangskanten halten Straße, Bankett und Außenfläche lückenlos zusammen.
-    strands = [np.arange(len(strip), len(strip)+4), *rows.T, *rows]
+    strands = [np.arange(len(strip), len(strip)+4), *np.vstack([rows,rows[0]]).T, *rows]
     segments = [np.column_stack((r[:-1], r[1:])) for r in strands]
     segments.append([[len(strip)+3,len(strip)]])
     tree = cKDTree(axis)
@@ -83,7 +106,7 @@ def build():
     across = np.sign(np.sum(offset*normal[idx],axis=1))*d
     uv = np.column_stack((across,s[idx]+along))
     uv[:len(strip)] = np.column_stack((np.tile(widths,len(road_s)),np.repeat(road_s,len(widths))))
-    road = CubicSpline(*zip(*PROFILE))(np.clip(uv[:,1],-30,LENGTH+30))
+    road = elevation(uv[:,1])
     def blend(lo,hi):
         t = np.clip((d-lo)/(hi-lo),0,1)
         return t*t*(3-2*t)
@@ -107,19 +130,19 @@ def build():
     lane = inside & np.all(np.abs(uv[faces,0])<=HALF+.001,axis=1)
     station = uv[faces,1].mean(axis=1)
     sections[lane] = 2
-    assert lane.sum()==4*(len(road_s)-1) and sum(sections==1)==3*lane.sum()
+    assert lane.sum()==4*len(road_s) and sum(sections==1)==3*lane.sum()
     # Eigenes Bankett für den Ort, damit dort kein loses Geröll auf dem Pflaster liegt.
     village = (station>=VILLAGE[0]) & (station<VILLAGE[1])
     sections[lane & village] = 3
     sections[(sections==1) & village] = 4
-    line = np.column_stack((axis[:,0],profile,axis[:,1]))[6:-6]
+    line = np.column_stack((axis[:,0],profile,axis[:,1]))
     data = dict(xyz=packed(np.column_stack([x,h,z]),"<f4"),road_uv=packed(uv,"<f4"),
                 faces=[packed(faces[sections==i],"<i4") for i in range(5)],line=packed(line,"<f4"))
-    meta = dict(id="eifel",title="Eifel · Mühlenbach",kind="Wertungsprüfung",region="Deutschland · Fiktive Prüfung",
-                description="Über die Feldkuppe hinunter nach Mühlenbach. Zwei enge Kurven auf Asphalt, dann auf Schotter durch den Wald zum Höhenziel.",
+    meta = dict(id="eifel",title="Eifel · Mühlenbach",kind="Rundkurs",circuit=True,record_id="eifel_ring",region="Deutschland · Rundkurs",
+                description="Über die Feldkuppe hinunter nach Mühlenbach. Zwei enge Kurven auf Asphalt, dann durch den Wald und über die Südschleife zurück zum Start.",
                 photo_credit="Mühlenbach · Spielansicht",surface="mixed",biome="eifel",road_width=HALF*2,seed=2409,landmarks=[],
-                asphalt_segments=[int(k/STEP) for k in VILLAGE],extent=extent.tolist(),length_m=LENGTH,
-                start_m=round(line[0,1]),finish_m=round(line[-1,1]),preview=line[::2].round(1).tolist())
+                asphalt_segments=[int(k/STEP) for k in VILLAGE],extent=extent.tolist(),length_m=length,
+                start_m=round(line[0,1]),finish_m=round(line[0,1]),preview=np.vstack([line[::2],line[0]]).round(1).tolist())
     horizon = horizon_grid(hills,extent,hills(corners),np.full(2,-5500),extent+5500)
     for suffix,obj in [("",meta),("_mesh",data),("_horizon",horizon)]:
         (OUT/f"eifel{suffix}.json").write_text(json.dumps(obj,ensure_ascii=False,separators=(",",":"))+"\n")

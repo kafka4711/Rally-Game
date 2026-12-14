@@ -21,11 +21,11 @@ func build(landscape):
 	world.meshes.bale = farm.bale()
 	world.meshes.wheat = wheat()
 	village()
-	for i in course.points.size()-1:
+	for i in course.points.size():
 		if world.loading_feedback.is_valid(): await world.report_build("Höfe und Fluren",i)
 		var m = i*5
 		if course.data.asphalt[i]: continue
-		var woods = m>=1410 and m<1950
+		var woods = (m>=1410 and m<1950) or (m>=3530 and m<3890)
 		for side in [-1,1]:
 			for k in 3:
 				var p = foot(m+k*1.67,side*rng.randf_range(4.32,4.76))
@@ -48,7 +48,8 @@ func heading(m):
 	return course.direction(floori(m/5.))
 
 func foot(m,d):
-	var i = clampi(floori(m/5.),0,course.points.size()-2)
+	m = fposmod(m,course.meta.length_m)
+	var i = floori(m/5.)
 	var tangent = Vector2.from_angle(heading(m))
 	var p = course.points[i]+(tangent*(m-i*5)+Vector2(-tangent.y,tangent.x)*d)*S
 	return world.ground_pos(p)
@@ -163,7 +164,7 @@ func field(m,side):
 			if course.nearest(p.x,p.z).y<7.*S: continue
 			world.part("bale",p+Vector3.UP*.76*S,Vector3.ONE,Basis(Vector3.UP,rng.randf()*TAU))
 			solid(p,.76,1.55)
-	if m in [185,525,1240,2100] and side==1: fence(m,side,25)
+	if m in [185,525,1240,2100,2650,3270,4100,4630] and side==1: fence(m,side,25)
 
 func wheat():
 	var mat = ShaderMaterial.new()
