@@ -18,6 +18,7 @@ func run():
 	game.save_path = path
 	root.add_child(game)
 	var film = game.menu_film
+	check_navigation(game)
 	check(root.get_camera_3d() == film.lens and film.hero.scene_file_path == "res://assets/compact.scn"
 		and game.car.spec.id == "compact","Filmkamera übernimmt den gespeicherten Kompaktwagen")
 	game._process(1.0/60)
@@ -44,9 +45,9 @@ func run():
 	check_laps(film)
 	for action in ["settings","garage","tracks"]:
 		await game.menu_action(action)
-		check(not film.visible and root.get_camera_3d() == game.camera,"Spielkamera aktiv · "+action)
+		check(not film.visible and not game.ui.home.visible and root.get_camera_3d() == game.camera,"Spielkamera aktiv · "+action)
 		await game.menu_action("main")
-		check(film.visible and root.get_camera_3d() == film.lens,"Zurück zur Filmkamera · "+action)
+		check(film.visible and game.ui.home.visible and root.get_camera_3d() == film.lens,"Zurück zur Filmkamera · "+action)
 	for id in ["compact","wrc","wrc27","groupB"]:
 		await game.menu_action("garage")
 		game.switch_car(1)
@@ -65,7 +66,7 @@ func run():
 	var stopped = film.clock
 	game.get_node("Sound").muted = true
 	game._process(0.016)
-	check(not film.visible and stopped == film.clock and game.state == "countdown"
+	check(not film.visible and not game.ui.home.visible and stopped == film.clock and game.state == "countdown"
 		and game.elapsed == 0 and game.car.spec.id == "groupB","Rennstart mit gewähltem Fahrzeug und angehaltenem Film")
 	# Der Audiomixer gibt die Klangbank unabhängig von der Bildrate frei.
 	var sound = game.get_node("Sound")
@@ -80,6 +81,38 @@ func run():
 		check(bank.get_ref()==null,"Audiomixer gibt die Klangbank nach dem Spielende frei")
 	DirAccess.remove_absolute(path)
 	quit(1 if failed else 0)
+
+func check_navigation(game):
+	var ui = game.ui
+	var home = ui.home
+	var left = 0.0
+	var row = home.visible and not ui.panel.visible
+	for b in ui.buttons:
+		row = row and b.position.x>=left and b.position.y==ui.buttons[0].position.y and b.position.y>home.size.y*.75
+		left = b.get_rect().end.x
+	check(row and left<=home.size.x,"Hauptmenü steht vollständig in einer Zeile am unteren Bildrand")
+	game.handle_key(KEY_LEFT)
+	var wraps = ui.buttons[ui.selected].get_meta("action")=="quit"
+	game.handle_key(KEY_D)
+	var stick = InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = 1.0
+	game._input(stick)
+	game._input(stick)
+	var horizontal = ui.selected==1 and home.active==1
+	stick.axis_value = 0.0
+	game._input(stick)
+	var pad = InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_DPAD_LEFT
+	pad.pressed = true
+	game._input(pad)
+	pad.pressed = false
+	game._input(pad)
+	check(wraps and horizontal and ui.selected==0 and home.pad,"Pfeile, A/D, Stick und Steuerkreuz wählen horizontal ohne Wiederholung")
+	game.handle_key(KEY_F1)
+	var opened = home.info.visible
+	game.handle_key(KEY_ESCAPE)
+	check(opened and not home.info.visible and ui.selected==0,"Steuerungshilfe öffnet und schließt ohne Auswahlwechsel")
 
 func check_laps(film):
 	var driver = film.driver
@@ -124,9 +157,9 @@ func check_pan(film):
 		max_speed = maxf(max_speed,absf(speed))
 		last_speed = speed
 		old = heading
-		var x = film.lens.unproject_position(film.hero.global_position).x/root.get_visible_rect().size.x
-		composed = composed and x>0.60 and x<0.73
-	check(composed and max_speed<15 and max_accel<45,"Wagen im rechten Bilddrittel · Schwenk %.1f°/s, Beschleunigung %.1f°/s²" % [max_speed,max_accel])
+		var point = film.lens.unproject_position(film.hero.global_position)/root.get_visible_rect().size
+		composed = composed and point.x>0.49 and point.x<0.61 and point.y>.4 and point.y<.64
+	check(composed and max_speed<15 and max_accel<45,"Wagen mittig über der Menüleiste · Schwenk %.1f°/s, Beschleunigung %.1f°/s²" % [max_speed,max_accel])
 
 func matching_paint(game, hero):
 	var scheme = game.car.spec.liveries[game.livery_index()]

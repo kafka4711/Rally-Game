@@ -50,17 +50,20 @@ var pad_buttons = {}            # gehaltene Gamepad-Tasten
 var touch: Control              # Touch-Steuerung, wenn vorhanden
 
 ## Gamepad-Ereignis merken. Gibt für Menüschritte mit dem Stick die passende
-## Taste zurück (KEY_UP/KEY_DOWN), sonst KEY_NONE.
-func track(event):
+## Pfeiltaste zurück, sonst KEY_NONE.
+func track(event, horizontal = false):
 	if event is InputEventJoypadButton:
 		pad_buttons[event.button_index] = event.pressed
 	elif event is InputEventJoypadMotion:
-		var before = stick_y
+		var before = stick_x if event.axis==JOY_AXIS_LEFT_X else stick_y
 		match event.axis:
 			JOY_AXIS_LEFT_X: stick_x = event.axis_value
 			JOY_AXIS_LEFT_Y: stick_y = event.axis_value
 			JOY_AXIS_TRIGGER_RIGHT: gas_pedal = event.axis_value
 			JOY_AXIS_TRIGGER_LEFT: brake_pedal = event.axis_value
+		if horizontal and event.axis == JOY_AXIS_LEFT_X:
+			if before > -MENU_STICK and stick_x <= -MENU_STICK: return KEY_LEFT
+			if before < MENU_STICK and stick_x >= MENU_STICK: return KEY_RIGHT
 		if event.axis == JOY_AXIS_LEFT_Y:
 			if before > -MENU_STICK and stick_y <= -MENU_STICK: return KEY_UP
 			if before < MENU_STICK and stick_y >= MENU_STICK: return KEY_DOWN

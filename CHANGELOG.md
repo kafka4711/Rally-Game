@@ -1,5 +1,18 @@
 # Changelog
 
+## Noch nicht veröffentlicht
+
+### Hauptmenü
+
+Eray meinte, das Spiel sehe wie ein Mobile Game aus. Das lag möglicherweise am bisherigen Hauptmenü. Von Janne kam die Idee, die Menüpunkte am unteren Bildschirmrand nebeneinander anzuordnen.
+
+- Die [neue Menüleiste](README.md#hauptmenü-im-entwicklungsstand) lässt die Bildmitte für den Drift frei. Die Kamera zeigt den Wagen näher. Strecke, Wetter und Fahrzeugdaten bleiben sichtbar.
+- Pfeiltasten, A und D, Steuerkreuz und linker Stick bewegen die Auswahl nach links oder rechts. Die Steuerungshilfe lässt sich per Klick, mit F1 oder Y / △ einblenden.
+
+### Fehlerbehebung
+
+- **Eifel · Mühlenbach** konnte direkt beim Rennstart abstürzen. An der Start- und Ziellinie konnte die Streckenposition auf einen ungültigen Index aufrunden. Beifahrer und Belagsabfrage erhalten dort jetzt den ersten Punkt der neuen Runde.
+
 ## 0.2.3 · 14. Dezember 2026
 
 ### Auf dem Rundkurs durch die Eifel
