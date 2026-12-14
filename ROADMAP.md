@@ -2,7 +2,7 @@
 
 Diese Datei gehört dem **Maintainer**. Hier steht, wohin sich Rallye 3D entwickeln soll.
 
-**Stand [0.2.2](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #82](https://github.com/turboturke/rallye-spiel/issues/82)
+**Stand [0.2.3](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #103](https://github.com/turboturke/rallye-spiel/issues/103)
 
 **Status:** `[ ]` offen · `[~]` in Arbeit (Issue verlinken) · `[x]` erledigt
 **Priorität:** 🔴 hoch · 🟡 mittel · 🟢 niedrig
@@ -200,7 +200,7 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 ### v0.1 – Spielbarer Prototyp ✅
 - [x] 3D-Strecke mit Schotter, Bankett und Wiese
 - [x] Driftphysik und Handbremse
-- [x] 3 Runden, Checkpoints, Rundenzeiten, Rekorde
+- [x] 1 bis 99 Runden, Checkpoints, Rundenzeiten, Rekorde und [Zielauswertung](README.md#vom-start-bis-ins-ziel)
 - [x] Kameraperspektiven, Minikarte, Motorsound
 
 ### v0.2 – Mehr Spielspaß
@@ -214,11 +214,11 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 - [x] 🟢 Einstellungsmenü (Rundenzahl, Lautstärke, Grafikqualität) – _Die [vier Reiter](godot/settings/preferences.gd) bieten Gameplay, Grafik, Sound und Eingabe. Drei Grafikprofile, einzelne Detailregler, Fenstergröße und Lautstärken sind einstellbar. Die Streckenauswahl bietet 1 bis 99 Runden._
 
 ### v0.3 – Mehr Inhalte
-- [x] 🟡 Weitere Strecken und ein Menü zur Streckenwahl – _Die [Streckenauswahl](README.md#drei-strecken) zeigt Schotterpiste, Maryhill Loops und Pikes Peak · Klassik mit Karte und Höhenprofil. Der [Streckenbau](docs/streckenbau.md) ist dokumentiert._
+- [x] 🟡 Weitere Strecken und ein Menü zur Streckenwahl – _Die [Streckenauswahl](README.md#vier-strecken) zeigt Schotterpiste, Maryhill Loops, Pikes Peak · Klassik und Eifel · Mühlenbach mit Karte und Höhenprofil. Der [Streckenbau](docs/streckenbau.md) ist dokumentiert._
 - [x] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
   - [x] [Dämmerung](https://github.com/turboturke/rallye-spiel/pull/77) mit Scheinwerfern, Lichtkegeln, dynamischen Schatten und Bremslicht an allen vier Autos.
-  - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen drei Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser. [Spritzschmutz](https://github.com/turboturke/rallye-spiel/pull/86) sammelt sich an Karosserie und Felgen.
-  - [x] [Schnee](README.md#fahren-im-schnee) auf allen drei Strecken und im Menüfilm. Schneefall, Schneewälle, Pulverschnee und Profilspuren begleiten die Fahrt. Haftung und Rollwiderstand hängen von der Schneetiefe ab. Eigene Zeiten und Geister für den Winter.
+  - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen vier Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser. [Spritzschmutz](https://github.com/turboturke/rallye-spiel/pull/86) sammelt sich an Karosserie und Felgen.
+  - [x] [Schnee](README.md#fahren-im-schnee) auf allen vier Strecken und im Menüfilm. Schneefall, Schneewälle, Pulverschnee und Profilspuren begleiten die Fahrt. Haftung und Rollwiderstand hängen von der Schneetiefe ab. Eigene Zeiten und Geister für den Winter.
 - [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften – _Gruppe B, Kompakt 16V, WRC 2017 und WRC 27 stehen in der Garage zur Wahl. Alle vier haben eigene Antriebs- und Fahrwerksdaten._
 - [x] 🟢 Zuschauer und mehr Streckendeko – _Auf der Schotterpiste stehen 457 [animierte Zuschauer](https://github.com/turboturke/rallye-spiel/pull/79). Im Menüfilm verfolgen acht Gruppen den Drift, zwölf weitere Menschen stehen auf der Fahrbahn. Sie laufen zur Seite oder weichen mit einem Hechtsprung aus. Bei Regen tragen einige am Rand Schirme. Absperrbänder, Pavillons, Richtungstafeln und Strohballen markieren Zuschauerbereiche und Kurven._
 

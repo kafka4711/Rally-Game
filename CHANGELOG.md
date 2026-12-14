@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.3 · 14. Dezember 2026
+
+### Auf dem Rundkurs durch die Eifel
+
+- **Eifel · Mühlenbach** führt auf 5,20 km über Feldwege, durch ein Dorf und ein Stück Mischwald. Hinter der Kapelle geht es von Asphalt zurück auf Schotter und über die Südschleife zum Start.
+- Abgerundete Bordsteine, verwitterte Schilder und leichte Schmutzspuren an den Gebäuden prägen die Ortsdurchfahrt. Getroffene Schilder knicken um oder fliegen je nach Tempo durch die Luft.
+- Start und Ziel tragen neue Banner auf Aluminiumtraversen. Wetter und Tageszeit bestimmen den Dunst auf allen vier Strecken und im Menüfilm.
+
+### Rennstart, Instrumente und Zieleinlauf
+
+- **Enter** wählt die Strecke aus. Stelle Wetter, Tageszeit und auf Rundkursen **1 bis 99 Runden** ein. Mit **Rennen starten** geht es los.
+- In den Verfolgeransichten und auf der Motorhaube zeigen analoge Instrumente Tempo und Drehzahl. Die Schaltleuchten passen zum jeweiligen Motor.
+- Nach der letzten Runde oder am Ziel einer Bergprüfung hält der Wagen an. Die Auswertung zeigt Checkpoint-, Runden- und Gesamtzeiten, Durchschnitts- und Höchsttempo sowie den Abstand zur bisherigen Bestzeit für Auto, Strecke, Wetter und Distanz.
+
+### Schnee, Regen und Fahrverhalten
+
+- Im Schnee beeinflusst die Schneetiefe Haftung und Rollwiderstand. Die Reifen ziehen Profilspuren und wirbeln Pulver auf. Für den Winter gibt es eigene Rekorde und Geister.
+- Auf nassem Schotter fliegt mehr Matsch, auf Asphalt sprüht mehr Wasser. Karosserie und Felgen verschmutzen während der Fahrt.
+- Bei einem Baumtreffer fällt Schnee aus der getroffenen Krone und die Schneeschicht wird dünner. Bei Regen lösen sich Tropfen aus den Zweigen.
+
+### Leistung und Fehlerbehebungen
+
+- Sprühnebel und Schatten bei Regen und Schnee benötigen weniger Rechenzeit. Eigene Radmaterialien für Spritzschmutz entstehen erst bei Regen.
+- Speicherwarnungen nach dem Garagenbesuch und beim Beenden des Menüfilmtests sind behoben.
+
 ## 0.2.2 · 14. Dezember 2026
 
 ### Regen und Dämmerung
