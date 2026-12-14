@@ -104,7 +104,10 @@ func nearest(x,z):
 		if d < best:
 			best = d
 			progress = i+clampf(t,0,1)
-	return Vector2(0.0 if progress>=points.size() else progress,sqrt(best))
+	# Erst im Vector2 kann die Position kurz vor der Linie auf die Punktzahl aufrunden.
+	var near = Vector2(progress,sqrt(best))
+	if not open_stage and near.x >= points.size(): near.x = 0.0
+	return near
 
 func surface_at_wheel(pos):
 	if not road_cells.has(Vector2i((pos/CELL).floor())): return data.surfaces.grass
