@@ -15,6 +15,7 @@ var hint_provider: Callable
 var parameter_help: Label
 var selected = 0
 var map = Map.new()
+var results = preload("res://scripts/results.gd").new()
 var timing = Label.new()
 var speed = Label.new()
 var surface = Label.new()
@@ -61,6 +62,7 @@ func _ready():
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(panel)
+	root.add_child(results)
 	panel.add_theme_stylebox_override("panel",box(Color(0.05,0.08,0.09,0.94),24))
 	panel.add_child(stack)
 	stack.add_theme_constant_override("separation",8)
@@ -202,6 +204,28 @@ func select(index):
 func confirm():
 	if not buttons.is_empty(): action.emit(buttons[selected].get_meta("action"))
 
+func show_result(game, previous):
+	results.present(game)
+	var rows = PackedStringArray()
+	var average = 3.6*game.distance_m/maxf(game.elapsed,.001)
+	rows.append("Durchschnitt     %.1f km/h" % average)
+	rows.append("Maximum          %.1f km/h" % game.max_kmh)
+	if not game.course.open_stage:
+		rows.append("Beste Runde     "+time_text(game.laps.min()))
+	rows.append("")
+	if previous>0:
+		var gap = game.elapsed-previous
+		rows.append("Bisherige Bestzeit   "+time_text(previous))
+		rows.append("Abstand    "+("−" if gap<0 else "+")+time_text(absf(gap)))
+		if gap<0: rows.append("Neue Bestzeit!")
+	else: rows.append("Erste Bestzeit auf dieser Distanz")
+	var entries = []
+	if results.pages>1:
+		entries.append(["prev","←   Vorige Seite"])
+		entries.append(["next","Nächste Seite   →"])
+	entries.append_array([["drive","Erneut starten"],["tracks","Streckenauswahl"],["main","Hauptmenü"]])
+	menu("ZIEL!","Gesamtzeit   "+time_text(game.elapsed),entries,"\n".join(rows))
+
 func race_hud(game):
 	var car = game.car
 	if game.course.open_stage:
@@ -213,7 +237,7 @@ func race_hud(game):
 		for t in game.laps:
 			if best <= 0 or t < best: best = t
 		timing.text = "Runde   %d / %d\nZeit   %s\nRundenzeit   %s\nBeste Runde   %s" % [
-			game.laps.size()+1, game.TOTAL_LAPS, time_text(game.elapsed), time_text(game.elapsed-game.lap_start), record_text(best)]
+			game.laps.size()+1, game.lap_count, time_text(game.elapsed), time_text(game.elapsed-game.lap_start), record_text(best)]
 	speed.text = "%s%s     %d km/h" % ["R" if car.gear < 0 else str(car.gear), " M" if car.manual else "", roundi(car.speed/car.SCALE*3.6)]
 	rpm.value = 100*car.rpm/car.spec.maxRpm
 	rpm.modulate = Color.TOMATO if car.rpm > car.spec.shiftUpRpm-400 else Color.WHITE

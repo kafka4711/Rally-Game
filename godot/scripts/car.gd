@@ -111,6 +111,22 @@ func _init(data):
 		damping[i] = 2*s.dampingRatio*sqrt(spring_rate[i]*corner_mass)
 	reset(Vector2.ZERO, 0)
 
+func stop():
+	vx = 0
+	vy = 0
+	vz = 0
+	yaw_rate = 0
+	pitch_rate = 0
+	roll_rate = 0
+	forward_speed = 0
+	lateral_speed = 0
+	road_speed = 0
+	wheel_omega.fill(0)
+	wheel_slide_speed.fill(0)
+	throttle = 0
+	rpm = spec.idleRpm
+	brake_level = 1
+
 func reset(point, angle):
 	x = point.x
 	y = point.y

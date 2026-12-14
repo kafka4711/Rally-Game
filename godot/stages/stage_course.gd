@@ -105,13 +105,3 @@ func nearest(x,z):
 func surface_at_wheel(pos):
 	if not road_cells.has(Vector2i((pos/CELL).floor())): return data.surfaces.grass
 	return surface(nearest(pos.x,pos.y))
-
-func crosses_gate(before, after, index):
-	var forward = Vector2.from_angle(direction(index))
-	if index > 0:
-		forward = (forward+Vector2.from_angle(direction(index-1))).normalized()
-	var a = (before-points[index]).dot(forward)
-	var b = (after-points[index]).dot(forward)
-	if a >= 0 or b < 0: return false
-	var hit = before.lerp(after,-a/(b-a))
-	return hit.distance_to(points[index]) <= data.roadWidth/2+data.vergeWidth
