@@ -1,5 +1,5 @@
 extends RefCounted
-## Nur die Instanz des Spielerwagens erhält verformbare Materialien.
+## Eigene Materialien für den Spielerwagen und den Menüwagen bei Niederschlag.
 const SHELL = preload("res://damage/shell.gdshader")
 # Einseitige Flächen (Lack mit Innenverkleidung dahinter) behalten ihre Rückseitenausblendung.
 const SHELL_SINGLE = preload("res://damage/shell_single.gdshader")
@@ -8,6 +8,8 @@ const ZONES = preload("res://damage/crash.gd").ZONES
 var materials: Array[ShaderMaterial] = []
 var anchors = PackedVector4Array()
 var dents = PackedVector4Array()
+var wheel_finishes = []
+var grime = Vector4.ZERO
 var revision = -1
 var source
 
@@ -31,6 +33,7 @@ func _init(body, scale):
 			if m.shader == GLASS:
 				m.set_shader_parameter("windscreen",original.get_meta("windscreen",false))
 			else:
+				m.set_shader_parameter("silt",preload("res://landscape/schotter_relief.png"))
 				m.set_shader_parameter("metal",original.metallic)
 				if original.clearcoat_enabled:
 					m.set_shader_parameter("coat",original.clearcoat)
@@ -44,6 +47,29 @@ func _init(body, scale):
 			m.set_shader_parameter("dent_count",0)
 			node.set_surface_override_material(i,m)
 			materials.append(m)
+
+# Drehende Teile behalten Textur und Profil. Ihre Tönung ist fahrzeugspezifisch.
+func bind_wheels(wheels):
+	for i in wheels.size():
+		for node in wheels[i].find_children("*","MeshInstance3D",true,false):
+			for j in node.mesh.get_surface_count():
+				var base = node.get_active_material(j) as StandardMaterial3D
+				if not base: continue
+				var finish = base.duplicate()
+				node.set_surface_override_material(j,finish)
+				wheel_finishes.append({"wheel":i,"mat":finish,"color":base.albedo_color})
+
+# Ablagerungen je Rad. Bei langsamem Aufbau nur sichtbare Änderungen übertragen.
+func soil(amount: Vector4):
+	var delta = (amount-grime).abs()
+	if amount==grime or (amount!=Vector4.ZERO and delta[delta.max_axis_index()]<.008): return
+	grime = amount
+	for rim in wheel_finishes:
+		var color = rim.color
+		var dirt = Color(.39,.28,.19,color.a)
+		rim.mat.albedo_color = color.lerp(dirt,amount[rim.wheel]*(.86 if color.v>.32 else .39))
+	for material in materials:
+		if material.shader!=GLASS: material.set_shader_parameter("sediment",amount)
 
 func update(damage):
 	if source == damage and revision == damage.revision: return

@@ -43,6 +43,7 @@ func brake_run(road,water):
 func compare(game):
 	var road = Road.new()
 	var fx = game.get_node("Effects")
+	var asphalt_dirt = 0.0
 	for surface in [Course.DATA.data.surfaces.asphalt,Course.DATA.data.surfaces.road]:
 		road.surface = surface
 		var dry = brake_run(road,null)
@@ -58,13 +59,23 @@ func compare(game):
 		fx.clear()
 		car.airborne = true
 		for i in 10: fx.update(DT,car)
-		check(fx.spray.count==0,"Kein Spritzwasser im Sprung")
+		check(fx.spray.count==0 and fx.sediment==Vector4.ZERO,"Kein Spritzwasser oder Schmutz im Sprung")
 		car.airborne = false
 		for i in 10: fx.update(DT,car)
 		check(fx.spray.count>0 and fx.active==0,"Sprühfächer ohne Staub · "+surface.name)
+		var first = fx.sediment
+		for i in 60: fx.update(DT,car)
+		check(fx.sediment.x>first.x and fx.sediment.x>fx.sediment.y,"Schicht wächst je Rad und Pfützentiefe")
+		if surface.name=="Asphalt": asphalt_dirt = fx.sediment.x
+		else: check(fx.sediment.x>asphalt_dirt*2.0,"Mehr Matsch auf Schotter als auf Asphalt")
 		car.water = null
 		check(car.grip_factor==Vector4.ONE and car.water_drag==Vector4.ZERO,"Trockenwerte wiederhergestellt")
-	fx.clear()
+	game.pose(0.0)
+	var grime = game.bodywork.grime
+	game.place_car(3)
+	check(grime.length()>0 and game.bodywork.grime==grime,"Checkpoint erhält Schmutz")
+	game.reset_race()
+	check(game.bodywork.grime==Vector4.ZERO and fx.sediment==Vector4.ZERO,"Neues Rennen startet sauber")
 
 func open_game():
 	var g = load("res://main.tscn").instantiate()
@@ -99,7 +110,7 @@ func run():
 	var film = g.menu_film
 	check(g.dusk and film.lights.enabled and film.twilight.sky.get_shader_parameter("overcast"),"Dämmerung und Regen im Menü")
 	check(film.crowd.umbrellas.multimesh.instance_count>0 and g.scenery.crowd.umbrellas.multimesh.instance_count>0,"Schirme im Film und auf dem Rundkurs")
-	check(film.driver.car.water==g.water and film.trail.spray.count>0,"Menüfahrer wirbelt Schlamm auf")
+	check(film.driver.car.water==g.water and film.trail.spray.count>0 and film.bodywork.grime.length()>0,"Menüfahrer wirbelt Schlamm auf")
 	var start = g.rain.seconds
 	g._process(.1)
 	check(is_equal_approx(g.rain.seconds-start,.1*film.SLOW_MOTION) and is_equal_approx(mat.get_shader_parameter("wet_clock"),g.rain.seconds),"Tropfen und Pfützen folgen der Zeitlupe")

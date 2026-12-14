@@ -12,30 +12,36 @@ void vertex() {
 	bool mud = INSTANCE_CUSTOM.w<0.;
 	vec3 r = fract(vec3(UV2.x,UV2.y*17.,UV2.x*9.31)+abs(INSTANCE_CUSTOM.w)*vec3(.39,.21,.85));
 	seed = r.x;
-	mist = float(UV2.y<.14);
-	bool water = !mud || (pool>.1 && fract(r.z*3.13+r.x)<pool*.68);
-	float kick = (.7+2.7*power+2.14*pool)*(.23+.88*r.y);
-	if (!water) kick += power*r.y*.98;
+	// Ein Teil der Tröpfchen bleibt als feiner Nebel in der Wirbelschleppe.
+	mist = float(UV2.y<.24);
+	bool water = !mud || (pool>.1 && fract(r.z*3.13+r.x)<pool*.43);
+	float kick = (.55+power*(water ? 3.8 : 4.65)+pool*2.85)*(.26+.82*r.y);
 	float lift = kick*t-4.905*t*t;
-	float age = t/(.38+.58*r.z);
+	float age = t/(.55+.55*r.z);
 	float fade = max(0.,1.-age);
 	vec3 forward = MODEL_MATRIX[2].xyz;
 	vec3 side = MODEL_MATRIX[0].xyz;
-	vec3 drift = forward*(r.x*2.-(water ? 1.55 : 3.2))*power+side*(.58+3.65*pool+1.95*power)*r.z;
+	vec3 drift = forward*(r.x*3.-(water ? 1.65 : 4.2))*power
+		+side*(.35+4.8*pool+2.65*power)*(.18+.82*r.z);
 	vec3 center = MODEL_MATRIX[3].xyz+10.5*(drift*t+vec3(0.,.045+lift,0.));
-	float size = mix(.005,.033,r.x)*(.70+power+.43*pool)*(water ? .55+.17*pool : 1.25);
+	float size = mix(.007,.035,r.x)*(.70+power+.43*pool)*(water ? .55+.17*pool : 1.24);
 	vec2 shape = vec2(size,size*1.35);
-	vec3 hue = water ? vec3(.43,.48,.52) : mix(vec3(.025,.010,.003),vec3(.24,.116,.039),r.z);
+	vec3 hue = water ? vec3(.54,.59,.63) : mix(vec3(.025,.010,.003),vec3(.21,.105,.043),r.z);
 	float a = (water ? .60 : .95)*smoothstep(-.02,.08,lift+.04)*min(1.,power*2.);
 	if (mist>.5) {
-		center.y += 10.5*(.11+age*(.54+.7*pool)-lift);
-		shape = vec2(1.2,.83)*(.16+1.38*age)*(.64+power+.76*pool);
-		hue = water ? vec3(.40,.45,.48) : vec3(.103,.051,.021);
-		a = ((mud ? .12 : .061)+.085*pool)*fade*fade*power;
+		// Feiner Sprühnebel bremst in der Luft ab. Tiefes Wasser schießt höher.
+		float flow = 1.-exp(-3.1*t);
+		float plume = (.23+.94*power+1.67*pool)*(.18+.82*r.y);
+		center = MODEL_MATRIX[3].xyz+10.5*(drift*flow*.35+vec3(0.,.13+flow*plume,0.));
+		shape = vec2(1.43,1.14)*(.20+1.50*age)*(.66+power+.55*pool);
+		hue = water ? vec3(.49,.50,.51) : mix(vec3(.066,.031,.013),vec3(.23,.144,.075),r.x);
+		a = ((mud ? .141 : .098)+.070*pool)*fade*fade*power;
 	}
 	if (OUTPUT_IS_SRGB) hue = pow(hue,vec3(.4545));
-	tint = vec4(hue,a);
 	vec3 eye = (VIEW_MATRIX*vec4(center,1.)).xyz;
+	// Bei Verfolger- und Filmkamera den Blick durch die nahe Gischt freihalten.
+	a *= smoothstep(.7,3.8,-eye.z/10.5);
+	tint = vec4(hue,a);
 	vec2 motion = (mat3(VIEW_MATRIX)*(drift+vec3(0.,kick-9.81*t,0.))).xy;
 	vec2 dir = normalize(motion+vec2(.0001));
 	vec2 local = VERTEX.xy*shape;
@@ -49,7 +55,9 @@ void fragment() {
 	vec2 p = UV*2.-1.;
 	float d = dot(p,p);
 	float edge = smoothstep(.18,.92,1.-d+.13*sin(p.x*11.+seed*21.)*sin(p.y*8.));
-	ALPHA = tint.a*mix(edge,max(0.,1.-d)*max(0.,1.-d),mist);
+	float turbulence = sin(p.x*11.+seed*21.)*sin(p.y*8.+seed*7.);
+	float vapor = max(0.,1.-d+.12*turbulence);
+	ALPHA = tint.a*mix(edge,vapor*vapor*(.78+.22*turbulence),mist);
 	ALBEDO = tint.rgb;
 	ROUGHNESS = .65;
 }

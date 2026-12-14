@@ -14,6 +14,7 @@ var water
 var twilight
 var lights
 var crowd
+var bodywork
 var hero: Node3D
 var paint_index = -1
 @onready var lens = $Filmkamera
@@ -84,6 +85,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	if hero: hero.free()
 	hero = scene.instantiate()
 	rig.add_child(hero)
+	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if water else null
 	lights = preload("res://rendering/vehicle_lights.gd").new(hero,spec.id,true)
 	steering = hero.find_child("Steering")
 	$Wagen/Bodenkontakt.scale = Vector3(spec.length/44.0,1.0,spec.width/20.0)
@@ -92,6 +94,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	for i in 4:
 		wheels.append(hero.find_child("Wheel%d" % i))
 		pivots.append(hero.find_child("Pivot%d" % i))
+	if bodywork: bodywork.bind_wheels(wheels)
 	driver = Driver.new(road,spec,surfaces)
 	driver.car.water = water
 	trail.wake.ground_at = driver.ground_at
@@ -148,6 +151,7 @@ func advance(dt):
 	crowd.update(interval,car)
 	lights.brake(car.brake_level > 0.05)
 	trail.update_clock(clock)
+	if bodywork: bodywork.soil(trail.sediment)
 	if not water: update_chips()
 	# Wagen und Kamerakran werden auf denselben Aufnahmezeitpunkt interpoliert.
 	var eye = rig.position+previous_arm.lerp(camera_arm,blend)

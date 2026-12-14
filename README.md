@@ -64,6 +64,16 @@ Unter **Streckenauswahl → Wetter** wechselst du mit **← / →**, **Enter** o
 
 Bremse vor schnellen Kurven früher. Wenn nur die linken Räder eine Pfütze durchfahren, können sie weniger Seitenkraft übertragen und werden stärker abgebremst. Auf weichem Schotter kostet dich der höhere Rollwiderstand zusätzlich Tempo. Mit **Grafik → Lichteffekte → Hoch** spiegelt die Fahrbahn in Forward+ auch sichtbare Fahrzeuge und Zuschauer. Außerhalb des Bilds bleibt die Himmelsreflexion. [So funktionieren die Spiegelungen in Godot](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html#screen-space-reflections-ssr)
 
+### Wie sich der Wagen im Regen verändert
+
+Auf Schotter werfen die Räder schwere Klumpen nach hinten. Ein heller Wasserfächer schießt zur Seite, wenn ein Rad durch eine Pfütze fährt. Auf nassem Asphalt zieht der Wagen eine feinere Gischt hinter sich her. Zum Vergleich dienten die Fotos von [Red Bull aus Wales](https://www.redbull.com/pt-pt/tudo-sobre-wrc-wales-rally-gb-2018) und [Toyota vom Rally Japan](https://toyotagazooracing.com/wrc/report/2023/13/gallery/). Im Spiel entstehen alle Effekte prozedural.
+
+Die Radlast, das Tempo, der Schlupf und die Wassertiefe beeinflussen, wie viel Schmutz an jedem Rad haften bleibt. Der Lack verliert an Glanz, Spritzer ziehen sich von den Radkästen über Türen und Heck. Auch die Felgen werden schmutzig. **R** versetzt dich mit dem verschmutzten Auto zum Checkpoint. Ein neues Rennen beginnt mit einem sauberen Wagen.
+
+| Ohne Schmutzschicht | Nach der Fahrt auf nassem Schotter |
+| --- | --- |
+| ![WRC 2017 mit sauberen Türen und Felgen](docs/spielbilder/sauber.jpg) | ![Schlammspritzer auf den Türen und rund um die Radkästen](docs/spielbilder/spritzschmutz.jpg) |
+
 ## Steuerung
 
 | Taste            | Aktion                          |
