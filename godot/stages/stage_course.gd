@@ -9,6 +9,7 @@ var faces = PackedInt32Array()
 var surfaces: Array[PackedInt32Array] = []
 var road_cells = {}
 var terrain_cells = {}
+var terrain_cell_size = CELL
 
 func unpack(text):
 	return Marshalls.base64_to_raw(text).decompress_dynamic(64*1024*1024,FileAccess.COMPRESSION_GZIP)
@@ -17,6 +18,8 @@ func _init(description):
 	super(false)
 	meta = description
 	id = meta.id
+	# Die engen Dorfkurven enthalten zehnmal mehr Straßenquerschnitte je Meter.
+	if id == "eifel": terrain_cell_size = 10.0*SCALE
 	open_stage = true
 	var source = load("res://stages/%s_mesh.json" % id).data
 	var scale_up = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),Vector3.ZERO)
@@ -52,11 +55,11 @@ func _init(description):
 		var c = vertices[faces[k+2]]
 		var lo = a.min(b).min(c)
 		var hi = a.max(b).max(c)
-		index_bounds(terrain_cells,Vector2(lo.x,lo.z),Vector2(hi.x,hi.z),k)
+		index_bounds(terrain_cells,Vector2(lo.x,lo.z),Vector2(hi.x,hi.z),k,terrain_cell_size)
 
-func index_bounds(table, lo, hi, index):
-	for x in range(floori(lo.x/CELL),floori(hi.x/CELL)+1):
-		for z in range(floori(lo.y/CELL),floori(hi.y/CELL)+1):
+func index_bounds(table, lo, hi, index, size = CELL):
+	for x in range(floori(lo.x/size),floori(hi.x/size)+1):
+		for z in range(floori(lo.y/size),floori(hi.y/size)+1):
 			var cell = Vector2i(x,z)
 			if not table.has(cell): table[cell] = []
 			table[cell].append(index)
@@ -64,7 +67,7 @@ func index_bounds(table, lo, hi, index):
 func ground_at(x,z):
 	x = clampf(x,0.1,data.width-0.1)
 	z = clampf(z,0.1,data.height-0.1)
-	var cell = Vector2i(floori(x/CELL),floori(z/CELL))
+	var cell = Vector2i(floori(x/terrain_cell_size),floori(z/terrain_cell_size))
 	for k in terrain_cells.get(cell,[]):
 		var a = vertices[faces[k]]
 		var b = vertices[faces[k+1]]-a
