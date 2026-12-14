@@ -3,7 +3,8 @@ extends SceneTree
 
 const SAMPLES = [
 	["circuit",0.30,"wald"],["maryhill",0.62,"steppe"],
-	["pikes_peak",0.10,"bergwald"],["pikes_peak",0.79,"gipfel"]]
+	["pikes_peak",0.10,"bergwald"],["pikes_peak",0.79,"gipfel"],
+	["eifel",410./2400.,"feldweg"],["eifel",905./2400.,"muehlenbach"],["eifel",1510./2400.,"mischwald"]]
 
 func _initialize():
 	call_deferred("capture")

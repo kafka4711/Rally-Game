@@ -15,6 +15,8 @@ var grass_scale = 1.0
 var grass_shadows = true
 var tree_batches = []
 var tree_slots = {}
+var lamp_material: ShaderMaterial
+var lamps: Array[OmniLight3D] = []
 var rng = RandomNumberGenerator.new()
 
 var loading_feedback: Callable
@@ -40,19 +42,26 @@ func setup(stage, original, feedback = Callable()):
 	for style in [["post","e9e3cb"],["red","b44f38"],["dark","263634"],["steel","dadbce"]]:
 		meshes[style[0]] = BoxMesh.new()
 		meshes[style[0]].material = material(style[1])
-	await populate()
-	await roadside_cover()
-	if stage.meta.biome == "alpine":
-		await Woods.stands(self)
-		await talus_fields()
-	else: await steppe_meadows()
-	await Woods.meadow(self)
+	if stage.meta.biome == "eifel":
+		await preload("res://stages/eifel/countryside.gd").new().build(self)
+	else:
+		await populate()
+		await roadside_cover()
+		if stage.meta.biome == "alpine":
+			await Woods.stands(self)
+			await talus_fields()
+		else: await steppe_meadows()
+		await Woods.meadow(self)
 	gate(0,"START")
 	gate(course.points.size()-1,"ZIEL")
 	for landmark in stage.meta.landmarks:
 		if landmark[0] == "wind": turbine(Vector2(landmark[1],landmark[2])*S)
 	flush()
 	loading_feedback = Callable()
+
+func set_dusk(enabled):
+	if lamp_material: lamp_material.set_shader_parameter("dusk",enabled)
+	for lamp in lamps: lamp.visible = enabled
 
 func material(color):
 	var m = StandardMaterial3D.new()
@@ -79,15 +88,19 @@ func ground(original):
 		arrays[Mesh.ARRAY_TEX_UV] = course.road_uv
 		arrays[Mesh.ARRAY_INDEX] = course.surfaces[i]
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		if i < 2:
+		# Bei Mischbelag kommen Asphalt und gepflasterter Rand als eigene Flächen hinzu.
+		if i < 2 or i == 4:
 			var terrain = TerrainMaterial.create(course)
-			terrain.set_shader_parameter("verge",i == 1)
-			if i == 1:
+			terrain.set_shader_parameter("verge",i != 0)
+			if i != 0:
 				TerrainMaterial.bind_road(terrain,original,course.meta.road_width*0.5)
-				terrain.set_shader_parameter("paved_verge",course.meta.surface == "asphalt")
+				terrain.set_shader_parameter("paved_verge",i == 4 or course.meta.surface == "asphalt")
 			mesh.surface_set_material(i,terrain)
 			continue
-		mesh.surface_set_material(i,TerrainMaterial.road(original,course.meta.surface == "asphalt",course.meta.road_width*0.5))
+		var paved = i == 3 or course.meta.surface == "asphalt"
+		var road = TerrainMaterial.road(original,paved,course.meta.road_width*0.5)
+		road.set_shader_parameter("curbed",i==3)
+		mesh.surface_set_material(i,road)
 	var node = MeshInstance3D.new()
 	node.mesh = mesh
 	add_child(node)
@@ -95,7 +108,7 @@ func ground(original):
 func part(key, pos, dimensions, rot = Basis.IDENTITY):
 	# Räumlich gebündelt, damit entfernte Baumgruppen ausgeblendet werden können.
 	var cell_width = 160*S
-	if key in ["blades","meadow"]: cell_width = Woods.Grass.CELL*S
+	if key in ["blades","meadow","wheat"]: cell_width = Woods.Grass.CELL*S
 	elif key in Woods.Canopy.FORMS: cell_width = Woods.CELL*S
 	elif key in ["grass","herbs","shrub"]: cell_width = 56*S
 	var cell = Vector2i(floori(pos.x/cell_width),floori(pos.z/cell_width))
@@ -152,6 +165,11 @@ func flush():
 					configure_grass(distant,meadow_material)
 					add_child(distant)
 				configure_grass(node,outer_material if key=="meadow" else blade_material)
+			elif key == "wheat":
+				node.add_to_group("meadow_grass")
+				node.visible = get_tree().get_meta("meadow_grass",true)
+				node.visibility_range_end = 145*S+node.multimesh.get_aabb().size.length()*0.5
+				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			elif key in ["grass","herbs"]:
 				node.visibility_range_end = 138*S+node.multimesh.get_aabb().size.length()*0.5
 				node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -1,6 +1,6 @@
-# Reale Wertungsprüfungen in Godot
+# Wertungsprüfungen in Godot
 
-Im Hauptmenü öffnet **Streckenauswahl** die Karten mit Fahrbahn, Streckenlänge, Höhenprofil und Start/Ziel. Enter, die Bestätigungstaste am Gamepad oder ein Mausklick startet die markierte Strecke. **Fahren** startet die zuletzt gewählte Strecke. Die Schotterpiste bleibt ein Rundkurs über drei Runden. Auf den Bergprüfungen zählt die Zeit vom Startsignal bis zum Überqueren der Ziellinie. Ein Reset setzt das Auto an das letzte gültige Tor, während die Uhr weiterläuft.
+Im Hauptmenü öffnet **Streckenauswahl** die Karten mit Fahrbahn, Streckenlänge, Höhenprofil und Start/Ziel. Enter, die Bestätigungstaste am Gamepad oder ein Mausklick startet die markierte Strecke. **Fahren** startet die zuletzt gewählte Strecke. Die Schotterpiste bleibt ein Rundkurs über drei Runden. Auf den offenen Prüfungen zählt die Zeit vom Startsignal bis zum Überqueren der Ziellinie. Ein Reset setzt das Auto an das letzte gültige Tor, während die Uhr weiterläuft.
 
 ![Die Auswahl zeigt Pikes Peak mit Streckenkarte, Landsat-Aufnahme und Höhenprofil.](streckenauswahl.jpg)
 
@@ -26,7 +26,33 @@ Der Veranstalter nennt 12,42 Meilen (19,99 km) und 156 Kurven. Das Modell misst 
 
 Die durchgehende Mittellinie stammt aus den TIGER/Line-Straßendaten für El Paso und Teller County. Die Liniensegmente wurden am Gipfel verbunden und am Fahrerlager beschnitten. Rund 13 km nach dem Start schneidet die amtliche Linie eine Kehre quer über den Hang ab. Die Ersatzpunkte in `pikes_kehre.csv` folgen der im NAIP-Orthofoto erkennbaren Fahrbahn. Ein Landsat-Bild zeigt das Massiv im größeren Maßstab. Archivfotos dienten als Referenz für den historischen Schotter, den Übergang vom Nadelwald ins offene Felsgelände und die Farbpalette. Die Strecke verbindet den kartierten Straßenverlauf mit dem Belag der Schotterära. Die 8 m Spielbreite und die Ausstattung bilden keine bestimmte Austragung jahrgangsgetreu ab. [Rennhistorie](https://ppihc.org/history/), [Fotos von Bob Jackson](https://manitouspringsheritagecenter.org/bob-jackson-photographs-pikes-peak-hill-climb/), [NASA Landsat](https://svs.gsfc.nasa.gov/2095/)
 
-## Werkzeug und Quelldaten
+### Eifel · Mühlenbach
+
+Die 2,40 km lange Prüfung ist frei entworfen. Die [Bilder der EifelSchleife am Freilinger See](https://www.ahrtal.com/de/touren/eifelschleife-freilinger-see-gemein/tour.html) gaben die Idee für den Feldweg zwischen Getreide und Wald. Für Fachwerk, helle Putzflächen, Fensterläden und dunkle Dächer dienten die [Ortsansichten von Monreal](https://www.eifel.info/en/pois/monreal-die-fachwerkidylle-im-romantischen-elztal) als Orientierung. Alle Modelle und Texturen entstanden im Projekt. Die Fotos sind ausschließlich Sichtreferenzen.
+
+| Abschnitt | Verlauf |
+| --- | --- |
+| 0–830 m | Schotterweg mit Feldkuppe, Getreide, Pflugfurchen, Weidezäunen und Rundballen |
+| 830–1.150 m | Asphalt durch Mühlenbach mit zwei Kurven, Kapelle, Höfen und beidseitigen Bürgersteigen |
+| 1.150–1.410 m | Linksbogen und Anstieg auf Schotter |
+| 1.410–1.950 m | Mischwald mit mehreren kurzen Richtungswechseln |
+| 1.950–2.400 m | Offener Anstieg zum Ziel auf 506 m Spielhöhe |
+
+Zum Neubau in der Python-Umgebung aus dem folgenden Abschnitt genügen diese Befehle. Die fertigen Ressourcen sind im Projekt enthalten und das Spiel läuft offline.
+
+```sh
+python tools/stages/eifel.py
+godot --headless --editor --path godot --import
+godot --headless --path godot --script ../tools/godot/check_stages.gd -- --fahren eifel
+```
+
+1. In `tools/stages/eifel.py` beschreibt `BENDS` jeden Bogen durch Anfang, Ende und neue Richtung. Die Richtung wechselt entlang eines halben Kosinusbogens. `PROFILE` liefert die Höhen für einen kubischen Spline. Die Zeitnahme umfasst 480 Abschnitte zu fünf Metern, dazu kommen je 30 m Vor- und Auslauf.
+2. Die Fahrbahn ist 5,30 m breit. Das Gelände übernimmt die Randpunkte des Straßenquerschnitts. Die fünf Indexlisten enthalten Gelände, loses Bankett, Schotter, Asphalt und Bürgersteig. Die Ortsgrenzen in `VILLAGE` steuern auch `asphalt_segments` für Reifen, Minikarte und Beifahrer. Der 1,25 m breite Seitenstreifen umfasst Rinne, Bord und Pflaster. Am Bord steigen Gelände und Radkontakt um 12 cm, an Einfahrten um 2 cm.
+3. `godot/stages/eifel/countryside.gd` setzt die Modelle nach Entfernung vom Start und seitlichem Abstand zur Achse. Positive Abstände liegen rechts in Fahrtrichtung. `farm.gd` erzeugt die Gebäudeteile und die Hofausstattung. `signs.gd` baut die Tafeln und Piktogramme aus Polygonen. Die Verkehrsschilder dienen der Orientierung. Für die Wertung gelten die Kontrolltore. Die Straße und ihre Objekte verwenden dieselbe Skala von 10,5 Einheiten pro Meter.
+4. Der Zufallsstartwert hält die Bepflanzung stabil. Die Nahreihen des Getreides verwenden eine selbst erzeugte Ährentextur. Bei großen Abständen übernimmt der Boden die Farbe der jeweiligen Parzelle. Die Bäume nutzen das bestehende LOD-System. Die Dorflichter leuchten bei Dämmerung und werden in der Entfernung ausgeblendet.
+5. Nach Änderungen an den Bögen auch Schildausrichtung, Gebäudeabstände und Hofzufahrten prüfen. Für das Menübild die Spielansicht bei 905 m aus `capture_landscapes.gd` als `godot/stages/eifel.jpg` ablegen. Bei Änderungen des Streckenverlaufs, die alte Geister ungültig machen, eine neue ID vergeben.
+
+## Werkzeug und Quelldaten der US-Prüfungen
 
 Die fertigen Godot-Ressourcen liegen unter `godot/stages/`. Python wird nur zum Erzeugen dieser Dateien gebraucht. Beide Straßenachsen liegen als lesbarer CSV im Repository. Für einen erneuten Bau reichen die zwei Höhenraster und die mitgelieferten CSV- und JSON-Dateien. Die verwendeten USGS-Raster haben eine Auflösung von einer Bogensekunde (rund 30 m), NAD83-Lagebezug und Höhenwerte in Metern. Die Straße wird alle fünf Meter abgetastet. Einzelne Bodenwellen, historische Querneigungen und Sprungkuppen lassen sich aus einem solchen Raster nur begrenzt ableiten. [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
 
@@ -78,7 +104,7 @@ godot --headless --editor --path godot --import
 godot --path godot --script ../tools/godot/capture_landscapes.gd -- /tmp/rallye-fotos
 ```
 
-Der Fotolauf startet die Spielszene und nimmt vier feste Positionen mit der Verfolgerkamera auf. Für visuelle Änderungen den Befehl vor und nach jedem Durchgang mit getrennten Zielverzeichnissen ausführen. In der Gesamtansicht lassen sich Horizont, Baumgrenze und erkennbare Fahrspur vergleichen. In Originalgröße fallen Wiederholungen, kantige Pflanzensilhouetten oder flimmernde Körnung auf. Die Aufnahmen zeigen das Spiel mit ausgeblendetem HUD. [Vorher-Nachher-Vergleich](landschaft-vergleich.jpg)
+Der Fotolauf startet die Spielszene und nimmt sieben feste Positionen mit der Verfolgerkamera auf. Für visuelle Änderungen den Befehl vor und nach jedem Durchgang mit getrennten Zielverzeichnissen ausführen. In der Gesamtansicht lassen sich Horizont, Baumgrenze und erkennbare Fahrspur vergleichen. In Originalgröße fallen Wiederholungen, kantige Pflanzensilhouetten oder flimmernde Körnung auf. Die Aufnahmen zeigen das Spiel mit ausgeblendetem HUD. [Vorher-Nachher-Vergleich](landschaft-vergleich.jpg)
 
 ## Eine weitere Prüfung hinzufügen
 
@@ -95,4 +121,4 @@ godot --headless --path godot --script ../tools/godot/check_stages.gd -- --fahre
 godot --headless --path godot --script ../tools/godot/check_stages.gd -- --fahren pikes_peak
 ```
 
-Die Fahrprüfung lenkt und beschleunigt ein Gruppe-B-Auto über die regulären Eingaben. Sie endet am Ergebnisbildschirm und meldet das nächste erwartete Tor, falls das Fahrzeug stecken bleibt. Die beiden Prüffahrten dienen der Befahrbarkeit. Als Referenz für historische Rennzeiten sind sie ungeeignet.
+Die Fahrprüfung lenkt und beschleunigt ein Gruppe-B-Auto über die regulären Eingaben. Sie endet am Ergebnisbildschirm und meldet das nächste erwartete Tor, falls das Fahrzeug stecken bleibt. Die Prüffahrten dienen der Befahrbarkeit. Als Referenz für historische Rennzeiten sind sie ungeeignet.

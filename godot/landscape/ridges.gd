@@ -43,7 +43,7 @@ static func stage(course):
 	var alpine = course.meta.biome == "alpine"
 	for i in vertices.size():
 		var p = vertices[i]
-		var color = Color("a69777")
+		var color = Color("526945") if course.meta.biome == "eifel" else Color("a69777")
 		if alpine:
 			color = Color("526655").lerp(Color("958b83"),smoothstep(3240,3640,p.y))
 		colors.append(color)

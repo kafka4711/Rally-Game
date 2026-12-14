@@ -1,6 +1,6 @@
 extends RefCounted
 
-const STAGES = [preload("res://stages/maryhill.json"),preload("res://stages/pikes_peak.json")]
+const STAGES = [preload("res://stages/maryhill.json"),preload("res://stages/pikes_peak.json"),preload("res://stages/eifel.json")]
 var entries = {}
 
 func _init(circuit):

@@ -29,6 +29,9 @@ func _init(description):
 		"vergeWidth":1.25*SCALE,"grid":[0,0,0,0,2*SCALE],"asphalt":[],"checkpoints":[]}
 	data.asphalt.resize(points.size())
 	data.asphalt.fill(meta.surface == "asphalt")
+	if meta.has("asphalt_segments"):
+		for i in range(int(meta.asphalt_segments[0]),int(meta.asphalt_segments[1])):
+			data.asphalt[i] = true
 	for i in points.size()-1:
 		index_bounds(road_cells,points[i].min(points[i+1])-Vector2.ONE*CELL,points[i].max(points[i+1])+Vector2.ONE*CELL,i)
 	var last = 0
