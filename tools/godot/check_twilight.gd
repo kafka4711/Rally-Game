@@ -26,16 +26,28 @@ func lighting_ok(lights):
 		if RenderingServer.get_current_rendering_method() != "gl_compatibility" and not beam.light_projector: return false
 	return lights.beams[0].position.z < 0 and lights.beams[1].position.z > 0
 
+func has_haze(env):
+	return env.fog_enabled and env.fog_mode==Environment.FOG_MODE_DEPTH and env.fog_density>.5 \
+		and env.fog_depth_begin>=8.*10.5 and env.fog_depth_begin<25.*10.5 \
+		and env.fog_depth_end>env.fog_depth_begin and env.fog_depth_curve<1. and env.fog_aerial_perspective>0.
+
 func run():
 	var g = open_game()
 	var daylight = g.twilight.field.ambient_light_energy
 	var original_sun = g.twilight.sun.light_energy
+	var film = g.menu_film.lens.environment
+	var circuit = g.twilight.field
+	var film_range = film.fog_depth_end
+	check(has_haze(circuit) and has_haze(film) and film_range<circuit.fog_depth_end,
+		"Tiefendunst mit freiem Nahbereich auf Rundkurs und Menüstrecke")
 	check(not g.dusk and g.lights.beams.is_empty() and not g.menu_film.lights.enabled,"Ohne Spielstand startet das Spiel am Tag")
 	await g.menu_action("tracks")
 	g.ui.select(g.catalog.entries.size())
 	g.handle_key(KEY_RIGHT)
 	check(g.dusk and g.twilight.field.ambient_light_energy < daylight and lighting_ok(g.lights),"Dämmerung und zwei Scheinwerfer in der Streckenauswahl")
+	check(film.fog_depth_end<film_range,"Dämmerung verkürzt die Sicht im Film")
 	g.ui.confirm()
+	check(is_equal_approx(film.fog_depth_end,film_range),"Tageslicht stellt den Dunst im Film wieder her")
 	check(not g.dusk and g.twilight.sun.light_energy == original_sun and not g.lights.beams[0].visible,"Bestätigen stellt das Tageslicht wieder her")
 	g.ui.buttons[g.ui.selected].pressed.emit()
 	await g.menu_action("main")
@@ -69,9 +81,13 @@ func run():
 	await g.menu_action("tracks")
 	await g.menu_action("stage/maryhill")
 	var env = g.stage_environment
+	var sunset_range = env.fog_depth_end
 	check(env.ambient_light_energy < daylight and lighting_ok(g.lights),"Bergprüfung übernimmt die Tageszeit")
 	await g.menu_action("tracks")
 	g.menu_action("daytime")
+	g.options.change("graphics_profile","Leistung")
+	check(has_haze(env) and env.fog_depth_end>sunset_range and has_haze(g.menu_film.lens.environment),
+		"Luftperspektive bleibt im Leistungsprofil beim Wechsel zum Tag erhalten")
 	check(env.ambient_light_energy == daylight and not g.menu_film.lights.enabled and not g.lights.enabled,"Wechsel zum Tag gilt auch für die geladene Prüfung")
 	g.free()
 	DirAccess.remove_absolute(path)
