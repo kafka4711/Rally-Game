@@ -84,3 +84,32 @@ void wet_ground(vec2 meters_local, float lane, float asphalt_mix, vec3 base_norm
 		normal = normalize(mix(normal,base_normal,cover*.985)+ripple*.17*cover);
 	}
 }
+
+uniform bool snow = false;
+
+// Verdichtete Spurrinnen in der Fahrlinie, lockerer Schnee am Rand.
+// Dieselbe Senkenkarte wie im Reifenmodell bestimmt die tiefen Stellen.
+void snow_ground(vec2 meters_local, float across, float edge, float slope_y,
+		vec3 base_normal, inout vec3 pigment, inout vec3 normal, inout float rough,
+		inout float spec, inout float occlusion) {
+	vec2 p = meters_local-rain_origin;
+	float hollow = texture(hollows,p/wet_period).r;
+	float depth = smoothstep(.605,.78,hollow);
+	float coarse = texture(shoulder_relief,p*.153).r;
+	float fine = texture(shoulder_relief,p*1.17).r;
+	float wind = edge_noise(p*vec2(.085,.17));
+	float lane = 1.-smoothstep(-1.15,.22,edge+.76*(coarse-.5)+.46*(wind-.5));
+	float shift = (wind-.5)*.62+(coarse-.5)*.16;
+	float path = abs(abs(across+shift)-.83);
+	float rut = 1.-smoothstep(.06,.48,path+(fine-.5)*.15);
+	float packed = lane*clamp(.34+.23*coarse+.45*rut-.31*depth,.0,.98);
+	float cover = smoothstep(.32,.86,slope_y+(coarse-.5)*.22);
+	vec3 powder = vec3(.77,.85,.93)*(.81+.16*wind+.11*coarse+.07*fine);
+	vec3 ice = vec3(.25,.292,.32)*(.59+.44*coarse+.25*fine);
+	vec3 snow_color = mix(powder,ice,packed);
+	pigment = mix(pigment,OUTPUT_IS_SRGB ? pow(snow_color,vec3(.4545)) : snow_color,cover*(.985-.13*packed));
+	rough = mix(rough,.91-.48*packed,cover);
+	spec = mix(spec,.27+.16*packed,cover);
+	occlusion = mix(occlusion,1.-.14*packed,cover*.88);
+	normal = normalize(mix(normal,base_normal,cover*(.77-.22*packed)));
+}

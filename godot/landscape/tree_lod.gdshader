@@ -18,6 +18,8 @@ varying flat vec3 view_right;
 varying flat vec3 view_up;
 varying float height;
 
+uniform bool snow = false;
+
 void vertex() {
 	vec3 stem = MODEL_MATRIX[3].xyz;
 	vec3 eye = MAIN_CAM_INV_VIEW_MATRIX[3].xyz-stem;
@@ -85,6 +87,15 @@ void fragment() {
 		if (vertex_tint) sample_color.rgb *= COLOR.rgb;
 	}
 	ALBEDO = sample_color.rgb*pigment;
+	if (snow) {
+		// Auch die Fernansicht liefert die Richtung der Zweige aus ihrem Normalenatlas.
+		float top = dot(n,VIEW_MATRIX[1].xyz);
+		float lightness = dot(sample_color.rgb,vec3(.24,.62,.14));
+		float cap = smoothstep(.03,.81,top+.15+lightness*.48);
+		if (!vertex_tint && !billboard) cap *= .24;
+		vec3 frost = vec3(.68,.76,.83)*(.52+.39*height+.35*lightness);
+		ALBEDO = mix(ALBEDO*vec3(.62,.67,.91),frost,cap);
+	}
 	NORMAL = n;
 	if (billboard || vertex_tint) {
 		BACKLIGHT = ALBEDO*0.28;

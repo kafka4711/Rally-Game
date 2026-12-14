@@ -215,10 +215,10 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 
 ### v0.3 – Mehr Inhalte
 - [x] 🟡 Weitere Strecken und ein Menü zur Streckenwahl – _Die [Streckenauswahl](README.md#drei-strecken) zeigt Schotterpiste, Maryhill Loops und Pikes Peak · Klassik mit Karte und Höhenprofil. Der [Streckenbau](docs/streckenbau.md) ist dokumentiert._
-- [~] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
+- [x] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
   - [x] [Dämmerung](https://github.com/turboturke/rallye-spiel/pull/77) mit Scheinwerfern, Lichtkegeln, dynamischen Schatten und Bremslicht an allen vier Autos.
-  - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen drei Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser.
-  - [ ] Schnee
+  - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen drei Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser. [Spritzschmutz](https://github.com/turboturke/rallye-spiel/pull/86) sammelt sich an Karosserie und Felgen.
+  - [x] [Schnee](README.md#fahren-im-schnee) auf allen drei Strecken und im Menüfilm. Schneefall, Schneewälle, Pulverschnee und Profilspuren begleiten die Fahrt. Haftung und Rollwiderstand hängen von der Schneetiefe ab. Eigene Zeiten und Geister für den Winter.
 - [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften – _Gruppe B, Kompakt 16V, WRC 2017 und WRC 27 stehen in der Garage zur Wahl. Alle vier haben eigene Antriebs- und Fahrwerksdaten._
 - [x] 🟢 Zuschauer und mehr Streckendeko – _Auf der Schotterpiste stehen 457 [animierte Zuschauer](https://github.com/turboturke/rallye-spiel/pull/79). Im Menüfilm verfolgen acht Gruppen den Drift, zwölf weitere Menschen stehen auf der Fahrbahn. Sie laufen zur Seite oder weichen mit einem Hechtsprung aus. Bei Regen tragen einige am Rand Schirme. Absperrbänder, Pavillons, Richtungstafeln und Strohballen markieren Zuschauerbereiche und Kurven._
 

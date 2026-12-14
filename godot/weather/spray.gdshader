@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled,depth_draw_never,shadows_disabled,skip_vertex_transform;
 uniform float clock;
+uniform bool snow;
 varying vec4 tint;
 varying float mist;
 varying float seed;
@@ -9,7 +10,8 @@ void vertex() {
 	float t = max(0.,clock-INSTANCE_CUSTOM.x);
 	float power = INSTANCE_CUSTOM.y;
 	float pool = INSTANCE_CUSTOM.z;
-	bool mud = INSTANCE_CUSTOM.w<0.;
+	bool mud = !snow && INSTANCE_CUSTOM.w<0.;
+	if (snow) pool = .32+.55*pool;
 	vec3 r = fract(vec3(UV2.x,UV2.y*17.,UV2.x*9.31)+abs(INSTANCE_CUSTOM.w)*vec3(.39,.21,.85));
 	seed = r.x;
 	// Ein Teil der Tröpfchen bleibt als feiner Nebel in der Wirbelschleppe.
@@ -37,6 +39,11 @@ void vertex() {
 		hue = water ? vec3(.49,.50,.51) : mix(vec3(.066,.031,.013),vec3(.23,.144,.075),r.x);
 		a = ((mud ? .141 : .098)+.070*pool)*fade*fade*power;
 	}
+	if (snow) {
+		hue = mix(vec3(.56,.65,.76),vec3(.93,.97,1.),r.y);
+		a *= mist>.5 ? .96 : 1.3;
+		shape *= mist>.5 ? 1.04 : 1.8;
+	}
 	if (OUTPUT_IS_SRGB) hue = pow(hue,vec3(.4545));
 	vec3 eye = (VIEW_MATRIX*vec4(center,1.)).xyz;
 	// Bei Verfolger- und Filmkamera den Blick durch die nahe Gischt freihalten.
@@ -45,7 +52,7 @@ void vertex() {
 	vec2 motion = (mat3(VIEW_MATRIX)*(drift+vec3(0.,kick-9.81*t,0.))).xy;
 	vec2 dir = normalize(motion+vec2(.0001));
 	vec2 local = VERTEX.xy*shape;
-	if (mist<.5 && water) local.y *= 1.+length(motion)*.35;
+	if (mist<.5 && water && !snow) local.y *= 1.+length(motion)*.35;
 	eye.xy += 10.5*(dir*local.y+vec2(-dir.y,dir.x)*local.x);
 	POSITION = a<.002 ? vec4(2.,2.,2.,1.) : PROJECTION_MATRIX*vec4(eye,1.);
 	VERTEX = eye;

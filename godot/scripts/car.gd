@@ -73,9 +73,11 @@ var travel = wheel_omega.duplicate()  # positiv beim Einfedern
 var preload_force = wheel_omega.duplicate()
 var spring_rate = wheel_omega.duplicate()
 var damping = wheel_omega.duplicate()
+var snowy = false
 var water:
 	set(value):
 		water = value
+		snowy = water!=null and water.get("snow")==true
 		if not water: clear_water()
 var wheel_pool = Vector4.ZERO
 var grip_factor = Vector4.ONE
@@ -194,6 +196,14 @@ func wet_contact(i,pos,local_speed):
 	var name = wheel_surface[i].name
 	var pool = water.sample(pos) if name=="Asphalt" or name=="Schotter" else 0.0
 	wheel_pool[i] = pool
+	if snowy:
+		# Auf festgefahrener Schneedecke bestimmt der Schnee die Haftung.
+		# In lockerem Schnee steigt der Widerstand, auch auf dem Bankett.
+		var road = name=="Asphalt" or name=="Schotter"
+		var grip = (.50 if name=="Asphalt" else .54)-.085*pool if road else .35
+		grip_factor[i] = grip/maxf(wheel_surface[i].mu,.01)
+		water_drag[i] = .014+.030*pool if road else .074
+		return
 	var quick = smoothstep(6.0,32.0,local_speed)
 	match name:
 		"Asphalt":

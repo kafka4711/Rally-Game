@@ -47,6 +47,10 @@ void fragment() {
 	soil *= (0.89-0.17*pressure-0.18*tread+0.24*crest)*(0.82+0.35*grain);
 	if (surface>1.5) soil *= vec3(0.80,0.85,0.63);
 	vec3 col = surface<0.5 ? vec3(0.086,0.083,0.079)*(0.74+0.55*grain) : soil;
+	if (surface>2.5) {
+		col = mix(vec3(.48,.54,.59),vec3(.94,.97,.99),crest);
+		col *= .94+.12*grain-.23*tread-.10*pressure;
+	}
 	ALBEDO = OUTPUT_IS_SRGB ? col : pow(col,vec3(2.2));
 	vec3 n = normalize(cross(dFdx(VERTEX),dFdy(VERTEX)));
 	NORMAL = dot(n,VIEW)<0.0 ? -n : n;
@@ -56,5 +60,6 @@ void fragment() {
 	float rubber = 0.48+0.56*grain+0.16*grooves+0.18*lug*(1.0-pressure);
 	float opacity = surface<0.5 ? (0.18+0.52*pressure)*rubber
 		: mix(0.28+0.42*pressure+0.23*tread,1.0,crest);
+	if (surface>2.5) opacity = .77+.21*tread;
 	ALPHA = clamp(edge*opacity,0.0,1.0);
 }
